@@ -1,0 +1,59 @@
+// Extracto de código original — OasisPressTools/OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx
+// Líneas 172–228; fragmento de referencia, no módulo autónomo.
+    // COLOCAR FOTO - FIX5 ESTABLE INTEGRADO
+    // ============================================================
+    function jvCrearModuloColocarFotoFIX5() {
+// [línea omitida: revisión de seguridad]
+
+    function writeSessionLease(fileObj, value) {
+        try {
+            fileObj.encoding = "UTF-8";
+            if (!fileObj.open("w")) return false;
+            fileObj.write(String(value));
+            fileObj.close();
+            return true;
+        } catch (_) {
+            try { if (fileObj.opened) fileObj.close(); } catch (__) {}
+            return false;
+        }
+    }
+
+    function createSessionShort() {
+        var value = Math.floor(Math.random() * 4294967296);
+        var hex = value.toString(16).toUpperCase();
+        while (hex.length < 8) hex = "0" + hex;
+        return hex;
+    }
+
+    /*
+        Al recargar una build durante pruebas, cancelar los monitores
+        pertenecientes al módulo anterior antes de reemplazar el objeto global.
+        Sin esto un scheduleTask antiguo podía quedar huérfano en la sesión.
+    */
+    try {
+        var APP_ANTERIOR = $.global[GLOBAL_KEY];
+
+        if (APP_ANTERIOR) {
+            if (APP_ANTERIOR.sessionLease) {
+                writeSessionLease(File(APP_ANTERIOR.sessionLease.fsName), "SESSION_ENDED|" + nowMs());
+            }
+            try {
+                if (
+                    APP_ANTERIOR.idleTask &&
+                    APP_ANTERIOR.idleTask.isValid
+                ) {
+                    APP_ANTERIOR.idleTask.remove();
+                }
+            } catch (eIdleAnterior) {
+            }
+
+            try {
+                if (APP_ANTERIOR.watchdogTaskId) {
+                    app.cancelTask(
+                        APP_ANTERIOR.watchdogTaskId
+                    );
+                }
+            } catch (eWatchdogAnterior) {
+            }
+
+            try {

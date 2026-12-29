@@ -1,0 +1,69 @@
+// Extracto de código original — OasisPressTools/OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx
+// Líneas 13667–13733; fragmento de referencia, no módulo autónomo.
+    }
+
+    function jvEliminarAsignacionesDocumento(feedback) {
+
+        if (app.documents.length === 0) {
+            jvAssignmentsNotificar(feedback, "error", "No hay documento abierto", "No hay ningún documento abierto.");
+            return;
+        }
+
+        var doc = app.activeDocument;
+
+        var confirmar = confirm(
+            "Se eliminarán las asignaciones y todos los vínculos " +
+            "de InCopy del documento activo.\r\r" +
+            "Los archivos ICMA de la carpeta se eliminarán.\r" +
+            "Los archivos ICML se conservarán físicamente como respaldo, " +
+            "pero quedarán desvinculados de InDesign.\r\r" +
+            "El contenido visual del diseño se conservará.\r\r" +
+            "¿Continuar?"
+        );
+
+        if (!confirmar) {
+            if (feedback) jvAssignmentsNotificar(feedback, "cancelled", "Operación cancelada");
+            return;
+        }
+
+        var archivosICMA = [];
+        var archivosICML = [];
+        var i;
+        var s;
+
+        /*
+            PASO 1
+            Registrar las rutas ANTES de modificar el documento.
+
+            - ICMA: se eliminarán físicamente después de que el
+              documento haya quedado limpio y se haya guardado.
+            - ICML: se conservarán físicamente como respaldo.
+        */
+
+        for (
+            i = 0;
+            i < doc.assignments.length;
+            i++
+        ) {
+
+            try {
+                var asignacion =
+                    doc.assignments[i];
+
+                try {
+                    if (
+                        asignacion.filePath
+                    ) {
+                        var archivoAsignacion = new File(
+                            asignacion.filePath
+                        );
+
+                        if (/\.icma$/i.test(String(archivoAsignacion.name))) {
+                            archivosICMA.push(
+                                archivoAsignacion
+                            );
+                        }
+                    }
+                } catch (errorRutaAsignacion) {
+                }
+

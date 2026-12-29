@@ -1,0 +1,26 @@
+// Extracto de código original — revisor-editorial-ia/clients/indesign/js/main.js
+// Líneas 1711–1734; fragmento de referencia, no módulo autónomo.
+        };
+
+        el("btnApply").onclick = function () {
+            var issue = currentIssue();
+            if (!issue) return;
+            applyIssueSafely(issue);
+        };
+
+        el("btnIgnore").onclick = function () {
+            var issue = currentIssue();
+            if (!issue) return;
+
+            runHostState(
+                "ignoreIssue",
+                [issue.issueId],
+                "Actualizando revisión…",
+                "Ignorando observación",
+                issue.issueId
+            );
+        };
+
+        el("btnManual").onclick = function () {
+            var issue = currentIssue();
+            if (!issue || issue.status !== "pending" || isVerificationIssue(issue)) return;

@@ -1,0 +1,74 @@
+// Extracto de código original — OasisPressTools/OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx
+// Líneas 14204–14275; fragmento de referencia, no módulo autónomo.
+    // ============================================================
+
+    function jvRevisarPaginaActiva(feedback) {
+        var resultado = jvAnalizarPaginaActiva();
+        jvMostrarResultadoRevision(resultado, feedback);
+        return resultado;
+    }
+
+    function jvAnalizarPaginaActiva() {
+        var resultado = {
+            criticos: [],
+            advertencias: [],
+            informacion: []
+        };
+
+        if (app.documents.length === 0) {
+            resultado.criticos.push("No hay documento abierto.");
+            return resultado;
+        }
+
+        var doc = app.activeDocument;
+        var paginas = jvPaginasPliegoActivo(doc);
+        if (paginas.length === 0) {
+            resultado.criticos.push("No se pudo determinar la página o pliego activo.");
+            return resultado;
+        }
+
+        resultado.informacion.push(
+            paginas.length === 1
+                ? ("Página revisada: " + paginas[0].name)
+                : ("Páginas revisadas: " + paginas[0].name + "–" + paginas[paginas.length - 1].name)
+        );
+
+        var fuentesVistas = {};
+        var p;
+        for (p = 0; p < paginas.length; p++) {
+            var pagina = paginas[p];
+            var etiquetaPagina = "pág. " + pagina.name;
+
+            var graficos = [];
+            try { graficos = pagina.allGraphics; } catch (eGraphics) {}
+            var i;
+            for (i = 0; i < graficos.length; i++) {
+                var g = graficos[i];
+                var nombre = "Imagen";
+                try { nombre = g.itemLink.name; } catch (eName) {}
+                try {
+                    if (g.itemLink.status === LinkStatus.LINK_MISSING) {
+                        resultado.criticos.push("Vínculo faltante (" + etiquetaPagina + "): " + nombre);
+                    } else if (g.itemLink.status === LinkStatus.LINK_OUT_OF_DATE) {
+                        resultado.advertencias.push("Vínculo modificado (" + etiquetaPagina + "): " + nombre);
+                    }
+                } catch (eStatus) {}
+
+                try {
+                    var ppi = g.effectivePpi;
+                    var minimo = Math.min(Number(ppi[0]),Number(ppi[1]));
+                    var maximo = Math.max(Number(ppi[0]),Number(ppi[1]));
+                    if (minimo < 100) {
+                        resultado.criticos.push(
+                            "Resolución baja " + minimo.toFixed(0) + " ppp (" + etiquetaPagina + "): " + nombre
+                        );
+                    } else if (maximo > 220) {
+                        resultado.advertencias.push(
+                            "Resolución superior a 220 ppp (" + maximo.toFixed(0) + ", " + etiquetaPagina + "): " + nombre
+                        );
+                    }
+                } catch (ePPI) {}
+            }
+
+            var marcosTexto = [];
+            try { marcosTexto = pagina.textFrames; } catch (eFrames) {}

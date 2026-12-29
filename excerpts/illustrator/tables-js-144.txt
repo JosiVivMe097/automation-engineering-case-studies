@@ -1,0 +1,34 @@
+// Extracto de código original — OasisIllustratorTools/payload/tables.js
+// Líneas 144–175; fragmento de referencia, no módulo autónomo.
+    }
+
+    byId('open').onclick = guard(function () {
+        var result = window.cep.fs.showOpenDialog(false, false, 'Seleccionar archivo', '',
+            ['xlsx', 'docx', 'csv', 'tsv', 'json', 'txt', 'pdf']);
+        if (result.err) throw Error('El selector devolvió el error ' + result.err + '.');
+        if (result.data && result.data.length) load(OTTImport.fromFile(result.data[0]));
+    });
+
+    byId('readPaste').onclick = guard(function () {
+        load(OTTImport.fromText(byId('paste').value, '', 'txt'));
+    });
+
+    byId('add').onclick = function () {
+        data.tables.push({title: '', headers: ['Concepto', 'Valor'], rows: [['', '']], totalRows: []});
+        render();
+        status('');
+    };
+    byId('insert-manual').onclick = function () {
+        byId('add').onclick();
+        OasisPanel.showStep('revisar');
+    };
+
+    byId('save').onclick = guard(function () {
+        if (busy) return;
+        OTTImport.validate(data);
+        var json = JSON.stringify(data, null, 2);
+        setBusy(true);
+        // The native CEP 5.0 filesystem exposes the open dialog but not the save dialog.
+        OasisHost.call('tables', 'chooseJson', [], function (result) {
+            setBusy(false);
+            if (/^ERROR\|/.test(result)) return status(result.slice(6));

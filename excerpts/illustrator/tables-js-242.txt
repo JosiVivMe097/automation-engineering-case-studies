@@ -1,0 +1,25 @@
+// Extracto de código original — OasisIllustratorTools/payload/tables.js
+// Líneas 242–264; fragmento de referencia, no módulo autónomo.
+    });
+
+    byId('generate').onclick = guard(function () {
+        if (busy) return;
+        var opts = options();
+        if (data.warnings.length && !confirm('La importación contiene advertencias. ¿Revisaste los datos?')) return;
+        setBusy(true);
+        status('Calculando tamaños y generando…');
+        OasisHost.call('tables', 'generate', [data, opts], function (result) {
+            setBusy(false);
+            status(result.replace(/^(OK|ERROR)\|/, ''));
+            OasisPanel.refresh();
+        });
+    });
+
+    var settings = ['style', 'fit', 'font', 'minfont'];
+    for (var i = 0; i < settings.length; i++) byId(settings[i]).onchange = invalidatePreview;
+    document.addEventListener('oasisartboardchange', function () {
+        if (!byId('artwork-preview').hidden && previewArtboard !== OasisPanel.info()) invalidatePreview();
+    });
+    render();
+})();
+

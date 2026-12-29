@@ -1,0 +1,69 @@
+// Extracto de código original — OasisPressTools/OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx
+// Líneas 6134–6200; fragmento de referencia, no módulo autónomo.
+    }
+
+    function jvCEPContinuarOptimizar(contexto,job) {
+        if (!jvCEPOptimizarVigente(job) || job.avanzando) return;
+        job.avanzando=true;
+        try {
+            if (job.estado==="processing") { jvOptBatchStep(job); return; }
+            if (jvCEPOptimizarVencer(job,new Date().getTime(),"cep")) return;
+            if (!jvCEPOptimizarContextoVigente(contexto)) {
+                jvCEPOptimizarFinalizar(job,"context_cancelled","");
+                return;
+            }
+            if ($.global.JVPressToolsSession.busy ||
+                jvCEPEditionTaskIsActive($.global.JVPressToolsSession.cepEditionTask)) {
+                jvCEPOptimizarFinalizar(job,"busy_cancelled","");
+                return;
+            }
+            if (job.estado==="queued") {
+                jvCEPOptimizarLog("PREFLIGHT_START","");
+                var running=BridgeTalk.isRunning("photoshop");
+                jvCEPOptimizarLog("PHOTOSHOP_STATE","running="+running);
+                if (jvCEPOptimizarVencer(job,new Date().getTime(),"cep")) return;
+                if (!running) {
+                    BridgeTalk.launch("photoshop");
+                    jvCEPOptimizarFinalizar(job,"launch_requested","");
+                    return;
+                }
+                jvCEPPhotoshopResponde(job);
+                return;
+            }
+            if (job.estado==="continuation_pending") {
+                if (jvCEPOptimizarVencer(job,new Date().getTime(),"cep")) return;
+                job.bt=null;
+                jvOptBatchPrepare(job);
+            }
+        } catch (err) {
+            if (job.estado==="processing") {
+                var kind=String(err.message || "");
+                if (!/^journal (read|release|mismatch|conflict|verify|write|busy|owner|collision)$/.test(kind) && kind!=="callback mismatch") kind="other";
+                jvCEPOptimizarLog("STEP_ERROR","phase="+job.phase+" kind="+kind+" line="+(err.line||0));
+                jvOptBatchEnd(job,job.image?"uncertain":"batch_error");
+            }
+            else {
+                jvCEPOptimizarLog("PREFLIGHT_ERROR","");
+                jvCEPOptimizarFinalizar(job,"error","");
+            }
+        } finally { job.avanzando=false; }
+    }
+
+
+    // Transporte exclusivamente para Optimizar desde CEP. Un avance por consulta.
+    function jvOptJournal() {
+        var base = Folder(Folder.userData.fsName + "/OasisPressTools");
+        if (!base.exists && !base.create()) throw Error("journal");
+        var dir = Folder(base.fsName + "/optimizar-async");
+        if (!dir.exists && !dir.create()) throw Error("journal");
+        return dir;
+    }
+
+    function jvOptRead(file) {
+        if (!file.exists) return "";
+        file.encoding = "UTF-8";
+        if (!file.open("r")) throw Error("journal read");
+        try { return file.read(); } finally { file.close(); }
+    }
+
+    function jvOptWrite(file, value) {

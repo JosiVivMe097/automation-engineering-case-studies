@@ -1,0 +1,34 @@
+// Extracto de código original — OasisPressTools/cep/client/js/bridge.js
+// Líneas 316–347; fragmento de referencia, no módulo autónomo.
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.start ? $.global.OasisPressToolsAPI.start('" + command + "','" + quoteScriptString(action || "") + "'," + Number(total || 0) + ",'" + quoteScriptString(initials || "") + "') : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function startCreateEdition(action, total, initials, callback) {
+        if (typeof action === "function") { callback = action; action = ""; total = 0; initials = ""; }
+        startEdition("crearEdicion", action, total, initials, callback);
+    }
+    function startAdjustEdition(action, total, initials, callback) {
+        if (typeof action === "function") { callback = action; action = ""; total = 0; initials = ""; }
+        startEdition("ajustarEdicion", action, total, initials, callback);
+    }
+    function getEditionDialogDefaults(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getEditionDialogDefaults ? $.global.OasisPressToolsAPI.getEditionDialogDefaults() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function startDispatchProbe(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.startDispatchProbe ? $.global.OasisPressToolsAPI.startDispatchProbe() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function getEditionTask(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getEditionTask ? $.global.OasisPressToolsAPI.getEditionTask() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function requestCancelOperation(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.requestCancelOperation ? $.global.OasisPressToolsAPI.requestCancelOperation() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function releaseOperationState(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.releaseOperationState ? $.global.OasisPressToolsAPI.releaseOperationState() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function openPhotoAction(destination, medium, callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.openPhotoAction ? $.global.OasisPressToolsAPI.openPhotoAction('" + quoteScriptString(destination || "Edición") + "','" + quoteScriptString(medium || "ED") + "') : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function getIdleSnapshot(series, medium, callback) {
+        // Un cruce por ciclo. Separar también los errores de cada lectura.
+        var script = "(function(api){var a='',b='',c='';" +
+            "try{a=encodeURIComponent(api.toolsQuery('recovery','','','Edici\\u00f3n',''));}catch(e1){}" +

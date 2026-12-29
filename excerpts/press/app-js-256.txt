@@ -1,0 +1,40 @@
+// Extracto de código original — OasisPressTools/cep/client/js/app.js
+// Líneas 256–293; fragmento de referencia, no módulo autónomo.
+    }
+
+    function startAssignmentsAction(action) {
+        var assignmentMedium = action === "asignaciones" ? global.OasisState.get().medium : undefined;
+        global.OasisState.set({statusMain: "Enviando", queue: "-", lastAction: actionLabel(action), assignmentsInFlight: true, assignmentsFeedback: null});
+        global.OasisBridge.startCommand(action, function (result) {
+            var feedback = null;
+            try { feedback = JSON.parse(String(result || "")); } catch (errorAssignmentsFeedback) {}
+            if (feedback && feedback.level && feedback.message) {
+                global.OasisState.set({statusMain: {success: "Listo", warning: "Advertencia", error: "Error", rejected: "Rechazado", cancelled: "Cancelado"}[feedback.level] || "Respuesta recibida",
+                    queue: "-", lastAction: feedback.message, lastRawResult: result, assignmentsInFlight: false, assignmentsFeedback: feedback});
+            } else {
+                var rejected = String(result || "").indexOf("OASIS_REJECTED|BUSY|") === 0;
+                global.OasisState.set({statusMain: rejected ? "Rechazado" : "Error", queue: "-",
+                    lastAction: rejected ? "OasisPressTools está ocupado" : "No se pudo confirmar el resultado",
+                    lastRawResult: result, assignmentsInFlight: false});
+            }
+        }, assignmentMedium);
+    }
+
+    function onAction(action) {
+        captureVisualDiagnostic("command-start", action);
+        var current = global.OasisState.get();
+        global.OasisState.set({qfFeedbackActive: action === "quitarFondo"});
+        if (global.OasisTools && global.OasisTools.handle(action)) return;
+        if (action === "cancelarTrabajosImagen") {
+            cancelImageJobs();
+            return;
+        }
+
+        if (action === "verCarpetas" || action === "acercaDe") {
+            global.OasisBridge.startCommand(action, function (result) {
+                global.OasisState.set({
+                    statusMain: commandResultStatus(result),
+                    queue: "-",
+                    lastAction: result
+                });
+                if (commandResultCanRefresh(result)) refreshStatus();

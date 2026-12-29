@@ -1,0 +1,42 @@
+// Extracto de código original — revisor-editorial-ia/clients/indesign/js/main.js
+// Líneas 1799–1838; fragmento de referencia, no módulo autónomo.
+        };
+
+        el("btnFinish").onclick = function () {
+            if (apiBusy || operationPending) return;
+            operationPending = true;
+            var finishEpoch = ++screenEpoch;
+            var previousState = state;
+            var userBeforeFinish = friendlyUserName();
+
+            showLoading(
+                "Finalizando revisión…",
+                "Guardando el estado final y preparando el documento",
+                "finish"
+            );
+
+            window.setTimeout(function () {
+                if (finishEpoch !== screenEpoch) { operationPending = false; return; }
+                apiCall("finish", [], function (error, raw) {
+                    if (error) {
+                        setScreen("screenResults");
+                        toast(error);
+                        return;
+                    }
+
+                    var parsed = parseState(raw);
+
+                    if (!parsed || parsed.ok !== true) {
+                        setScreen("screenResults");
+                        toast(
+                            parsed && parsed.error ?
+                            parsed.error :
+                            "No se pudo finalizar la revisión."
+                        );
+                        return;
+                    }
+
+                    /*
+                        Si el usuario canceló la confirmación de pendientes o
+                        Sheets no cerró la revisión, NO hacemos check-in ni
+                        reseteamos la interfaz. Conserva el comportamiento seguro.

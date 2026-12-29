@@ -1,0 +1,54 @@
+// Extracto de código original — OasisPressTools/OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx
+// Líneas 8415–8466; fragmento de referencia, no módulo autónomo.
+    }
+
+    function compartirPaginaEnDestinos(
+        documentoOrigen,
+        datosOrigen,
+        destinos,
+        configuracion
+    ) {
+
+        var paginaOrigen =
+            obtenerPaginaActivaDocumento(
+                documentoOrigen,
+                datosOrigen.pagina
+            );
+
+        if (
+            paginaOrigen === null ||
+            !paginaOrigen.isValid
+        ) {
+            alert(
+                "No se pudo determinar la página activa del documento origen."
+            );
+            return;
+        }
+
+        var capaOrigen =
+            obtenerCapaTrabajo(
+                documentoOrigen
+            );
+
+        if (
+            capaOrigen === null ||
+            !capaOrigen.isValid
+        ) {
+            alert(
+                "No se encontró una capa editable para copiar.\\r\\r" +
+                "OasisPressTools busca primero Capa 1 y evita capas de avisos."
+            );
+            return;
+        }
+
+        var objetosOrigen =
+            obtenerObjetosDentroPagina(
+                paginaOrigen,
+                capaOrigen
+            );
+
+        var posicionRelativaOrigen =
+            obtenerPosicionRelativaContenido(
+                objetosOrigen,
+                paginaOrigen
+            );

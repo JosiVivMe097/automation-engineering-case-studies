@@ -1,0 +1,70 @@
+// Extracto de código original — OasisPressTools/OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx
+// Líneas 19905–19972; fragmento de referencia, no módulo autónomo.
+    // ============================================================
+
+    function ejecutarAsignaciones(feedback, medioCEP) {
+
+        var redibujadoOriginal =
+            app.scriptPreferences.enableRedraw;
+
+        app.scriptPreferences.enableRedraw =
+            false;
+
+        if (app.documents.length === 0) {
+            app.scriptPreferences.enableRedraw =
+                redibujadoOriginal;
+            jvAssignmentsNotificar(feedback, "error", "No hay documento abierto", "No hay documentos abiertos en InDesign.");
+            app.scriptPreferences.enableRedraw =
+                redibujadoOriginal;
+            return;
+        }
+
+        var configuracion = null;
+        var medio = medioCEP === "ED" ? "EDIASA" : medioCEP;
+        // El flujo clásico conoce el medio al cerrar su selector histórico.
+        if (medioCEP === undefined) {
+            configuracion = seleccionarConfiguracionAsignacion(medioCEP);
+            if (configuracion === null) {
+                if (feedback) jvAssignmentsNotificar(feedback, "cancelled", "Operación cancelada");
+                app.scriptPreferences.enableRedraw = redibujadoOriginal;
+                return false;
+            }
+            medio = configuracion.medio;
+        }
+
+        var crearCarpetasAutorizado = false;
+        var documentoActivo = app.activeDocument;
+        var rutasPrevias;
+        var rutasCreadas;
+        // En CEP, comprobar el activo antes de pedir contenido o nombre.
+        if (documentoActivo.saved) {
+            rutasPrevias = obtenerRutas(documentoActivo, medio, true);
+            if (rutasPrevias.correcto && (!rutasPrevias.carpetaICMA.exists || !rutasPrevias.carpetaICML.exists)) {
+                crearCarpetasAutorizado = confirmarCarpetasAsignaciones(medio);
+                if (!crearCarpetasAutorizado) {
+                    app.scriptPreferences.enableRedraw = redibujadoOriginal;
+                    if (feedback) jvAssignmentsNotificar(feedback, "cancelled", "Operación cancelada");
+                    return false;
+                }
+                rutasCreadas = obtenerRutas(documentoActivo, medio);
+                if (!rutasCreadas.correcto) {
+                    app.scriptPreferences.enableRedraw = redibujadoOriginal;
+                    jvAssignmentsNotificar(feedback, "error", rutasCreadas.mensaje);
+                    return;
+                }
+            }
+        }
+
+        if (configuracion === null) {
+            configuracion = seleccionarConfiguracionAsignacion(medioCEP);
+            if (configuracion === null) {
+                if (feedback) jvAssignmentsNotificar(feedback, "cancelled", "Operación cancelada");
+                app.scriptPreferences.enableRedraw = redibujadoOriginal;
+                return false;
+            }
+        }
+
+        var modo =
+            configuracion.modo;
+
+        var documentos = [];

@@ -1,0 +1,46 @@
+// Extracto de código original — OasisIllustratorTools/payload/tables.js
+// Líneas 128–171; fragmento de referencia, no módulo autónomo.
+    }
+
+    function load(imported) {
+        if (data.tables.length && !confirm('¿Reemplazar los cuadros actuales del panel?')) return;
+        data = imported;
+        render();
+        OasisPanel.showStep('revisar');
+        status(data.tables.length + (data.tables.length === 1 ? ' cuadro importado.' : ' cuadros importados.') +
+            (data.warnings.length ? '\n' + data.warnings.join('\n') : ''));
+    }
+
+    function guard(action) {
+        return function () {
+            try { action(); }
+            catch (error) { status(error.message); }
+        };
+    }
+
+    byId('open').onclick = guard(function () {
+        var result = window.cep.fs.showOpenDialog(false, false, 'Seleccionar archivo', '',
+            ['xlsx', 'docx', 'csv', 'tsv', 'json', 'txt', 'pdf']);
+        if (result.err) throw Error('El selector devolvió el error ' + result.err + '.');
+        if (result.data && result.data.length) load(OTTImport.fromFile(result.data[0]));
+    });
+
+    byId('readPaste').onclick = guard(function () {
+        load(OTTImport.fromText(byId('paste').value, '', 'txt'));
+    });
+
+    byId('add').onclick = function () {
+        data.tables.push({title: '', headers: ['Concepto', 'Valor'], rows: [['', '']], totalRows: []});
+        render();
+        status('');
+    };
+    byId('insert-manual').onclick = function () {
+        byId('add').onclick();
+        OasisPanel.showStep('revisar');
+    };
+
+    byId('save').onclick = guard(function () {
+        if (busy) return;
+        OTTImport.validate(data);
+        var json = JSON.stringify(data, null, 2);
+        setBusy(true);

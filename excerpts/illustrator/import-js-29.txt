@@ -1,0 +1,16 @@
+// Extracto de código original — OasisIllustratorTools/payload/import.js
+// Líneas 29–42; fragmento de referencia, no módulo autónomo.
+for(var i=0;i<rows.length;i++){if(nonempty(rows[i]))block.push(rows[i]);else flush();}flush();return out;}
+function colIndex(s){var m=/^([A-Z]+)/i.exec(s||'');if(!m)return -1;var v=0;for(var i=0;i<m[1].length;i++)v=v*26+m[1].toUpperCase().charCodeAt(i)-64;return v-1;}
+// [línea omitida: revisión de seguridad]
+if(numeric)warnings.push('XLSX: '+numeric+' celdas numéricas importadas con valor interno. Revisa moneda, fecha, porcentaje y separadores; para conservar formato visible, pega desde Sheets/Excel o exporta CSV.');if(formulas)warnings.push('XLSX: '+formulas+' fórmulas con resultado guardado, sin recalcular.');return {schemaVersion:1,tables:tables,warnings:warnings};}
+function docx(file){var d=zip(file)('word/document.xml'),body=nodes(d,'body')[0],title='',tables=[];for(var x=body.firstChild;x;x=x.nextSibling){if(x.nodeType!==1)continue;var tag=x.localName||x.nodeName.split(':').pop();if(tag==='p'){var s=texts(x);if(s.replace(/\s/g,''))title=s;}else if(tag==='tbl'){if(nodes(x,'gridSpan').length||nodes(x,'vMerge').length)fail('DOCX con celdas combinadas: usa JSON o copia desde Sheets.');var rr=direct(x,'tr'),rows=[];for(var i=0;i<rr.length;i++){var cc=direct(rr[i],'tc'),r=[];for(var j=0;j<cc.length;j++){var pp=direct(cc[j],'p'),vals=[];for(var k=0;k<pp.length;k++)vals.push(texts(pp[k]));r.push(vals.join('\n'));}rows.push(r);}tables=tables.concat(blocks(rows,title));title='';}}return {schemaVersion:1,tables:tables,warnings:['DOCX: revisa títulos asociados y saltos de línea.']};}
+function validate(o){if(!o||o.schemaVersion!==1||!Array.isArray(o.tables)||!o.tables.length||o.tables.length>30)fail('JSON sin tablas válidas (máximo 30)');for(var i=0;i<o.tables.length;i++){var t=o.tables[i];if(!t||typeof t.title!=='string'||!Array.isArray(t.headers)||t.headers.length<2||t.headers.length>4||!Array.isArray(t.rows)||!t.rows.length||t.rows.length>500)fail('Tabla '+(i+1)+' inválida: 2–4 columnas, 1–500 filas.');var a=[t.headers].concat(t.rows);for(var j=0;j<a.length;j++){if(!Array.isArray(a[j])||a[j].length!==t.headers.length)fail('Fila irregular en tabla '+(i+1));for(var k=0;k<a[j].length;k++)if(typeof a[j][k]!=='string'||a[j][k].length>1000)fail('Todas las celdas deben ser texto (máx. 1000 caracteres).');}if(!Array.isArray(t.totalRows))t.totalRows=[];for(j=0;j<t.totalRows.length;j++)if(typeof t.totalRows[j]!=='number'||t.totalRows[j]%1||t.totalRows[j]<0||t.totalRows[j]>=t.rows.length)fail('Índice de total inválido');}if(!Array.isArray(o.warnings))o.warnings=[];return o;}
+function delimiter(text, ext) {
+    if (ext === 'tsv') return '\t';
+    var tally = {',':0, ';':0};
+    var found = {',':false, ';':false};
+    var quoted = false;
+    var rows = 0;
+    for (var i = 0; i <= text.length && rows < 12; i++) {
+        var c = text.charAt(i);

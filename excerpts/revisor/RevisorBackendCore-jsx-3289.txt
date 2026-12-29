@@ -1,0 +1,46 @@
+// Extracto de código original — revisor-editorial-ia/clients/indesign/host/RevisorBackendCore.jsx
+// Líneas 3289–3332; fragmento de referencia, no módulo autónomo.
+    }
+
+    function classifyUnit(unit) {
+        if (unit.cls === "BRIEFS_GROUP" || unit.role === "BREVES") {
+            classifyBriefsUnit(unit);
+        } else {
+            classifyNormalUnit(unit);
+        }
+    }
+
+    // ------------------------------------------------------------
+    // Orden / reconstrucción
+    // ------------------------------------------------------------
+
+    var NORMAL_ORDER = {
+        LOCATOR: 10,
+        TITLE: 20,
+        DECK: 30,
+        LEAD: 40,
+        BODY: 50,
+        PLACEHOLDER: 55,
+        CAPTION: 60,
+        CREDIT: 65,
+        DATA_HEADER: 70,
+        DATA_VALUE: 70,
+        DATA_TEXT: 70,
+        POINT_HEADER: 73,
+        POINT_LABEL: 74,
+        POINT_TEXT: 75,
+        OTHER: 80,
+        AUTHOR: 90,
+        EMAIL: 91,
+        DROPCAP: 5
+    };
+
+    function spatialCompare(a, b) {
+        if (a.page !== b.page) return a.page - b.page;
+        if (Math.abs(a.top - b.top) > 0.2) return a.top - b.top;
+        if (Math.abs(a.left - b.left) > 0.2) return a.left - b.left;
+        if (a.storyMetadataOrder !== b.storyMetadataOrder) return a.storyMetadataOrder - b.storyMetadataOrder;
+        if (a.storyId !== b.storyId) return a.storyId - b.storyId;
+        return a.paragraphIndex - b.paragraphIndex;
+    }
+

@@ -1,0 +1,29 @@
+// Extracto de código original — OasisIllustratorTools/payload/infografias/panel.js
+// Líneas 244–270; fragmento de referencia, no módulo autónomo.
+    };
+
+    byId('generate').onclick = function () {
+        if (busy || !draft) return;
+        if (draft.warnings && !byId('ack').checked) {
+            notify('Revisa y acepta las advertencias del JSON.', true);
+            return;
+        }
+        busy = true;
+        paint();
+        notify('Dibujando y midiendo textos en Illustrator…');
+        OasisHost.call('infografias', 'generate', [draft.token, byId('ack').checked], function (result) {
+            busy = false;
+            if (result.indexOf('OK|') !== 0) notify(result.slice(6), true);
+            else {
+                var part = result.split('|');
+                var fonts = decodeURIComponent(part[4]);
+                notify('Capa creada · ' + part[1] + ' objetos · ' + part[2] + ' textos editables.' +
+                    (fonts ? '\nCuerpo menor: ' + part[3].replace('.', ',') + ' pt · ' + fonts +
+                        (fonts.indexOf('Arial') !== -1 || fonts.indexOf('Myriad') !== -1 ? ' (fuente alternativa).' : '.') : ''));
+            }
+            paint();
+            refresh();
+        });
+    };
+
+    document.querySelector('[data-screen="inf-screen"]').addEventListener('click', refresh);

@@ -1,0 +1,99 @@
+// Extracto de código original — OasisPressTools/cep/client/js/bridge.js
+// Líneas 47–143; fragmento de referencia, no módulo autónomo.
+    }
+
+    function startOptimizar(callback) {
+        if (optimizarClientAttempt) { callback("OASIS_REJECTED|OPTIMIZAR_PREFLIGHT_BUSY"); return; }
+        var now = new Date().getTime();
+        var previous = readOptimizarPending();
+        var token = previous || ("cep_" + now + "_" + (++optimizarClientSequence) + "_" +
+            Math.random().toString(36).slice(2));
+        var attempt = {token:token, at:now, invalid:0};
+        optimizarClientAttempt = attempt;
+        rememberOptimizar(token);
+
+        function finish(raw, keep) {
+            if (optimizarClientAttempt !== attempt) return;
+            optimizarClientAttempt = null;
+            if (!keep) rememberOptimizar(null);
+            callback(raw);
+        }
+
+        function request(script, waitMs, receive, onMissing) {
+            var settled = false;
+            var timer = global.setTimeout(function () {
+                if (settled || optimizarClientAttempt !== attempt) return;
+                settled = true;
+                onMissing();
+            }, waitMs);
+            evalScript(script, function (raw) {
+                if (settled || optimizarClientAttempt !== attempt) return;
+                settled = true;
+                global.clearTimeout(timer);
+                receive(raw);
+            });
+        }
+
+        function poll() {
+            if (optimizarClientAttempt !== attempt) return;
+            var call = "$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.start ? $.global.OasisPressToolsAPI.start('optimizarEstado','" +
+                token + "') : 'OASIS_API_MISSING'";
+            request(call, 120000, function (raw) {
+                if (/^OASIS_OPTIMIZAR\|(queued|waiting|continuation_pending|probe_failed|processing)$/.test(raw)) {
+                    attempt.invalid = 0;
+                    global.setTimeout(poll, 150);
+                    return;
+                }
+                var state = raw.indexOf("OASIS_OPTIMIZAR|") === 0 ? raw.split("|")[1] : "";
+                var count = raw.split("|")[2], summary = /^\d+$/.test(count || "") ? " Procesadas por Photoshop: "+count+"." : "";
+                if (state === "uncertain" && summary) summary = " Confirmadas: "+count+".";
+                var errors = {
+                    launch_requested:"Photoshop está iniciándose. Espera a que esté listo y vuelve a pulsar Optimizar.",
+                    context_partial:"Cambió el contexto. Revisa los vínculos antes de continuar.",
+                    dispatch_timeout:"InDesign no inició la comprobación",
+                    continuation_timeout:"Photoshop respondió, pero InDesign no pudo continuar",
+                    context_cancelled:"Cambió el documento o la selección",
+                    busy_cancelled:"InDesign está ocupado con otra operación",
+                    unavailable:"Venció el plazo de cola sin confirmar la respuesta de Photoshop. No se enviaron imágenes.",
+                    uncertain:"Resultado incierto. Revisa el intento pendiente antes de repetir.",
+                    dispatch_error:"InDesign no pudo programar la comprobación",
+                    batch_error:"InDesign informó un error durante Optimizar",
+                    no_work:"No hay imágenes pendientes aptas para optimizar.",
+                    batch_partial:"Optimizar terminó con errores de imagen o vínculos",
+                    not_executed:"Photoshop descartó la orden en cola. No se reenvió",
+                    late_result:"Photoshop terminó fuera del plazo. El lote permaneció detenido",
+                    error:"InDesign no pudo completar la comprobación",
+                    unknown:"InDesign ya no conserva el estado consultado"
+                };
+                if (state === "completed" && /^OASIS_OPTIMIZAR\|completed\|[1-9]\d*$/.test(raw)) {
+                    optimizarClientLog("CEP_END_" + state + (summary ? " processed="+count : ""), attempt);
+                    finish("OASIS_RETURNED|optimizar", false);
+                } else if (Object.prototype.hasOwnProperty.call(errors, state)) {
+                    optimizarClientLog("CEP_END_" + state + (summary ? " processed="+count : ""), attempt);
+                    finish("OASIS_API_ERROR|optimizar|" + errors[state] + summary, false);
+                } else if (++attempt.invalid < 3) {
+                    global.setTimeout(poll, 500);
+                } else {
+                    unresolved();
+                }
+            }, unresolved);
+        }
+
+        function unresolved() {
+            optimizarClientLog("CEP_STATUS_UNCERTAIN", attempt);
+            finish("OASIS_API_ERROR|optimizar|Estado incierto. El próximo clic solo consultará el intento.", true);
+        }
+
+        if (previous) {
+            optimizarClientLog("CEP_RESUME", attempt);
+            poll();
+            return;
+        }
+        optimizarClientLog("CLICK", attempt);
+        optimizarClientLog("CEP_REQUEST", attempt);
+        var start = "$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.start ? $.global.OasisPressToolsAPI.start('optimizar','" +
+            token + "'," + now + ") : 'OASIS_API_MISSING'";
+        function reconcile() {
+            optimizarClientLog("CEP_DELIVERY_UNCERTAIN", attempt);
+            global.setTimeout(poll, 500);
+        }

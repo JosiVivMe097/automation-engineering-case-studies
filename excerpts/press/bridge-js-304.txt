@@ -1,0 +1,29 @@
+// Extracto de código original — OasisPressTools/cep/client/js/bridge.js
+// Líneas 304–330; fragmento de referencia, no módulo autónomo.
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getStatus ? $.global.OasisPressToolsAPI.getStatus() : 'OASIS_API_MISSING'", callback);
+    }
+    function startReview(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.start ? $.global.OasisPressToolsAPI.start('revisarPagina') : 'OASIS_API_MISSING'", callback);
+    }
+    function startCommand(command, callback, assignmentMedium) {
+        if (command === "optimizar") { startOptimizar(callback); return; }
+        var mediumArgument = command === "asignaciones" && assignmentMedium !== undefined ? ",'" + quoteScriptString(assignmentMedium) + "'" : "";
+        var resultCallback = callback;
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.start ? $.global.OasisPressToolsAPI.start('" + quoteScriptString(command) + "'" + mediumArgument + ") : 'OASIS_API_MISSING'", resultCallback);
+    }
+    function startEdition(command, action, total, initials, callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.start ? $.global.OasisPressToolsAPI.start('" + command + "','" + quoteScriptString(action || "") + "'," + Number(total || 0) + ",'" + quoteScriptString(initials || "") + "') : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function startCreateEdition(action, total, initials, callback) {
+        if (typeof action === "function") { callback = action; action = ""; total = 0; initials = ""; }
+        startEdition("crearEdicion", action, total, initials, callback);
+    }
+    function startAdjustEdition(action, total, initials, callback) {
+        if (typeof action === "function") { callback = action; action = ""; total = 0; initials = ""; }
+        startEdition("ajustarEdicion", action, total, initials, callback);
+    }
+    function getEditionDialogDefaults(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getEditionDialogDefaults ? $.global.OasisPressToolsAPI.getEditionDialogDefaults() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function startDispatchProbe(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.startDispatchProbe ? $.global.OasisPressToolsAPI.startDispatchProbe() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));

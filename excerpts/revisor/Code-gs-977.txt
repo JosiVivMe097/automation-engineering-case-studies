@@ -1,0 +1,39 @@
+// Extracto de código original — revisor-editorial-ia/backend/production/Code.gs
+// Líneas 977–1013; fragmento de referencia, no módulo autónomo.
+
+
+function contarCategoriasReview_(issues) {
+  var out = {
+    corrections: 0,
+    coherence: 0,
+    attention: 0,
+    production: 0
+  };
+
+  issues = issues || [];
+
+  for (var i = 0; i < issues.length; i++) {
+    var type = normalizar_(
+      issues[i] && issues[i].type ?
+      issues[i].type :
+      ""
+    );
+
+    if (type === "correction") out.corrections++;
+    else if (type === "coherence") out.coherence++;
+    else if (type === "production") out.production++;
+    else out.attention++;
+  }
+
+  return out;
+}
+
+
+function revisarConIA_(data) {
+  var codigo = limpiar_(data.codigo || "");
+  var equipo = limpiar_(data.equipo || "");
+  var reviewText =
+    String(data.reviewText || data.texto || "");
+  var revisionMode =
+    normalizar_(
+      data.revisionMode || "full"

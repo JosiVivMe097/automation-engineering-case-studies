@@ -1,0 +1,32 @@
+// Extracto de código original — revisor-editorial-ia/clients/indesign/js/main.js
+// Líneas 1664–1693; fragmento de referencia, no módulo autónomo.
+        el("btnMenu").onclick = toggleMenu;
+
+        el("btnUpdateNote").onclick = function () {
+            refreshCurrentNote();
+        };
+
+        el("btnReviewPage").onclick = function () {
+            prevalidateAndReview({
+                prevalidateMethod: "prevalidateAIPage",
+                reviewMethod: "continueReviewAI",
+                reviewTitle: "Revisando con IA…",
+                reviewMeta: "Enviando la página activa y esperando respuesta de OpenAI"
+            });
+        };
+
+        el("btnReviewSelection").onclick = function () {
+            prevalidateAndReview({
+                prevalidateMethod: "prevalidateAISelection",
+                reviewMethod: "continueReviewAI",
+                reviewTitle: "Revisando con IA…",
+                reviewMeta: "Enviando la selección y esperando respuesta de OpenAI"
+            });
+        };
+
+        el("btnPrevalidationCorrect").onclick = function () {
+            cancelPageAnalysis();
+            pendingAIReview = null;
+            closePrevalidation();
+            toast("Corrige el contenido y vuelve a revisar.");
+        };

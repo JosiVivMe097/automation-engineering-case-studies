@@ -1,0 +1,69 @@
+// Extracto de código original — OasisPressTools/OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx
+// Líneas 14569–14635; fragmento de referencia, no módulo autónomo.
+    // ============================================================
+
+    function jvExportarPDFPorPaginas(feedback) {
+        var NOMBRE_PRESET = "ctp2";
+        function informar(text, level) {
+            if (!feedback) { alert(text); return; }
+            feedback.level = level || "error";
+            feedback.message = String(text).split(/[\r\n]/)[0];
+            feedback.detail = String(text);
+        }
+
+        // ============================================================
+        // VALIDACIONES
+        // ============================================================
+
+        if (app.documents.length === 0) {
+            informar(
+                "Debes tener abierto un documento de la edición."
+            );
+            return;
+        }
+
+        var documentoReferencia = app.activeDocument;
+
+        if (!documentoReferencia.saved) {
+            informar(
+                "Primero guarda el documento abierto."
+            );
+            return;
+        }
+
+        var carpetaOrigen = documentoReferencia.filePath;
+
+        if (
+            carpetaOrigen === null ||
+            !carpetaOrigen.exists
+        ) {
+            informar(
+                "No se pudo localizar la carpeta de la edición."
+            );
+            return;
+        }
+
+        // ============================================================
+        // LEER PÁGINAS DISPONIBLES
+        // ============================================================
+
+        var mapa = leerPaginasDisponibles(
+            carpetaOrigen
+        );
+
+        if (mapa.orden.length === 0) {
+            informar(
+                "No se encontraron archivos INDD con la nomenclatura esperada.\r\r" +
+// [línea omitida: revisión de seguridad]
+                carpetaOrigen.fsName +
+                "\r\r" +
+// [línea omitida: revisión de seguridad]
+                "ED-060826-A-02-36-CH.indd"
+            );
+            return;
+        }
+
+        // ============================================================
+        // ELEGIR MODO Y NÚMEROS
+        // ============================================================
+

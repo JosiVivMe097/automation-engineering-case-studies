@@ -1,0 +1,52 @@
+// Extracto de código original — revisor-editorial-ia/clients/indesign/host/RevisorBackendCore.jsx
+// Líneas 5273–5322; fragmento de referencia, no módulo autónomo.
+        }
+
+        function analyzeDocument(docArg, allowedStoryMap) {
+            doc = docArg;
+
+            /*
+                Normalización virtual previa: reconstruye para cada Story la
+                metadata que sobrevivió en sus TextFrames después del pegado.
+            */
+            buildEffectiveStoryMetaCache(docArg);
+
+            var units = collectUnits(docArg, allowedStoryMap);
+            var nearbyStoryCache = buildNearbyUntaggedStoryCache(docArg);
+            var outUnits = [];
+            var allComponents = [];
+            var reviewParts = [];
+            var diagnostics = [];
+            var warnings = [];
+
+            for (var i = 0; i < units.length; i++) {
+                var unit = units[i];
+                var result = reconstructUnit(unit);
+                var structured = unitStructuredText(unit, result);
+                var nearby = findNearbyUntaggedStories(unit, nearbyStoryCache);
+
+                var unitRec = {
+                    id: String(unit.id),
+                    name: String(unit.name || unit.id),
+                    cls: String(unit.cls || ""),
+                    role: String(unit.role || ""),
+                    type: String(result.type || "NOTA"),
+                    briefCount: Number(result.briefCount || 0),
+                    reconstructedText: String(result.text || ""),
+                    components: structured.components,
+                    nearbyUntagged: nearby,
+                    isFallback: !!unit.isFallback
+                };
+
+                outUnits.push(unitRec);
+                reviewParts.push(structured.text);
+
+                for (var c = 0; c < structured.components.length; c++) {
+                    allComponents.push(structured.components[c]);
+                }
+
+                diagnostics.push(
+                    "===== " + String(unit.name || unit.id).toUpperCase() + " =====\r\r" +
+                    diagnosticText(unit, nearby)
+                );
+

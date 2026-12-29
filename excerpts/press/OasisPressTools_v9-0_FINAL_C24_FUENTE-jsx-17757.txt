@@ -1,0 +1,54 @@
+// Extracto de código original — OasisPressTools/OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx
+// Líneas 17757–17808; fragmento de referencia, no módulo autónomo.
+    // ============================================================
+
+    function ejecutarCrearEdicion() {
+
+        var ajusteCep = null;
+        var documentoCep = null;
+        try {
+            ajusteCep = $.global.JV_CEP_AJUSTE_PRESELECCION || null;
+            documentoCep = $.global.JV_CEP_AJUSTE_DOCUMENTO || null;
+        } catch (errorContextoAjusteCEP) {
+            ajusteCep = null;
+            documentoCep = null;
+        }
+
+        if (app.documents.length === 0) {
+            alert("Debes tener abierto el documento que usarás como plantilla o una página de la edición.");
+            return;
+        }
+
+        var documentoOriginal = documentoCep || app.activeDocument;
+
+        if (!documentoOriginal.saved) {
+            alert("Primero guarda el documento antes de crear o ajustar la edición.");
+            return;
+        }
+
+        var carpeta = documentoOriginal.filePath;
+        var archivoOriginal = documentoOriginal.fullName;
+
+        /*
+            PRIMERO detectar si la página abierta ya pertenece a una edición.
+            Solo una plantilla real debe preguntar ED / CN / LM.
+        */
+        var edicionDetectada = jvDetectarEdicionDesdeDocumento(
+            documentoOriginal,
+            null
+        );
+
+        var medio = null;
+        var fechaCepOverride = null;
+        try {
+            fechaCepOverride = $.global.JV_CEP_CREAR_EDICION_FECHA;
+        } catch (errorFechaCEPInicial) {
+            fechaCepOverride = null;
+        }
+
+        var medioCepOverride = null;
+        try {
+            medioCepOverride = $.global.JV_CEP_CREAR_EDICION_MEDIO;
+        } catch (errorMedioCEPInicial) {
+            medioCepOverride = null;
+        }

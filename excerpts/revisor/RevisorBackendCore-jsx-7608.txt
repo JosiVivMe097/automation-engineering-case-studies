@@ -1,0 +1,52 @@
+// Extracto de código original — revisor-editorial-ia/clients/indesign/host/RevisorBackendCore.jsx
+// Líneas 7608–7657; fragmento de referencia, no módulo autónomo.
+    };
+
+    EA.gotoComponentById = function (componentId) {
+        var component = EA.getComponentById(String(componentId || ""));
+        if (!component) {
+            var emptyTargets = EA.state.emptyMicroformatTargets || {};
+            if (!Object.prototype.hasOwnProperty.call(emptyTargets, componentId)) return false;
+            var doc = EA.getDoc(false);
+            if (!doc || String(doc.id) !== String(EA.state.docId)) return false;
+            var emptyStory = EA.getStoryById(emptyTargets[componentId]);
+            try { app.select(emptyStory.insertionPoints[0]); } catch (_) { return false; }
+            try { app.activeWindow.zoom(ZoomOptions.SELECTION); } catch (_) {}
+            return true;
+        }
+
+        var range = EA.componentStoryRange(component);
+        if (!range) return false;
+
+        try { app.select(range); } catch (_) { return false; }
+        try { app.activeWindow.zoom(ZoomOptions.SELECTION); } catch (_) {}
+        return true;
+    };
+
+    EA.getBlockByStoryId = function (storyId) {
+        var blocks = EA.state.blocks || [];
+
+        for (var i = 0; i < blocks.length; i++) {
+            if (Number(blocks[i].storyId) === Number(storyId)) {
+                return blocks[i];
+            }
+        }
+
+        return null;
+    };
+
+    EA.componentStoryRange = function (component) {
+        if (!component) return null;
+
+        var story = EA.getStoryById(component.storyId);
+        if (!story) return null;
+
+        var start = Number(component.start);
+        var end = Number(component.end);
+
+        if (
+            isNaN(start) ||
+            isNaN(end) ||
+            start < 0 ||
+            end < start
+        ) {

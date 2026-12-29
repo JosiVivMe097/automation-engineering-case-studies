@@ -1,0 +1,27 @@
+// Extracto de código original — revisor-editorial-ia/clients/indesign/js/main.js
+// Líneas 1698–1722; fragmento de referencia, no módulo autónomo.
+        el("btnNext").onclick = function () { moveIssue(1); };
+
+        el("btnGoto").onclick = function () {
+            var issue = currentIssue();
+            if (!issue) return;
+
+            apiCall("gotoIssue", [issue.issueId], function (error) {
+                if (error) {
+                    toast(error);
+                    return;
+                }
+                toast("Texto localizado en InDesign");
+            });
+        };
+
+        el("btnApply").onclick = function () {
+            var issue = currentIssue();
+            if (!issue) return;
+            applyIssueSafely(issue);
+        };
+
+        el("btnIgnore").onclick = function () {
+            var issue = currentIssue();
+            if (!issue) return;
+

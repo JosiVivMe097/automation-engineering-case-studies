@@ -1,0 +1,69 @@
+// Extracto de código original — OasisPressTools/OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx
+// Líneas 5104–5170; fragmento de referencia, no módulo autónomo.
+    }
+
+    function jvCEPCrearEdicion(job) {
+        var dateText = jvCEPCurrentDate();
+        var medium = jvCEPCurrentMedium();
+        var context = jvCEPFolderContext(dateText, medium);
+        var editionCreatedBefore = context.editionCreated === true;
+        var resolved;
+        var edition;
+        var operationalFile;
+        var documento = null;
+        var created;
+        var copiedTemplate = false;
+        var fallbackDestination;
+        var fallbackDestinationExisted = false;
+
+        jvCEPCheckpoint(job, "Preparando edición...");
+        if (context.editionCreated) return '{"ok":false,"editionCreated":true,"reason":"La edición ya está creada; usa Ajustar páginas"}';
+
+        resolved = jvCEPResolverPlantillaData(dateText, medium, true);
+        if (!resolved.ok) {
+            alert(resolved.reason);
+            return '{"ok":false,"editionCreated":false,"reason":"' + jvCEPJsonString(resolved.reason) + '"}';
+        }
+        try {
+            edition = jvCEPEnsureEditionFolder(context);
+            jvCEPCheckpoint(job, "Preparando plantilla...");
+            fallbackDestination = new File(edition.fsName + "/" + resolved.file.name);
+            fallbackDestinationExisted = fallbackDestination.exists;
+            operationalFile = jvCEPCopiarPlantillaOperativa(resolved, edition);
+            copiedTemplate = !fallbackDestinationExisted;
+            documento = buscarDocumentoAbierto(operationalFile);
+            if (!documento) documento = app.open(operationalFile);
+            if (!documento || !documento.isValid) throw new Error("No se pudo abrir la plantilla operativa.");
+            try { if (documento.layoutWindows.length > 0) documento.layoutWindows[0].bringToFront(); } catch (errorTraerPlantilla) {}
+            $.global.JV_CEP_CREAR_EDICION_FECHA = jvCEPFechaCrearEdicion(dateText);
+            $.global.JV_CEP_CREAR_EDICION_MEDIO = medium;
+            $.global.JV_CEP_AJUSTE_PRESELECCION = $.global.JVPressToolsSession.cepEditionPreselection || null;
+            try {
+                job.userCancelled = false;
+                jvEjecutarSincrono("Crear edicion", ejecutarCrearEdicion);
+                if (job && job.userCancelled === true) return '{"ok":false,"cancelled":true,"reason":"USER_CANCELLED"}';
+                if (job && job.cancelRequested === true) return '{"ok":false,"cancelled":true,"reason":"USER_CANCELLED"}';
+                jvCEPCheckpoint(job, "Edición creada");
+            } finally {
+                delete $.global.JV_CEP_CREAR_EDICION_FECHA;
+                delete $.global.JV_CEP_CREAR_EDICION_MEDIO;
+                delete $.global.JV_CEP_AJUSTE_PRESELECCION;
+            }
+            context = jvCEPFolderContext(dateText, medium);
+            created = context.editionCreated === true;
+            if (!created) {
+                if (copiedTemplate && operationalFile.exists) {
+                    try { operationalFile.remove(); } catch (errorLimpiarCopiaCancelada) {}
+                }
+                alert("La operacion no creo paginas válidas para " + medium + ". No se movieron archivos auxiliares.");
+                return '{"ok":false,"editionCreated":false,"reason":"La operacion no dejo paginas válidas para ' + medium + '"}';
+            }
+            if (editionCreatedBefore === false && created === true && job) {
+                job.editionCreatedBefore = editionCreatedBefore;
+                job.editionCreatedAfter = created;
+                return '{"ok":true,"editionCreated":true,"source":"' + resolved.source + '"}';
+            }
+            return '{"ok":true,"editionCreated":true,"source":"' + resolved.source + '","warnings":0}';
+        } catch (errorCrearCEP) {
+            if (created !== true) {
+                jvCEPCerrarPlantillaOperativa(documento, operationalFile, SaveOptions.NO);

@@ -1,0 +1,54 @@
+// Extracto de código original — OasisIllustratorTools/payload/host/cmyk.jsx
+// Líneas 2–53; fragmento de referencia, no módulo autónomo.
+$.global.OasisCMYK = {
+    version: '2',
+    apply: function (options) {
+    if (!app.documents.length) return 'ERROR|Abre un documento en Illustrator.';
+    var doc = app.activeDocument;
+    if (doc.documentColorSpace !== DocumentColorSpace.CMYK) return 'ERROR|El documento debe estar en modo CMYK.';
+    var limit = Number(options.threshold);
+    if (!/^\s*\d+(\.\d+)?\s*$/.test(options.threshold) || !isFinite(limit) || limit < 0 || limit > 10) {
+        return 'ERROR|Usa un umbral entre 0 y 10.';
+    }
+    if (options.scope !== 'selection' && options.scope !== 'document') return 'ERROR|Alcance inválido.';
+    var selectionOnly = options.scope === 'selection';
+    var source = selectionOnly ? doc.selection : doc.pageItems;
+    if (selectionOnly && (!(source instanceof Array) || !source.length)) {
+        return 'ERROR|Selecciona objetos con la herramienta Selección o elige Documento completo.';
+    }
+    // ΔE76 above 3 is flagged for visual review. Distances below compare squared values.
+    var toleranceSquared = 9;
+    var changed = 0, errors = 0, toneChanges = 0, visited = [], recipes = null, cache = {};
+
+    function inkCount(inks) {
+        return (inks[0] > 0 ? 1 : 0) + (inks[1] > 0 ? 1 : 0) +
+            (inks[2] > 0 ? 1 : 0) + (inks[3] > 0 ? 1 : 0);
+    }
+
+    function toLab(inks) {
+        var lab = app.convertSampleColor(ImageColorSpace.CMYK, inks, ImageColorSpace.LAB, ColorConvertPurpose.defaultpurpose);
+        if (!lab || lab.length !== 3 || !isFinite(lab[0]) || !isFinite(lab[1]) || !isFinite(lab[2])) {
+            throw Error('Illustrator no pudo comparar el color en Lab.');
+        }
+        return lab;
+    }
+
+    function distanceSquared(a, b) {
+        var l = a[0] - b[0], x = a[1] - b[1], y = a[2] - b[2];
+        return l * l + x * x + y * y;
+    }
+
+    function processRecipes() {
+        var result = [[], [], [], []];
+        for (var c = 0; c <= 100; c += 10) {
+            for (var m = 0; m <= 100; m += 10) {
+                for (var y = 0; y <= 100; y += 10) {
+                    for (var k = 0; k <= 100; k += 10) {
+                        var inks = [c, m, y, k];
+                        var count = inkCount(inks);
+                        if (count && count <= 3) result[count].push({inks: inks, lab: toLab(inks)});
+                    }
+                }
+            }
+        }
+        return result;

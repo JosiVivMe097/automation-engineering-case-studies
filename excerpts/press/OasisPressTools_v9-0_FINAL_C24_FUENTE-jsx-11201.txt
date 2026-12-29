@@ -1,0 +1,69 @@
+// Extracto de código original — OasisPressTools/OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx
+// Líneas 11201–11267; fragmento de referencia, no módulo autónomo.
+    }
+
+    function jvQuitarFondoAPI() {
+
+        jvActualizarEstadoOasis(
+            "comprobando quitar fondo"
+        );
+
+        var loteActual =
+            $.global.JVPressToolsSession.qfJobs || [];
+
+        /*
+            Si ya existe un lote:
+            - selección contiene fotos NUEVAS -> añadirlas a la cola;
+            - no hay ninguna foto nueva -> actuar como segundo clic.
+        */
+        if (loteActual.length > 0) {
+
+            var seleccionActual =
+                jvQFPrepararSeleccionActual();
+
+            var nuevas = [];
+            var n;
+
+            for (
+                n = 0;
+                n < seleccionActual.length;
+                n++
+            ) {
+                if (
+                    !jvQFSeleccionYaEstaEnLote(
+                        seleccionActual[n],
+                        loteActual
+                    )
+                ) {
+                    nuevas.push(
+                        seleccionActual[n]
+                    );
+                }
+            }
+
+            if (nuevas.length === 0) {
+                return jvQFAtenderLotePendiente();
+            }
+
+            var entornoAgregar =
+                jvQFDetectarEntorno();
+
+            if (!entornoAgregar.correcto) {
+                alert(
+                    "Quitar fondo no está disponible.\r\r" +
+                    entornoAgregar.mensaje
+                );
+                return;
+            }
+
+            var agregado =
+                jvQFAgregarPreparadosAlLote(
+                    nuevas,
+                    entornoAgregar
+                );
+
+            if (agregado.enviados.length > 0) {
+                jvQFIniciarMonitor();
+                jvActualizarBotonCancelar(true);
+                jvQFActualizarEstadoLote();
+

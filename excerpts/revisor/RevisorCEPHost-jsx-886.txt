@@ -1,0 +1,69 @@
+// Extracto de código original — revisor-editorial-ia/clients/indesign/host/RevisorCEPHost.jsx
+// Líneas 886–952; fragmento de referencia, no módulo autónomo.
+    }
+
+    function reviewWithScope(mode, operationId) {
+        var EA = requireCore();
+        EA.invalidateAnalysis("reading", operationId);
+        var scope = mode === "selection" ? selectionScope() : pageScope();
+
+        readWithScope(EA, scope, operationId);
+
+        if (EA.state.blocks && EA.state.blocks.length) {
+            if (EA.reviewWithAI() !== true) return errorJSON("No se pudo completar correctamente la revisión. Intenta nuevamente.");
+        }
+
+        return stateJSON(false);
+    }
+
+    function requireCore() {
+        var EA = ensureCore();
+
+        if (!EA) {
+            throw new Error(
+                coreLoadError || "Backend del Revisor no disponible."
+            );
+        }
+
+        return EA;
+    }
+
+    $.global[API_NAME] = {
+
+        version: function () {
+            return "Revisor Editorial CEP Host INDESIGN-SCOPE-1.0.19";
+        },
+
+        probe: function () {
+            var ea = coreObject();
+
+            return "HOST=" + appName() +
+                " | VERSION=" + appVersion() +
+                " | DOCUMENTS=" + documentCount() +
+                " | ACTIVE=" + activeDocumentName() +
+                " | CORE=" + (ea ? "OK" : "NO") +
+                " | CORE_PATH=" + (
+                    corePathOverride || "(fallback $.fileName)"
+                ) +
+                (
+                    coreLoadError ?
+                    " | CORE_ERROR=" + coreLoadError :
+                    ""
+                );
+        },
+
+        boot: function (corePath) {
+            /*
+                CEP nos entrega la ruta absoluta del core.
+                Ya no dependemos de $.fileName para localizarlo.
+            */
+            if (corePath) {
+                setCorePath(corePath);
+            }
+
+            return stateJSON(true);
+        },
+
+        refreshLocal: function (operationId) {
+            var EA = requireCore();
+            EA.invalidateAnalysis("reading", operationId);

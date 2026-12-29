@@ -1,0 +1,32 @@
+// Extracto de código original — OasisIllustratorTools/payload/tables.js
+// Líneas 212–241; fragmento de referencia, no módulo autónomo.
+    }
+
+    byId('show-preview').onclick = guard(function () {
+        if (busy) return;
+        var opts = options();
+        invalidatePreview();
+        var requested = revision;
+        var before = OasisPanel.info();
+        setBusy(true);
+        status('Preparando vista previa en Illustrator…');
+        OasisHost.call('tables', 'preview', [data, opts], function (result) {
+            setBusy(false);
+            if (/^ERROR\|/.test(result)) return status(result.slice(6));
+            var fields = result.split('|');
+            var path = fields.pop();
+            var artboard = fields.join('|');
+            var current = OasisPanel.info();
+            if (requested !== revision || (current !== before && current !== artboard)) {
+                window.cep.fs.deleteFile(path);
+                return status('');
+            }
+            var content = window.cep.fs.readFile(path, window.cep.encoding.Base64);
+            window.cep.fs.deleteFile(path);
+            if (content.err) return status('Illustrator creó la vista previa, pero CEP no pudo leerla.');
+            var image = byId('artwork-preview');
+            previewArtboard = artboard;
+            image.src = 'data:image/png;base64,' + content.data;
+            image.hidden = false;
+            status('');
+        });

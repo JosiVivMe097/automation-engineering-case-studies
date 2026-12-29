@@ -1,0 +1,46 @@
+// Extracto de código original — revisor-editorial-ia/clients/indesign/host/RevisorBackendCore.jsx
+// Líneas 2312–2355; fragmento de referencia, no módulo autónomo.
+    }
+
+    function collectUnits(doc, allowedStoryMap) {
+        // 1) Camino estable, limitado al alcance asignado cuando exista.
+        var metadataUnits = collectMetadataUnits(
+            doc,
+            allowedStoryMap
+        );
+
+        // 2) Fallback solo dentro de Stories asignadas.
+        var fallbackUnits = collectFallbackUnits(
+            doc,
+            metadataUnits,
+            allowedStoryMap
+        );
+        var units = metadataUnits.slice(0);
+
+        for (var i = 0; i < fallbackUnits.length; i++) {
+            units.push(fallbackUnits[i]);
+        }
+
+        return units;
+    }
+
+    // ------------------------------------------------------------
+    // Clasificación editorial
+    // ------------------------------------------------------------
+
+    function fontHas(c, token) {
+        return lower(c.font).indexOf(lower(token)) >= 0;
+    }
+
+    function fontStyleHas(c, token) {
+        return lower(c.fontStyle).indexOf(lower(token)) >= 0;
+    }
+
+    function numericLikeWhitespace(ch) {
+        var code = ch.charCodeAt(0);
+        return code === 9 || code === 10 || code === 11 || code === 12 ||
+            code === 13 || code === 32 || code === 160 || code === 5760 ||
+            code === 6158 || (code >= 8192 && code <= 8202) ||
+            code === 8232 || code === 8233 || code === 8239 || code === 8287 ||
+            code === 12288 || code === 65279;
+    }

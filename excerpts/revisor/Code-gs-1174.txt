@@ -1,0 +1,34 @@
+// Extracto de código original — revisor-editorial-ia/backend/production/Code.gs
+// Líneas 1174–1205; fragmento de referencia, no módulo autónomo.
+
+  var response =
+    UrlFetchApp.fetch(
+// [línea omitida: revisión de seguridad]
+      {
+        method: "post",
+        contentType: "application/json",
+        headers: {
+          Authorization:
+            "Bearer " + apiKey
+        },
+        payload:
+          JSON.stringify(payload),
+        muteHttpExceptions: true
+      }
+    );
+
+  var httpCode =
+    response.getResponseCode();
+
+  var raw =
+    response.getContentText();
+
+  if (
+    httpCode < 200 ||
+    httpCode >= 300
+  ) {
+    throw new Error(
+      "OpenAI devolvió HTTP " +
+      httpCode +
+      ": " +
+      raw

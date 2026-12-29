@@ -1,0 +1,64 @@
+// Extracto de código original — revisor-editorial-ia/clients/indesign/host/RevisorBackendCore.jsx
+// Líneas 10221–10282; fragmento de referencia, no módulo autónomo.
+    };
+
+    EA.applyIssueById = function (issueId) {
+        var index = EA.getIssueIndexById(issueId);
+        if (index < 0) return false;
+
+        EA.state.currentIssueIndex = index;
+        EA.applyCurrent();
+        return true;
+    };
+
+    EA.resolveIssueManuallyById = function (issueId) {
+        var index = EA.getIssueIndexById(issueId);
+        if (index < 0) return false;
+
+        EA.state.currentIssueIndex = index;
+        EA.resolveCurrentManually();
+        return true;
+    };
+
+    EA.ignoreIssueById = function (issueId) {
+        var index = EA.getIssueIndexById(issueId);
+        if (index < 0) return false;
+
+        EA.state.currentIssueIndex = index;
+        EA.ignoreCurrent();
+        return true;
+    };
+
+    /*
+        Namespace público mínimo.
+        CEP podrá invocar:
+        EA.api.gotoIssue("I3")
+        EA.api.applyIssue("I3")
+        ...
+    */
+    EA.api = EA.api || {};
+
+    EA.api.gotoIssue = function (issueId) {
+        return EA.gotoIssueById(issueId);
+    };
+
+    EA.api.applyIssue = function (issueId) {
+        return EA.applyIssueById(issueId);
+    };
+
+    EA.api.resolveIssueManually = function (issueId) {
+        return EA.resolveIssueManuallyById(issueId);
+    };
+
+    EA.api.ignoreIssue = function (issueId) {
+        return EA.ignoreIssueById(issueId);
+    };
+
+    EA.currentIssue = function () {
+        var i = EA.state.currentIssueIndex;
+        if (i < 0 || i >= EA.state.issues.length) return null;
+        return EA.state.issues[i];
+    };
+
+    EA.gotoIssue = function (index) {
+        if (EA.state.analysisOperationId && EA.requireCurrentAnalysis && !EA.requireCurrentAnalysis()) return;

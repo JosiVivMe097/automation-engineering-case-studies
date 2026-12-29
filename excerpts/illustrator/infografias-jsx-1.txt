@@ -1,0 +1,56 @@
+// Extracto de código original — OasisIllustratorTools/payload/host/infografias.jsx
+// Líneas 1–54; fragmento de referencia, no módulo autónomo.
+/* ExtendScript ES3. Parser and drawing approach adapted from the POC 0.2. */
+(function () {
+    var MM_PER_PT = 25.4 / 72;
+    var DIMENSION_TOLERANCE = 0.1;
+    var MIN_PT = 6.5;
+    var currentDocument = null;
+    var documentSerial = 0;
+    var importSerial = 0;
+    var imported = null;
+
+    function need(condition, message) {
+        if (!condition) throw Error(message);
+    }
+
+    function owns(object, key) {
+        return Object.prototype.hasOwnProperty.call(object, key);
+    }
+
+    function number(value) {
+        return typeof value === 'number' && isFinite(value);
+    }
+
+    function record(value) {
+        return value !== null && typeof value === 'object' && !(value instanceof Array);
+    }
+
+    // ExtendScript 4.5 has no guaranteed native JSON parser. Preserve duplicate-key
+    // detection from the POC and never interpret a file as executable JavaScript.
+    function parseJSON(source) {
+        var i = 0;
+        source = source.replace(/^\uFEFF/, '');
+
+        function whitespace() {
+            while (/[ \t\r\n]/.test(source.charAt(i))) i++;
+        }
+
+        function string() {
+            var result = '';
+            var escapes = {'"':'"', '\\':'\\', '/':'/', b:'\b', f:'\f', n:'\n', r:'\r', t:'\t'};
+            need(source.charAt(i++) === '"', 'Se esperaba una cadena JSON en la posición ' + i + '.');
+            while (i < source.length) {
+                var c = source.charAt(i++);
+                if (c === '"') return result;
+                if (c === '\\') {
+                    c = source.charAt(i++);
+                    if (c === 'u') {
+                        var hex = source.substr(i, 4);
+                        need(/^[0-9a-fA-F]{4}$/.test(hex), 'Escape Unicode inválido.');
+                        result += String.fromCharCode(parseInt(hex, 16));
+                        i += 4;
+                    } else {
+                        need(owns(escapes, c), 'Escape JSON inválido.');
+                        result += escapes[c];
+                    }

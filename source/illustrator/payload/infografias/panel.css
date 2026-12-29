@@ -1,0 +1,58 @@
+.tool-icon.inf-green { background: #243f36; }
+body[data-oasis-screen="inf-screen"] > .masthead { display: none; }
+#inf-screen .inf-back { padding-left: 21px; margin-bottom: 10px; font-size: 12px; }
+#inf-screen .inf-back:before { width: 16px; height: 16px; margin-top: -8px; }
+.inf-heading { position: relative; min-height: 40px; padding-left: 49px; margin-bottom: 12px; }
+.inf-heading h1 { margin: 0 0 2px; padding-top: 2px; }
+.inf-heading-icon { position: absolute; top: 0; left: 0; width: 38px; height: 38px; background: #243f36; border-radius: 7px; }
+.inf-artboard { position: relative; padding: 11px 41px 10px 12px; border-radius: 8px; background: #2e3339; }
+.inf-artboard-label { display: block; font-size: 12px; color: #d8dadd; }
+.inf-artboard strong { display: block; margin: 4px 0 3px; font-size: 17px; line-height: 1.15; word-wrap: break-word; }
+.inf-artboard .icon-button { position: absolute; top: 8px; right: 7px; padding: 4px; }
+.inf-artboard .icon-button img { width: 18px; height: 18px; }
+.inf-section { border-top: 1px solid #42464d; margin-top: 13px; padding-top: 12px; }
+.inf-section.inf-prepare { border-top: 0; padding-top: 0; }
+.inf-section h2 { color: #d6dce0; font-size: 12px; font-weight: normal; text-transform: uppercase; margin: 0 0 9px; }
+#inf-screen .inf-options { min-width: 0; margin-bottom: 8px; }
+#inf-screen .inf-options legend { color: #e1e4e6; font-size: 12px; padding: 0; margin: 0 0 4px; }
+#inf-screen .inf-graphics { border-top: 1px solid #42464d; padding-top: 8px; }
+#inf-screen .inf-graphics legend { float: left; width: 100%; }
+#inf-screen .inf-graphics .inf-option:first-of-type { clear: both; }
+.inf-option { position: relative; display: block; min-height: 29px; padding: 5px 0 5px 26px; cursor: pointer; word-wrap: break-word; }
+.inf-option input {
+    -webkit-appearance: none;
+    position: absolute; top: 6px; left: 0; width: 17px; height: 17px; margin: 0;
+    background: transparent; border: 1px solid #686e74; border-radius: 50%; cursor: pointer;
+}
+.inf-option input:checked { border: 5px solid #f1f3f4; background: #222426; }
+.inf-option input:focus { outline: 2px solid #85d5a6; outline-offset: 2px; }
+.inf-option input:disabled { opacity: .55; cursor: default; }
+.inf-option-pair { display: table; width: 100%; table-layout: fixed; }
+.inf-option-pair > * { display: table-cell; vertical-align: top; }
+.inf-option-pair strong { width: 47%; padding-right: 8px; }
+.inf-option-pair > span { color: #c6ccd0; font-size: 12px; line-height: 1.34; }
+.inf-notes-card { border-radius: 7px; background: #2e3339; padding: 8px; }
+.inf-notes-card label { display: block; font-size: 12px; font-weight: bold; margin-bottom: 4px; }
+.inf-notes-card textarea { display: block; min-height: 57px; background: #282c30; }
+.inf-notes-card textarea::-webkit-input-placeholder { color: #b8c0c4; opacity: 1; }
+#inf-screen .inf-submit { background: #216743; border-color: #28784e; margin-top: 9px; }
+#inf-screen .inf-submit:hover { background: #287956; }
+.inf-section svg { width: 15px; height: 15px; vertical-align: middle; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.inf-submit svg { margin-right: 3px; }
+.inf-submit .inf-external { width: 13px; height: 13px; margin: 0 0 0 2px; }
+.inf-quick-actions { text-align: center; }
+.inf-quick-actions button { padding: 6px; font-size: 11px; }
+.inf-quick-actions button svg { width: 13px; height: 13px; }
+#inf-screen .inf-import { padding: 12px 6px; border-color: #666d71; min-height: 94px; }
+.inf-import svg { display: block; width: 24px; height: 24px; margin: 0 auto 5px; color: #8ddab0; }
+.inf-import small { margin-top: 4px; }
+#inf-screen .inf-generate { background: #2e3339; border-color: #373d43; }
+#inf-screen .inf-generate:hover:enabled { background: #3a4249; }
+#inf-screen .inf-generate:disabled { opacity: 1; color: #aeb7bd; }
+.inf-section .action-card { margin-top: 5px; }
+.inf-section .action-card textarea { margin-top: 4px; min-height: 74px; }
+.inf-note, .inf-summary, .inf-warning { white-space: pre-wrap; word-wrap: break-word; }
+.inf-note:empty, .inf-warning:empty { display: none; }
+.inf-summary { margin-top: 8px; }
+.inf-warning { color: #f0cf9c; margin: 7px 0; }
+.inf-error { color: #ffb3a7; }

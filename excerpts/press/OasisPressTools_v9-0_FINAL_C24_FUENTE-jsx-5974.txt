@@ -1,0 +1,59 @@
+// Extracto de código original — OasisPressTools/OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx
+// Líneas 5974–6030; fragmento de referencia, no módulo autónomo.
+    }
+
+    function jvCEPOptimizarEstado(token) {
+        var job = jvCEPOptimizarIntento;
+        if (!job || job.token !== String(token)) return "OASIS_OPTIMIZAR|unknown";
+        // CEP avanza un único paso de Optimizar; la orden Photoshop vuelve por recibo.
+        if (jvCEPOptimizarVigente(job) && !job.avanzando) {
+            var queryAt=new Date().getTime();
+            if (job.estado==="processing" && queryAt-job.lastQueryAt>=jvOptQueryLimit) job.abandoned=true;
+            job.lastQueryAt=queryAt;
+            if (job.ultimaConsulta !== job.estado) {
+                job.ultimaConsulta = job.estado;
+                jvCEPOptimizarLog("CEP_QUERY", "state=" + job.estado);
+            }
+            jvCEPContinuarOptimizar(job.contexto,job);
+        }
+        return "OASIS_OPTIMIZAR|" + job.estado + (job.terminado && job.processed !== undefined ? "|"+job.processed : "");
+    }
+
+    function jvCEPPhotoshopResponde(job) {
+        var bt = new BridgeTalk();
+        job.bt = bt;
+        bt.target = "photoshop";
+        bt.timeout = jvCEPOptimizarPlazoSonda / 1000;
+        bt.body = "(function(){return 'OASIS_PS_READY';}());";
+        function recibir(tipo, resultado) {
+            if (!jvCEPOptimizarVigente(job) || job.estado !== "waiting") return;
+            var ahora = new Date().getTime();
+            if (ahora >= job.limiteSonda) {
+                job.respuesta = "late";
+                job.estado = "probe_failed";
+            } else if (tipo === "result" && resultado &&
+                String(resultado.body).replace(/^\s+|\s+$/g, "") === "OASIS_PS_READY") {
+                job.respuesta = "ready";
+                job.limiteContinuacion = ahora + jvCEPOptimizarPlazoContinuacion;
+                job.estado = "continuation_pending";
+            } else {
+                job.respuesta = tipo;
+                job.estado = "probe_failed";
+            }
+            jvCEPOptimizarLog("PROBE_RESPONSE", "status=" + job.respuesta);
+        }
+        bt.onResult = function (r) { recibir("result", r); };
+        bt.onError = function () { recibir("error", null); };
+        bt.onTimeout = function () { recibir("queue_timeout", null); };
+        bt.onReceived = function () {
+            if (jvCEPOptimizarVigente(job) && !job.acuse && job.estado === "waiting") {
+                job.acuse = true;
+                jvCEPOptimizarLog("PROBE_RECEIVED", "");
+            }
+        };
+        jvCEPOptimizarLog("PROBE_SEND", "deadlineMs=" + jvCEPOptimizarPlazoSonda);
+        job.limiteSonda = new Date().getTime() + jvCEPOptimizarPlazoSonda;
+        job.estado = "waiting";
+        try {
+            var enviado = bt.send();
+            jvCEPOptimizarLog("PROBE_SENT", "accepted=" + enviado);

@@ -1,0 +1,74 @@
+// Extracto de código original — OasisPressTools/OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx
+// Líneas 16211–16282; fragmento de referencia, no módulo autónomo.
+    }
+
+    function jvTraerPaginaAvanzado(configOpcional, feedback) {
+        if (app.documents.length === 0) {
+            jvTransferNotificar(feedback, "No hay documento destino abierto.", "No hay documento abierto", "error");
+            return;
+        }
+
+        var destinoDoc = app.activeDocument;
+        if (!destinoDoc.saved) {
+            jvTransferNotificar(feedback, "Primero guarda el documento destino.", "Guarda el documento destino", "warning");
+            return;
+        }
+
+        var config = configOpcional || obtenerCarpetasConfiguradas();
+        var mediosFuente = ["ED","CN","LM"];
+        if (configOpcional) {
+            mediosFuente = [];
+            if (config.ED && config.ED.exists) mediosFuente.push("ED");
+            if (config.CN && config.CN.exists) mediosFuente.push("CN");
+            if (config.LM && config.LM.exists) mediosFuente.push("LM");
+            if (mediosFuente.length === 0) {
+                jvTransferNotificar(feedback, "No hay carpetas de edición disponibles para la fecha CEP seleccionada.", "Origen no disponible", "error");
+                return;
+            }
+        } else if (!carpetasCompletas(config)) {
+            jvTransferNotificar(feedback, "Configura primero las carpetas ED, CN y LM.", "Carpetas no configuradas", "warning");
+            return;
+        }
+
+        var medioFuente = jvElegirMedioUno(
+            mediosFuente,
+            "Traer desde"
+        );
+        if (medioFuente === null) {
+            return;
+        }
+
+        var paginaFuenteInfo = jvElegirPaginaMedio(
+            medioFuente,
+            config[medioFuente],
+            "Página que deseas traer",
+            feedback
+        );
+        if (paginaFuenteInfo === null) {
+            return;
+        }
+
+        var fuenteDoc = buscarDocumentoAbierto(
+            paginaFuenteInfo.archivo
+        );
+        var abiertoFuente = false;
+
+        if (fuenteDoc === null) {
+            fuenteDoc = app.open(
+                paginaFuenteInfo.archivo
+            );
+            abiertoFuente = true;
+        }
+
+        var paginaFuente = obtenerPaginaPorNumero(
+            fuenteDoc,
+            paginaFuenteInfo.pagina
+        );
+
+        if (!paginaFuente) {
+            if (abiertoFuente) {
+                fuenteDoc.close(SaveOptions.NO);
+            }
+            jvTransferNotificar(feedback, "No se encontró la página dentro del archivo origen.", "Página no encontrada", "error");
+            return;
+        }

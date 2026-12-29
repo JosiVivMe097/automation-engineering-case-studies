@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Oasis Illustrator Tools</title>
+    <link rel="stylesheet" href="panel.css">
+    <link rel="stylesheet" href="infografias/panel.css">
+</head>
+<body>
+    <header class="masthead">
+        <span class="brand" aria-hidden="true"><img class="badge-icon" src="assets/icons/C-solido/brand.svg" alt=""></span>
+        <div><strong>Oasis Illustrator</strong><small>Herramientas editoriales</small></div>
+    </header>
+    <main>
+        <section id="home" class="screen" aria-label="Herramientas">
+            <button type="button" class="tool-card" data-screen="tables">
+                <span class="tool-icon cyan" aria-hidden="true"><img class="badge-icon" src="assets/icons/C-solido/tables.svg" alt=""></span>
+                <strong>Cuadros editoriales</strong><small>Importar, adaptar y generar tablas</small>
+            </button>
+            <button type="button" class="tool-card" data-screen="cmyk">
+                <span class="tool-icon violet" aria-hidden="true"><img class="badge-icon" src="assets/icons/B-color-editorial/cmyk.svg" alt=""></span>
+                <strong>Limpiar colores CMYK</strong><small>Simplificar tintas para impresión</small>
+            </button>
+            <button type="button" class="tool-card" data-screen="canva">
+                <span class="tool-icon amber" aria-hidden="true"><img class="badge-icon" src="assets/icons/B-color-editorial/canva.svg" alt=""></span>
+                <strong>Liberar Canva</strong><small>Máscaras de recorte y grupos</small>
+            </button>
+            <button type="button" class="tool-card" data-screen="inf-screen">
+                <span class="tool-icon inf-green" aria-hidden="true"><img class="badge-icon" src="assets/icons/infografias/composition.svg" alt=""></span>
+                <strong>Infografías</strong><small>Del JSON al arte editable</small>
+            </button>
+            <div class="document-card">
+                <small>Mesa activa</small>
+                <strong id="home-dim" aria-live="polite">Consultando Illustrator…</strong>
+                <button type="button" class="refresh icon-button" aria-label="Actualizar mesa activa" title="Actualizar mesa activa"><img src="assets/icons/comunes/refresh.svg" alt=""></button>
+            </div>
+        </section>
+        <section id="tables" class="screen" hidden>
+            <button type="button" class="back" data-screen="home">Todas las herramientas</button>
+            <h1>Cuadros editoriales</h1>
+            <div class="table-dim"><span id="dim" aria-live="polite">Consultando Illustrator…</span> <button type="button" id="refresh" class="refresh icon-button" aria-label="Actualizar mesa activa" title="Actualizar mesa activa"><img src="assets/icons/comunes/refresh.svg" alt=""></button></div>
+            <div class="steps" role="group" aria-label="Pasos de cuadros editoriales">
+                <button type="button" data-step="importar" aria-current="step">Importar</button>
+                <button type="button" data-step="revisar">Revisar</button>
+                <button type="button" data-step="generar">Generar</button>
+            </div>
+            <div id="importar" class="step">
+                <button type="button" class="import-card" id="open">
+                    <img src="assets/icons/comunes/upload.svg" alt="">
+                    <strong>Importar archivo</strong><small>XLSX · DOCX · CSV · TSV · JSON</small>
+                </button>
+                <details class="action-card" id="paste-box">
+                    <summary>Pegar desde Sheets o Excel</summary>
+                    <label class="sr-only" for="paste">Celdas tabuladas</label>
+                    <textarea id="paste" rows="4" placeholder="Pega aquí las celdas tabuladas"></textarea>
+                    <button type="button" id="readPaste">Leer celdas</button>
+                </details>
+                <details class="action-card" id="prompt-box">
+                    <summary>Preparar PDF con ChatGPT</summary>
+                    <p>Adjunta el PDF en ChatGPT junto con este prompt. Después importa el JSON que recibas.</p>
+                    <label class="sr-only" for="promptText">Prompt para ChatGPT</label>
+                    <textarea id="promptText" rows="4" readonly></textarea>
+                    <button type="button" id="prompt">Copiar prompt</button>
+                </details>
+                <button type="button" class="quiet" id="insert-manual">Crear cuadro manual</button>
+            </div>
+            <div id="revisar" class="step" hidden>
+                <div class="tools"><button type="button" id="add">+ Cuadro</button><button type="button" id="save">Guardar JSON</button></div>
+                <div id="editor"></div>
+                <button type="button" class="primary" data-step="generar">Continuar a generar</button>
+            </div>
+            <div id="generar" class="step" hidden>
+                <label class="field">Estilo editorial
+                    <select id="style">
+                        <option value="cyan">Editorial celeste</option>
+                        <option value="gray">Monocromo</option>
+                    </select>
+                </label>
+                <label class="field">Distribución
+                    <select id="fit">
+                        <option value="balanced">Equilibrada</option>
+                        <option value="compact">Compacta</option>
+                        <option value="fill">Llenar mesa de trabajo</option>
+                    </select>
+                </label>
+                <details class="action-card">
+                    <summary>Tipografía</summary>
+                    <label class="field">Cuerpo preferido (pt)<input id="font" type="number" min="5" max="14" step="0.05" value="8.3"></label>
+                    <label class="field">Cuerpo mínimo (pt)<input id="minfont" type="number" min="5" max="14" step="0.05" value="6.5"></label>
+                </details>
+                <button type="button" id="show-preview" class="preview-button">Ver vista previa</button>
+                <button type="button" class="primary" id="generate">Generar cuadros</button>
+                <img id="artwork-preview" class="artwork-preview" alt="Vista previa de los cuadros según la mesa activa" hidden>
+            </div>
+            <div id="status" class="status" role="status"></div>
+        </section>
+        <section id="cmyk" class="screen" hidden>
+            <button type="button" class="back" data-screen="home">Todas las herramientas</button>
+            <h1>Limpiar colores CMYK</h1>
+            <form id="cmyk-form">
+                <fieldset>
+                    <legend>Alcance</legend>
+                    <label class="choice"><input type="radio" name="cmyk-scope" value="selection" checked> Objetos seleccionados</label>
+                    <label class="choice"><input type="radio" name="cmyk-scope" value="document"> Documento completo</label>
+                </fieldset>
+                <label class="field">Umbral de tintas residuales (%)<input id="cmyk-threshold" type="number" min="0" max="10" step="any" required value="5"></label>
+                <label class="choice"><input id="cmyk-pastel" type="checkbox"> Simplificar colores pastel</label>
+                <p class="callout">Redondea a múltiplos de 10. Prefiere una tinta y usa hasta tres. Conserva negros y grises de K puro, imágenes, degradados y tintas planas.</p>
+                <button type="submit" class="primary" id="cmyk-run">Aplicar limpieza</button>
+            </form>
+            <div id="cmyk-status" class="status" role="status"></div>
+        </section>
+        <section id="canva" class="screen" hidden>
+            <button type="button" class="back" data-screen="home">Todas las herramientas</button>
+            <h1>Liberar Canva</h1>
+            <p>Prepara una copia de un archivo AI guardado para editarla en Illustrator.</p>
+            <ul class="callout checklist">
+                <li>Liberar máscaras de recorte</li>
+                <li>Desagrupar objetos</li>
+                <li>Conservar colores y textos editables</li>
+            </ul>
+            <p>Los objetos protegidos y las apariencias especiales detectadas se omiten.</p>
+            <button type="button" class="primary" id="canva-run">Crear copia y liberar</button>
+            <div id="canva-status" class="status" role="status"></div>
+        </section>
+        <section id="inf-screen" class="screen" hidden>
+            <button type="button" class="back inf-back" data-screen="home">Herramientas</button>
+            <div class="inf-heading">
+                <span class="inf-heading-icon" aria-hidden="true"><img class="badge-icon" src="assets/icons/infografias/composition.svg" alt=""></span>
+                <div><h1>Infografías</h1><small>Reconstrucción vectorial editable</small></div>
+            </div>
+            <div class="inf-artboard">
+                <span class="inf-artboard-label">Mesa activa</span>
+                <div aria-live="polite">
+                    <strong id="inf-dim">Consultando Illustrator…</strong>
+                    <small id="inf-artboard-meta" hidden></small>
+                </div>
+                <button type="button" id="inf-refresh" class="icon-button" aria-label="Actualizar mesa activa" title="Actualizar mesa activa"><img src="assets/icons/comunes/refresh.svg" alt=""></button>
+            </div>
+            <p id="inf-context" class="inf-note" role="status"></p>
+            <div class="inf-section inf-prepare">
+                <h2>Preparar diseño</h2>
+                <fieldset id="inf-composition" class="inf-options">
+                    <legend>Modo de composición</legend>
+                    <label class="inf-option">
+                        <input type="radio" name="inf-composition" value="original" checked>
+                        <span class="inf-option-pair"><strong>Conservar diseño original</strong><span>Respetar distribución y proporciones.</span></span>
+                    </label>
+                    <label class="inf-option">
+                        <input type="radio" name="inf-composition" value="free">
+                        <span class="inf-option-pair"><strong>Rediseño libre</strong><span>Crear una nueva composición editorial.</span></span>
+                    </label>
+                </fieldset>
+                <fieldset id="inf-graphics" class="inf-options inf-graphics">
+                    <legend>Logos, dibujos e imágenes</legend>
+                    <label class="inf-option"><input type="radio" name="inf-graphics" value="reserve" checked> Reservar espacios originales</label>
+                    <label class="inf-option"><input type="radio" name="inf-graphics" value="symbols"> Crear pictogramas y símbolos provisionales</label>
+                    <label class="inf-option"><input type="radio" name="inf-graphics" value="auto"> Decisión automática de la IA</label>
+                </fieldset>
+                <div class="inf-notes-card">
+                    <label for="inf-notes">Indicaciones adicionales (opcional)</label>
+                    <textarea id="inf-notes" rows="2" maxlength="1500" placeholder="Por ejemplo, usa colores claros y deja espacio para una fotografía."></textarea>
+                </div>
+                <button type="button" class="primary inf-submit" id="inf-open-chat">
+                    <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 4.5h14v8.3H9L5 16v-3.2H3zM6.5 8.6h7"/></svg>
+                    Copiar prompt y abrir ChatGPT
+                    <svg class="inf-external" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M9 3h4v4M13 3 7 9m0-4H4v7h7V9"/></svg>
+                </button>
+                <div class="inf-quick-actions">
+                    <button type="button" id="inf-copy" class="quiet"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 5h6v8H6zM10 5V3H4v8h2"/></svg> Solo copiar</button>
+                    <button type="button" id="inf-save" class="quiet"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 3h7l2 2v8H4zM6 3v4h4V3M6 13V9h5v4"/></svg> Guardar TXT</button>
+                </div>
+                <div id="inf-prepare-status" class="status inf-note" role="status"></div>
+                <details id="inf-prompt-box" class="action-card" hidden>
+                    <summary>Ver prompt</summary>
+                    <label class="sr-only" for="inf-prompt">Prompt para ChatGPT</label>
+                    <textarea id="inf-prompt" rows="5" readonly></textarea>
+                </details>
+            </div>
+            <div class="inf-section">
+                <h2>Generar infografía</h2>
+                <button type="button" class="import-card inf-import" id="inf-import">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6zM14 3v5h4M10 11H9v2l-1 1 1 1v2h1m4-6h1v2l1 1-1 1v2h-1"/></svg>
+                    <strong>Importar JSON</strong>
+                    <small>Seleccionar archivo de ChatGPT</small>
+                </button>
+                <div id="inf-summary" class="callout inf-summary" hidden>
+                    <div id="inf-summary-text"></div>
+                    <div id="inf-warnings" class="inf-warning"></div>
+                    <label class="choice" id="inf-ack-label" hidden><input type="checkbox" id="inf-ack"> Revisé las advertencias</label>
+                </div>
+                <button type="button" class="primary inf-generate" id="inf-generate" disabled>Generar infografía</button>
+            </div>
+            <div id="inf-status" class="status" role="status"></div>
+        </section>
+    </main>
+    <footer><span>Illustrator CC 2014</span><span>Oasis · BETA 0.3.2</span></footer>
+    <script src="vendor/pako-inflate.js"></script>
+    <script src="import.js"></script>
+    <script src="host-bridge.js"></script>
+    <script src="app.js"></script>
+    <script src="tables.js"></script>
+    <script src="cmyk.js"></script>
+    <script src="canva.js"></script>
+    <script src="infografias/panel.js"></script>
+</body>
+</html>

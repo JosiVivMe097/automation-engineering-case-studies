@@ -1,0 +1,63 @@
+// Extracto de código original — OasisIllustratorTools/payload/host/canva.jsx
+// Líneas 1–61; fragmento de referencia, no módulo autónomo.
+/* ES3. Native mask release (1.4/1.5) and verified native ungroup (1.5). */
+(function () {
+    function isProtected(item) {
+        try {
+            for (var node = item; node && node.typename !== 'Document'; node = node.parent) {
+                if (node.locked || node.hidden || (node.typename === 'Layer' && !node.visible)) return true;
+            }
+            return false;
+        } catch (error) { return true; }
+    }
+
+    function children(group) {
+        var result = [];
+        for (var i = 0; i < group.pageItems.length; i++) {
+            var item = group.pageItems[i];
+            if (item.parent === group) result.push(item);
+        }
+        return result;
+    }
+
+    function hasProtectedChild(group) {
+        var items = children(group);
+        for (var i = 0; i < items.length; i++) {
+            var item = items[i];
+            if (isProtected(item) || (item.typename === 'GroupItem' && hasProtectedChild(item))) return true;
+            if (item.typename === 'CompoundPathItem') {
+                for (var j = 0; j < item.pathItems.length; j++) {
+                    if (isProtected(item.pathItems[j])) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    function isNeutral(group) {
+        if (Math.abs(group.opacity - 100) > 0.01 || group.blendingMode !== BlendModes.NORMAL || group.isIsolated === true) {
+            return false;
+        }
+        if (typeof KnockoutState !== 'undefined' && group.artworkKnockout === KnockoutState.ENABLED) return false;
+        return true;
+    }
+
+    function isCarrier(item) {
+        if (item.typename === 'PathItem') return item.clipping === true;
+        if (item.typename === 'CompoundPathItem') {
+            for (var i = 0; i < item.pathItems.length; i++) {
+                if (item.pathItems[i].clipping === true) return true;
+            }
+        }
+        return false;
+    }
+
+    function carriers(group) {
+        var items = children(group);
+        var result = [];
+        for (var i = 0; i < items.length; i++) {
+            if (isCarrier(items[i])) result.push(items[i]);
+        }
+        return result;
+    }
+

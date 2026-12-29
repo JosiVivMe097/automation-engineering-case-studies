@@ -1,0 +1,28 @@
+// Extracto de código original — revisor-editorial-ia/clients/indesign/js/main.js
+// Líneas 1677–1702; fragmento de referencia, no módulo autónomo.
+        };
+
+        el("btnReviewSelection").onclick = function () {
+            prevalidateAndReview({
+                prevalidateMethod: "prevalidateAISelection",
+                reviewMethod: "continueReviewAI",
+                reviewTitle: "Revisando con IA…",
+                reviewMeta: "Enviando la selección y esperando respuesta de OpenAI"
+            });
+        };
+
+        el("btnPrevalidationCorrect").onclick = function () {
+            cancelPageAnalysis();
+            pendingAIReview = null;
+            closePrevalidation();
+            toast("Corrige el contenido y vuelve a revisar.");
+        };
+
+        el("btnPrevalidationContinue").onclick = continuePreparedAIReview;
+
+        el("btnPrev").onclick = function () { moveIssue(-1); };
+        el("btnNext").onclick = function () { moveIssue(1); };
+
+        el("btnGoto").onclick = function () {
+            var issue = currentIssue();
+            if (!issue) return;

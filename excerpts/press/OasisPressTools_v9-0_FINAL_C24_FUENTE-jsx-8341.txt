@@ -1,0 +1,44 @@
+// Extracto de código original — OasisPressTools/OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx
+// Líneas 8341–8382; fragmento de referencia, no módulo autónomo.
+    // ============================================================
+
+    function prepararCompartirPagina() {
+
+        if (app.documents.length === 0) {
+            alert(
+                "Abre la página que deseas compartir."
+            );
+            return;
+        }
+
+        var documento = app.activeDocument;
+
+        if (!documento.saved) {
+            alert(
+                "Primero guarda el documento actual."
+            );
+            return;
+        }
+
+        var config = obtenerCarpetasConfiguradas();
+
+        if (!carpetasCompletas(config)) {
+
+            var configurar = confirm(
+                "Faltan las carpetas ED, CN o LM.\r\r" +
+                "¿Configurarlas ahora?"
+            );
+
+            if (!configurar) {
+                return;
+            }
+
+            if (!configurarCarpetasEdiciones()) {
+                return;
+            }
+
+            config = obtenerCarpetasConfiguradas();
+        }
+
+        var datosOrigen = analizarNombrePagina(
+            documento.name

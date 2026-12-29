@@ -1,0 +1,44 @@
+// Extracto de código original — revisor-editorial-ia/clients/indesign/host/RevisorBackendCore.jsx
+// Líneas 5129–5170; fragmento de referencia, no módulo autónomo.
+        return{entries:entries};
+    }
+    function findNearbyUntaggedStories(unit,nearbyStoryCache){
+        if(unit&&unit.isFallback)return[];
+        var bounds=unitBounds(unit),out=[];
+        var entries=nearbyStoryCache&&nearbyStoryCache.entries?nearbyStoryCache.entries:[];
+        for(var i=0;i<entries.length;i++){
+            var rec=entries[i];if(!rec)continue;var ub=bounds[String(rec.page)];if(!ub)continue;
+            if(rectCenterInside(rec,ub,0.45))out.push(rec);
+        }
+        out.sort(function(a,b){if(a.page!==b.page)return a.page-b.page;if(Math.abs(a.top-b.top)>0.2)return a.top-b.top;return a.left-b.left;});return out;
+    }
+
+
+
+        function paragraphRangeInfo(rec) {
+            var out = { start: -1, end: -1 };
+
+            try {
+                var story = rec.story;
+                var p = story.paragraphs[rec.paragraphIndex];
+
+                if (
+                    p &&
+                    p.characters &&
+                    p.characters.length > 0
+                ) {
+                    out.start = Number(p.characters[0].index);
+                    out.end = Number(p.characters[p.characters.length - 1].index);
+                    return out;
+                }
+
+                if (
+                    p &&
+                    p.insertionPoints &&
+                    p.insertionPoints.length > 0
+                ) {
+                    out.start = Number(p.insertionPoints[0].index);
+                    out.end = out.start;
+                }
+            } catch (_) {}
+
