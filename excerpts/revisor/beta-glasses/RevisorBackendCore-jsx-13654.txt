@@ -1,0 +1,60 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 13654–13710
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.finishAndRegisterReview = function (silentSuccess, stillCurrent, registering) {
+        if (EA.state.reviewRegistered === true) return;
+        if (EA.state.registrationStartPhase === "uncertain" || EA.state.finishRegistrationUncertain === true) {
+            alert("El registro sigue sin confirmar. No se volverá a enviar.");
+            return;
+        }
+        if (!EA.state.user) {
+            if (!EA.validateUser(false)) return;
+        }
+
+        if (
+            !EA.state.blocks ||
+            !EA.state.blocks.length ||
+            !EA.state.issues.length
+        ) {
+            alert(
+                "No hay una revisión para finalizar.",
+                "Revisor Editorial IA"
+            );
+            return;
+        }
+
+        var pending = EA.pendingCount();
+
+        if (pending > 0) {
+            var verificationPending = EA.verificationPendingCount ?
+                EA.verificationPendingCount() : 0;
+            var warning =
+                "Todavía quedan " + pending + " observación(es) pendientes.";
+
+            if (verificationPending > 0) {
+                warning +=
+                    "\n\nAdemás quedan " + verificationPending +
+                    " dato(s) que todavía no han sido marcados como verificados o corregidos." +
+                    "\nSe recomienda comprobarlos antes de publicar.";
+            }
+
+            var ok = confirm(
+                warning + "\n\n¿Deseas finalizar de todas formas?"
+            );
+            if (!ok) return;
+        }
+
+        if (stillCurrent && !stillCurrent(false)) return;
+        EA.refreshAllBlockTextsFromDocument();
+
+        try {
+            EA.setBusy(
+                true,
+                "Completando revisión en Google Sheets…"
+            );
+
+            EA.recalculateStats();
+
+            var completed = false;

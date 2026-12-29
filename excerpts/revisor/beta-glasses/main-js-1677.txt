@@ -1,0 +1,43 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 1677–1716
+// Fragmento de lectura, no módulo autónomo.
+    }
+
+    function requestRewriteProposal() {
+        var issue = currentIssue();
+        if (!canRecommendRewrite(issue) || apiBusy || operationPending) return;
+        var issueId = issue.issueId;
+        var review = state;
+        var generation = ++rewriteRequestGeneration;
+        issue.rewriteProposal = null;
+        rewriteRequestIssueId = issueId;
+        apiCall("recommendRewrite", [issueId], function (error, raw) {
+            var response, proposal = null, i;
+            rewriteRequestIssueId = "";
+            if (!error) {
+                response = parseState(raw);
+                if (!response.ok) error = response.error || "No se pudo obtener la propuesta.";
+                else if (!confirmRewriteUpdate(review, response, issueId)) return;
+                if (response.issues) for (i = 0; i < response.issues.length; i++) {
+                    if (response.issues[i].issueId === issueId) proposal = response.issues[i].rewriteProposal;
+                }
+            }
+            if (generation !== rewriteRequestGeneration) {
+                renderRewriteProposal(currentIssue());
+                if (proposal) apiCall("discardRewrite", [issueId, proposal.token], function () {
+                    renderRewriteProposal(currentIssue());
+                });
+                return;
+            }
+            if (error) { renderRewriteProposal(currentIssue()); toast(error, 4000); return; }
+            applyRewriteProposalUpdate(review, response, issueId);
+        });
+        renderRewriteProposal(issue);
+    }
+
+    function closeRewriteProposal() {
+        var issue = currentIssue();
+        if (!issue) return;
+        ++rewriteRequestGeneration;
+        if (rewriteRequestIssueId) {
+            rewriteRequestIssueId = "";

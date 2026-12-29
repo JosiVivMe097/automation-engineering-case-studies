@@ -1,0 +1,25 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorCEPHost.jsx | líneas 1712–1733
+// Fragmento de lectura, no módulo autónomo.
+        },
+
+        applyIssue: function (issueId, unused, ticket) {
+            var EA = requireCore();
+            var guard = textWriteGuard(EA, String(issueId || ""), "", String(ticket || ""));
+            if (guard) EA.applyIssueById(String(issueId || ""), guard);
+            return stateJSON(false);
+        },
+
+        applyVerifiedFactCorrection: function (issueId, unused, ticket) {
+            var EA = requireCore();
+            var guard = textWriteGuard(EA, String(issueId || ""), "", String(ticket || ""));
+            if (!guard || EA.applyVerifiedFactCorrectionById(String(issueId || ""), guard) !== true) {
+                throw new Error("La corrección no se aplicó. No se confirmó el permiso o el anclaje.");
+            }
+            return stateJSON(false);
+        },
+
+        recommendRewrite: function (issueId) {
+            var EA = requireCore();
+            EA.recommendRewriteById(String(issueId || ""));
+            return stateJSON(false);

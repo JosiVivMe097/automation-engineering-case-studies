@@ -1,0 +1,20 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorCEPHost.jsx | líneas 1728–1744
+// Fragmento de lectura, no módulo autónomo.
+        },
+
+        recommendRewrite: function (issueId) {
+            var EA = requireCore();
+            EA.recommendRewriteById(String(issueId || ""));
+            return stateJSON(false);
+        },
+
+        discardRewrite: function (issueId, token) {
+            var EA = requireCore();
+            EA.discardRewriteById(String(issueId || ""), String(token || ""));
+            return stateJSON(false);
+        },
+
+        applyRewrite: function (issueId, token, ticket) {
+            var EA = requireCore();
+            var guard = textWriteGuard(EA, String(issueId || ""), String(token || ""), String(ticket || ""));

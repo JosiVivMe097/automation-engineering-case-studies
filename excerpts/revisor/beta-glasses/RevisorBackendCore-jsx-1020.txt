@@ -1,0 +1,49 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 1020–1065
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.prepareReviewScope = function () {
+        var components = EA.state.editorialComponents || [];
+        var candidates = [];
+        var filenameMatches = [];
+        var filename = "";
+        var page = null, localEvidence = [], masterEvidence = [];
+        var localSections = [], masterSections = [], evidenceParts = [];
+        var i, component, text, code, filenameEvidence = [];
+        var preparation;
+
+        // Unit decisions use the existing preparation contract. Repetition/noise
+        // is evidence for a question, never proof that journalism is disposable.
+        var units = EA.state.editorialAnalysis && EA.state.editorialAnalysis.units || [];
+        var excludedTemplates = {};
+        var oversetOnlyPreparation = EA.preparationMode === "overset_only";
+        for (i = 0; i < units.length; i++) {
+            var unit = units[i];
+            var unitComponents = unit.components || [];
+            var labelComponentsOnly = unitComponents.length > 0;
+            for (var lc = 0; lc < unitComponents.length; lc++) if (!EA.isFixedBriefsHeader(unitComponents[lc])) labelComponentsOnly = false;
+            if (labelComponentsOnly) continue;
+            if (!EA.editorialUnitHasRealContent(unitComponents)) {
+                excludedTemplates[String(unit.id)] = true;
+                continue;
+            }
+            if (oversetOnlyPreparation) {
+                // Ordinary unclassified journalism is included, not a hidden
+                // decision. Preserve all structural/placeholder omissions.
+                for (var oc = 0; oc < unitComponents.length; oc++) {
+                    var ordinary = unitComponents[oc];
+                    if (!ordinary || ordinary.omitFromEditorial || ordinary.role === "PLACEHOLDER" || EA.isFixedBriefsHeader(ordinary)) continue;
+                    ordinary.ignoredForReview = false; ordinary.explicitReview = true; ordinary.ignoreReason = "";
+                }
+                continue;
+            }
+            var signal = EA.editorialUnitTemplateSignal(unitComponents, units, unit.id);
+            // OTHER is an existing role, not evidence of a template. When the
+            // existing serializer has no place for it, ask for a decision instead
+            // of claiming that the content will be reviewed while omitting it.
+            if (!signal && EA.state.editorialAnalysis.hasMetadata) {
+                var normalizedUnits = EA.state.normalizedUnits || [];
+                for (var nu = 0; nu < normalizedUnits.length; nu++) if (String(normalizedUnits[nu].id) === String(unit.id)) {
+                    var normalizedComponents = normalizedUnits[nu].components || [];
+                    for (var nc = 0; nc < normalizedComponents.length; nc++) {

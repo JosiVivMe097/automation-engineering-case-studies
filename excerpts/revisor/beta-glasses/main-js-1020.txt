@@ -1,0 +1,38 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 1020–1054
+// Fragmento de lectura, no módulo autónomo.
+        if (count.overset) add(count.overset + (count.overset === 1 ? " texto que no cabe en un cuadro." : " textos que no caben en sus cuadros."));
+        if (count.provisional) add(count.provisional + (count.provisional === 1 ? " texto por confirmar." : " textos por confirmar."));
+        el("btnReadNotices").onclick = function () {
+            if (!state || state.analysisValid !== true) { toast("El texto cambió. Actualiza la página para continuar."); return; }
+            var preparation = state.reviewPreparation || {};
+            if (preparation.ready !== true) showReviewPreparation();
+            else showPrevalidation(preparation.notices || [], null, preparation.hasReviewableContent);
+        };
+    }
+
+    function renderHome() {
+        if (!state) return;
+
+        renderHomeAssistant();
+        renderPageProfileSelector();
+        renderLocalNotices();
+
+        var stateBox = el("noteState");
+
+        if (!state.hasDocument) {
+            el("documentStatusIconBox").className = "status-check neutral";
+            el("documentStatusIcon").src = "icons/document-neutral.svg";
+            el("documentStatusTitle").textContent = "No hay documento abierto";
+            el("documentStatusMeta").textContent = "Abre una nota de InCopy.";
+            el("btnReviewAI").disabled = true;
+            el("btnUpdateNote").disabled = false;
+            el("noteStateText").textContent = "Esperando documento.";
+            stateBox.className = "note-state";
+            captureRenderSnapshot();
+            return;
+        }
+
+        el("documentStatusIconBox").className = "status-check ready";
+        el("documentStatusIcon").src = "icons/document-check.svg";
+        el("btnReviewAI").disabled = state.analysisValid !== true ||

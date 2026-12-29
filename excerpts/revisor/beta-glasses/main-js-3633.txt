@@ -1,0 +1,45 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 3633–3674
+// Fragmento de lectura, no módulo autónomo.
+        };
+
+        el("btnFinish").onclick = function () {
+            if (apiBusy || operationPending || !hasReviewResults(state) ||
+                (state.resultsHold && state.resultsHold !== "delivery")) return;
+            operationPending = true;
+            var finishEpoch = ++screenEpoch;
+            var previousState = state;
+            var userBeforeFinish = friendlyUserName();
+            var context = [previousState.analysisOperationId, previousState.analysisIdentity, previousState.reviewId];
+
+            function finalizationCall(method, callback) {
+                var callbackEpoch = screenEpoch;
+                apiCall(method, context, callback);
+                var request = activeApiCall;
+                if (!request || request.method !== method) return;
+                window.setTimeout(function () {
+                    if (screenEpoch !== callbackEpoch || activeApiCall !== request) return;
+                    activeApiCall = null;
+                    apiBusy = false;
+                    operationPending = false;
+                    ++screenEpoch;
+                    callback("La confirmación del puente no llegó.", "");
+                }, 45000);
+            }
+
+            function deliveryMatches(delivery) {
+                return delivery && delivery.analysisOperationId === context[0] &&
+                    delivery.analysisIdentity === context[1] && delivery.reviewId === context[2];
+            }
+
+            function rememberRegistration(parsed) {
+                previousState.reviewRegistered = true;
+                previousState.reviewId = parsed.reviewId;
+                context[2] = parsed.reviewId;
+            }
+
+            function verifyRegistration() {
+                finalizationCall("finishStatus", function (error, raw) {
+                    if (error) {
+                        holdReviewResults(previousState, "stale", "No se confirmó el registro de la revisión.");
+                        return;

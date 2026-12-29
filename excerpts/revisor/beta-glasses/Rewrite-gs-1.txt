@@ -1,0 +1,30 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// backend/beta-release/Rewrite.gs | líneas 1–27
+// Fragmento de lectura, no módulo autónomo.
+/* Isolated beta operation. Recovered from weekend rewrite; no LAB runtime. */
+function rewriteCapabilities_() {
+  var props = PropertiesService.getScriptProperties();
+  return {recommendRewrite: props.getProperty("BETA_REWRITE_ENABLED") === "true" &&
+    !!props.getProperty("OPENAI_API_KEY") && !!props.getProperty("OPENAI_MODEL"),
+    recommendRewriteVersion: 1};
+}
+
+function buscarUsuarioConCapacidades_(codigo, equipo) {
+  var result = buscarUsuario_(codigo, equipo);
+  if (result && result.ok === true && result.encontrado === true && result.autorizado === true) {
+    result.capabilities = rewriteCapabilities_();
+  }
+  return result;
+}
+
+function recomendarRedaccion_(data) {
+  if (data.clientEnvironment !== "BETA_GLASSES" || !rewriteCapabilities_().recommendRewrite) {
+    throw new Error("La recomendación de redacción no está habilitada en este backend beta.");
+  }
+  var original = data.original, problem = data.problem, context = data.context;
+  if (typeof original !== "string" || !limpiar_(original) || original.length > 6000 ||
+      typeof problem !== "string" || !limpiar_(problem) || problem.length > 2400 ||
+      typeof context !== "string" || !limpiar_(context) || context.length > 10000 ||
+      !limpiar_(data.codigo || "") || !limpiar_(data.issueId || "") || !limpiar_(data.componentId || "")) {
+    throw new Error("Falta el fragmento, la observación, el contexto o su identidad; o exceden el límite beta.");
+  }

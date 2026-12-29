@@ -1,0 +1,45 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 3066–3107
+// Fragmento de lectura, no módulo autónomo.
+    }
+
+    function prevalidateAndReview(action, acceptedSnapshot) {
+        traceReviewFlow("prevalidateAndReview enter", {apiBusy: apiBusy, operationPending: operationPending, action: action && action.reviewMethod || ""});
+        if (apiBusy || operationPending) { traceReviewFlow("prevalidateAndReview early return", {reason: apiBusy ? "apiBusy" : "operationPending"}); return; }
+        if (!state || state.analysisValid !== true || !state.reviewPreparation || state.reviewPreparation.ready !== true || state.reviewPreparation.areaDecision === "pending") {
+            traceReviewFlow("prevalidateAndReview early return", {reason: "analysis_or_preparation_not_ready"});
+            maybeShowReviewPreparation();
+            toast("Completa la preparación de revisión antes de usar la IA.");
+            return;
+        }
+        operationPending = true;
+        var operationEpoch = ++screenEpoch;
+        var analysisId = state.analysisOperationId;
+        traceReviewFlow("prevalidateAndReview operation created", {operationId: analysisId, epoch: operationEpoch});
+        startClientPerformanceTrace(analysisId);
+        apiCall("analysisFresh", [], function (freshError, freshRaw) {
+            if (operationEpoch !== screenEpoch) { traceReviewFlow("preparation callback discarded", {reason: "analysisFresh_epoch_changed", operationId: analysisId, operationEpoch: operationEpoch}); return; }
+            if (freshError) {
+                traceReviewFlow("preparation failed", {reason: "analysisFresh_error", message: freshError, operationId: analysisId});
+                operationPending = false;
+                setScreen("screenHome");
+                toast(freshError);
+                return;
+            }
+            var freshness = parseHostJSON(freshRaw);
+            if (!freshness || freshness.ok !== true) {
+                traceReviewFlow("preparation failed", {reason: "analysisFresh_invalid_response", operationId: analysisId});
+                operationPending = false;
+                setScreen("screenHome");
+                toast("No se pudo comprobar el snapshot actual.");
+                return;
+            }
+            if (freshness.fresh !== true) {
+                traceReviewFlow("preparation failed", {reason: "analysis_snapshot_stale", operationId: analysisId});
+                operationPending = false;
+                if (holdReviewResults(state, "stale")) return;
+                if (state) {
+                    state.analysisValid = false;
+                    if (state.reviewPreparation) {
+                        state.reviewPreparation.ready = false;
+                        state.reviewPreparation.status = "stale";

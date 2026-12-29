@@ -1,0 +1,42 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 3053–3091
+// Fragmento de lectura, no módulo autónomo.
+    }
+
+    function finishPreparationCheck(checked, action, acceptedSnapshot) {
+        state.reviewPreparation.notices = checked.warnings || [];
+        var oversets = false;
+        for (var i = 0; i < state.reviewPreparation.notices.length; i++) if (state.reviewPreparation.notices[i].code === "overset") oversets = true;
+        if (checked.reviewable === false || state.reviewPreparation.ready !== true || !state.editorialArea || state.reviewPreparation.areaDecision === "pending" ||
+            (oversets && (!acceptedSnapshot || acceptedSnapshot !== state.reviewPreparation.snapshotId))) {
+            pendingAIReview = action; showPreparationList(); return;
+        }
+        preparationOverlayMode = false;
+        pendingAIReview = action;
+        continuePreparedAIReview();
+    }
+
+    function prevalidateAndReview(action, acceptedSnapshot) {
+        traceReviewFlow("prevalidateAndReview enter", {apiBusy: apiBusy, operationPending: operationPending, action: action && action.reviewMethod || ""});
+        if (apiBusy || operationPending) { traceReviewFlow("prevalidateAndReview early return", {reason: apiBusy ? "apiBusy" : "operationPending"}); return; }
+        if (!state || state.analysisValid !== true || !state.reviewPreparation || state.reviewPreparation.ready !== true || state.reviewPreparation.areaDecision === "pending") {
+            traceReviewFlow("prevalidateAndReview early return", {reason: "analysis_or_preparation_not_ready"});
+            maybeShowReviewPreparation();
+            toast("Completa la preparación de revisión antes de usar la IA.");
+            return;
+        }
+        operationPending = true;
+        var operationEpoch = ++screenEpoch;
+        var analysisId = state.analysisOperationId;
+        traceReviewFlow("prevalidateAndReview operation created", {operationId: analysisId, epoch: operationEpoch});
+        startClientPerformanceTrace(analysisId);
+        apiCall("analysisFresh", [], function (freshError, freshRaw) {
+            if (operationEpoch !== screenEpoch) { traceReviewFlow("preparation callback discarded", {reason: "analysisFresh_epoch_changed", operationId: analysisId, operationEpoch: operationEpoch}); return; }
+            if (freshError) {
+                traceReviewFlow("preparation failed", {reason: "analysisFresh_error", message: freshError, operationId: analysisId});
+                operationPending = false;
+                setScreen("screenHome");
+                toast(freshError);
+                return;
+            }
+            var freshness = parseHostJSON(freshRaw);

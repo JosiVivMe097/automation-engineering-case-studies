@@ -1,0 +1,23 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorCEPHost.jsx | líneas 1696–1715
+// Fragmento de lectura, no módulo autónomo.
+        },
+
+        gotoIssue: function (issueId) {
+            var EA = requireCore();
+            if (EA.gotoIssueById(String(issueId || "")) !== true) {
+                throw new Error("No se pudo confirmar la selección de esta observación en InCopy.");
+            }
+            return "located";
+        },
+
+        issueEditState: function (issueId, rewriteToken, operation, identity, review) {
+            return issueEditStateJSON(String(issueId || ""), String(rewriteToken || ""), operation, identity, review);
+        },
+
+        checkoutIssue: function (issueId, rewriteToken, ticket) {
+            return checkoutIssueJSON(String(issueId || ""), String(rewriteToken || ""), String(ticket || ""));
+        },
+
+        applyIssue: function (issueId, unused, ticket) {
+            var EA = requireCore();

@@ -1,0 +1,40 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/arcade-controller.js | líneas 184–220
+// Fragmento de lectura, no módulo autónomo.
+        }
+    }
+    function ArcadeController(options) {
+        options = options || {};
+        this.win = options.window || (typeof window !== "undefined" ? window : null);
+        this.doc = options.document || (this.win && this.win.document);
+        this.request = options.requestAnimationFrame || (this.win && function (fn) { return this.win.requestAnimationFrame(fn); }.bind(this));
+        this.cancel = options.cancelAnimationFrame || (this.win && function (id) { this.win.cancelAnimationFrame(id); }.bind(this));
+        this.now = options.now || function () { return new Date().getTime(); };
+        this.rand = options.random || Math.random;
+        this.onError = options.onError || function () {};
+        this.state = "unmounted"; this.active = "brick"; this.games = {}; this.pausedForGameOver = false;
+        this.resumeOnFocus = false; this.focusLost = false;
+        this.input = {x: 170, y: 130}; this.raf = null; this.generation = 0;
+        this.listeners = []; this.frames = 0; this.fps = 0; this.fpsFrames = 0; this.fpsAt = 0;
+        this.accumulator = 0; this.lastTime = null; this.error = ""; this.development = options.development === true;
+    }
+    ArcadeController.prototype._assert = function () { if (this.state === "destroyed") throw new Error("Arcade destroyed; create a new controller"); };
+    ArcadeController.prototype._listen = function (target, type, fn) {
+        target.addEventListener(type, fn, false); this.listeners.push({target: target, type: type, fn: fn});
+    };
+    ArcadeController.prototype.mount = function (container) {
+        this._assert();
+        if (this.container) { if (this.container !== container) throw new Error("Destroy before mounting elsewhere"); return this; }
+        if (owner && owner !== this) throw new Error("One mounted ArcadeController per module");
+        if (!container || !this.doc || !this.request || !this.cancel) throw new Error("Canvas document and RAF/cancelRAF required");
+        var canvas = this.doc.createElement("canvas"), ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas 2D unavailable");
+        this.container = container; this.canvas = canvas; this.ctx = ctx; owner = this;
+        try {
+        var self = this, shell = this.doc.createElement("div"), selector = this.doc.createElement("div"), i, button;
+        shell.className = "arcade-module"; selector.className = "arcade-selector";
+        selector.setAttribute("role", "group"); selector.setAttribute("aria-label", "Juego de espera");
+        this.buttons = {}; this.shell = shell;
+        for (i = 0; i < IDS.length; i++) {
+            button = this.doc.createElement("button"); button.type = "button"; button.textContent = LABELS[IDS[i]];
+            button.setAttribute("data-game", IDS[i]); this.buttons[IDS[i]] = button; selector.appendChild(button);

@@ -1,0 +1,40 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 3490–3526
+// Fragmento de lectura, no módulo autónomo.
+    }
+
+    function collectUnits(doc, allowedStoryMap) {
+        // 1) Camino estable, limitado al alcance asignado cuando exista.
+        var metadataUnits = collectMetadataUnits(
+            doc,
+            allowedStoryMap
+        );
+
+        // 2) Fallback solo dentro de Stories asignadas.
+        var fallbackUnits = collectFallbackUnits(
+            doc,
+            metadataUnits,
+            allowedStoryMap
+        );
+        var units = metadataUnits.slice(0);
+
+        for (var i = 0; i < fallbackUnits.length; i++) {
+            units.push(fallbackUnits[i]);
+        }
+
+        return units;
+    }
+
+    // ------------------------------------------------------------
+    // Clasificación editorial
+    // ------------------------------------------------------------
+
+    function fontHas(c, token) {
+        return lower(c.font).indexOf(lower(token)) >= 0;
+    }
+
+    function fontStyleHas(c, token) {
+        return lower(c.fontStyle).indexOf(lower(token)) >= 0;
+    }
+
+    function numericLikeWhitespace(ch) {

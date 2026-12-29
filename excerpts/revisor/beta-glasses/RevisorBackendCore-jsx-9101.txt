@@ -1,0 +1,50 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 9101–9147
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.gotoOversetComponent = function (componentId, details) {
+        details = details || {};
+        details.selected = false; details.mode = "overset_tail"; details.code = "NAV_COMPONENT_MISSING";
+        var component = EA.getComponentById(String(componentId || ""));
+        var doc = EA.getDoc(false);
+        if (!component || !doc || String(doc.id) !== String(EA.state.docId)) return false;
+        var story = EA.getStoryById(component.storyId);
+        details.storyId = component.storyId; details.componentId = component.componentId;
+        details.code = "NAV_STORY_MISSING";
+        if (!story || story.isValid === false) return false;
+        details.code = "NAV_NOT_OVERSET";
+        if (story.overflows !== true) return false;
+        if (!EA.navigationSelectionResult) { details.code = "NAV_CONFIRMATION_UNAVAILABLE"; return false; }
+        function selectConfirmed(target) {
+            if (!target || target.isValid === false) return false;
+            details.stage = "select";
+            try { app.select(target); } catch (e) {
+                details.code = "NAV_SELECT_EXCEPTION"; details.errorNumber = Number(e.number || 0); return false;
+            }
+            var result = EA.navigationSelectionResult(target, app.selection);
+            details.selectionMode = result.mode; details.selectionCount = result.count;
+            if (!result.matched) { details.code = "NAV_SELECTION_UNCONFIRMED"; return false; }
+            details.stage = "zoom"; details.zoomed = false;
+            try { app.activeWindow.zoom(ZoomOptions.SELECTION); details.zoomed = true; } catch (_) {}
+            result = EA.navigationSelectionResult(target, app.selection);
+            details.selectionMode = result.mode; details.selectionCount = result.count;
+            if (!result.matched) { details.code = "NAV_SELECTION_UNCONFIRMED"; return false; }
+            details.stage = "confirmed"; return true;
+        }
+        details.code = "NAV_TAIL_UNAVAILABLE";
+        var tail = null, tailComposed = null;
+        try {
+            tail = story.insertionPoints.lastItem();
+            if (tail.parentTextFrames) tailComposed = tail.parentTextFrames.length > 0;
+        } catch (_) {}
+        if (selectConfirmed(tail) && tailComposed !== false) {
+            details.selected = true; details.code = "NAV_SELECTED"; return true;
+        }
+        // A selected overset position can still be outside layout. Stay inside
+        // this Story and use its last accessible composed frame/text position.
+        details.tailCode = tailComposed === false ? "NAV_TAIL_UNCOMPOSED" : details.code;
+        var containers = story.textContainers || [];
+        for (var i = containers.length - 1; i >= 0; i--) {
+            var frame = containers[i], page = null, frameStory = null;
+            try { page = frame.parentPage; frameStory = frame.parentStory; } catch (_) { continue; }

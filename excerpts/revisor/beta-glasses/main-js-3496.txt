@@ -1,0 +1,20 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 3496–3512
+// Fragmento de lectura, no módulo autónomo.
+
+        el("btnPrev").onclick = function () { moveIssue(-1); };
+        el("btnNext").onclick = function () { moveIssue(1); };
+
+        el("btnGoto").onclick = function () {
+            var issue = currentIssue();
+            if (!issue) return;
+
+            apiCall("gotoIssue", [issue.issueId], function (error) {
+                if (error) {
+                    toast(error);
+                    return;
+                }
+                toast("Texto localizado en InCopy");
+            });
+        };
+

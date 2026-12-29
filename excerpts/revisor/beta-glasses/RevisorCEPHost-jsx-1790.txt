@@ -1,0 +1,35 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorCEPHost.jsx | líneas 1790–1821
+// Fragmento de lectura, no módulo autónomo.
+        },
+
+        finish: function (operationId, identity, reviewId) {
+            var EA = requireCore();
+            if (!finishContextDocument(EA, operationId, identity, reviewId)) return finishContextError();
+            var progress = beginFinalization(EA, operationId, identity, reviewId);
+            if (!progress) return finishContextError();
+            function stillCurrent(registered) {
+                return EA.state.user && EA.state.user.code === progress.userCode &&
+                    finishContextDocument(EA, operationId, identity, registered ? EA.state.reviewId : reviewId);
+            }
+            if (EA.state.reviewRegistered !== true && !progress.registrationStarted &&
+                EA.state.registrationStartPhase !== "uncertain" && EA.state.finishRegistrationUncertain !== true) {
+                EA.finishAndRegisterReview(true, stillCurrent, function () { progress.registrationStarted = true; });
+            }
+            if (EA.state.reviewRegistered === true && EA.state.analysisOperationId === operationId &&
+                EA.state.analysisIdentity === identity && EA.state.user && EA.state.user.code === progress.userCode)
+                progress.reviewId = String(EA.state.reviewId || "");
+            if (!stillCurrent(EA.state.reviewRegistered === true)) return finishContextError();
+            return finishReceipt(EA, reviewId, progress);
+        },
+
+        finishStatus: function (operationId, identity, reviewId) {
+            var EA = requireCore();
+            var progress = currentFinalization(EA, operationId, identity, reviewId);
+            if (!progress || !finishContextDocument(EA, operationId, identity, progress.reviewId)) {
+                return finishContextError();
+            }
+            return finishReceipt(EA, reviewId, progress);
+        },
+
+        deliverNote: function (operationId, identity, reviewId) {

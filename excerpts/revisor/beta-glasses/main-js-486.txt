@@ -1,0 +1,55 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 486–537
+// Fragmento de lectura, no módulo autónomo.
+    }
+
+    function startReviewLoadingArcade(mode) {
+        if (!reviewLoadingArcade && typeof window.ArcadeLoadingLifecycle === "function" && window.ArcadeController) {
+            reviewLoadingArcade = new window.ArcadeLoadingLifecycle(window.ArcadeController);
+        }
+        if (reviewLoadingArcade) reviewLoadingArcade.enter(mode, el("loadingArcadeMount"));
+    }
+
+    function setScreen(id) {
+        var screens = document.querySelectorAll(".screen");
+        var i;
+
+        if (id !== "screenLoading") stopReviewLoadingArcade();
+
+        if (id === "screenResults") traceReviewFlow("showResults", {});
+        else if (id === "screenHome" && el("screenLoading").className.indexOf("active") >= 0) traceReviewFlow("leaveLoading", {destination: id});
+
+        if (id !== "screenLoading") {
+            stopLoadingMessages();
+        }
+
+        for (i = 0; i < screens.length; i++) {
+            screens[i].className = "screen";
+        }
+
+        el(id).className = "screen active";
+        hideMenu();
+        forceCepRepaint();
+        captureRenderSnapshot();
+    }
+
+    function toast(text, duration) {
+        var t = el("toast");
+        t.textContent = text;
+        t.className = "toast";
+        window.setTimeout(function () {
+            t.className = "toast hidden";
+        }, duration || 1700);
+    }
+
+    function friendlyUserName() {
+        var name = "";
+
+        try {
+            if (state && state.user && state.user.name) {
+                name = String(state.user.name || "");
+            }
+        } catch (_) {}
+
+        name = name.replace(/^\s+|\s+$/g, "");
+        if (!name) return "";

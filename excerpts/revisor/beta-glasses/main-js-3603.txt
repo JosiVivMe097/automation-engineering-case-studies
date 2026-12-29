@@ -1,0 +1,38 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 3603–3637
+// Fragmento de lectura, no módulo autónomo.
+        };
+
+        el("btnFactSearch").onclick = function () {
+            var issue = currentIssue();
+            if (!isVerificationIssue(issue)) return;
+
+            if (issue.verificationSearched) {
+                renderFactResult(issue);
+                return;
+            }
+
+            var review = state;
+            var context = [issue.issueId, review.analysisOperationId, review.analysisIdentity, review.reviewId || ""];
+            showFactSearchConfirm(function () {
+                if (state !== review || review.resultsHold || review.analysisValid !== true) return;
+                runHostState(
+                    "verifyFact",
+                    context,
+                    "Buscando el dato…",
+                    "Consultando fuentes para esta afirmación",
+                    issue.issueId,
+                    "fact"
+                );
+            });
+        };
+
+        el("factConfirmOverlay").onclick = function (event) {
+            if (event && event.target === el("factConfirmOverlay")) {
+                el("factConfirmOverlay").className = "cep-modal-overlay hidden";
+            }
+        };
+
+        el("btnFinish").onclick = function () {
+            if (apiBusy || operationPending || !hasReviewResults(state) ||
+                (state.resultsHold && state.resultsHold !== "delivery")) return;

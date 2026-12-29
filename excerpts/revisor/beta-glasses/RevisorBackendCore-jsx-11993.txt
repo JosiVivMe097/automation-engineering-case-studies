@@ -1,0 +1,49 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 11993–12038
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.finishReviewRegistration = function () {
+        if (!EA.state.user) return false;
+        if (!EA.state.reviewId) return false;
+
+        EA.recalculateStats();
+
+        var pending = EA.pendingCount();
+
+        var data = EA.sheetRequest({
+            action: "finishReview",
+            idRevision: EA.state.reviewId,
+            codigo: EA.state.user.code,
+            equipo: EA.state.machine,
+            aplicadas:
+                EA.state.reviewStats.applied,
+            resueltasManual:
+                EA.state.reviewStats.manual,
+            ignoradas:
+                EA.state.reviewStats.ignored,
+            pendientes: pending,
+            estado: "OK"
+        });
+
+        if (
+            !data ||
+            data.ok !== true ||
+            String(data.idRevision || data.reviewId || "") !== String(EA.state.reviewId)
+        ) {
+            throw new Error(
+                data && (
+                    data.message ||
+                    data.mensaje
+                ) ?
+                String(
+                    data.message ||
+                    data.mensaje
+                ) :
+                "Sheets no aceptó finishReview."
+            );
+        }
+
+        EA.state.reviewRegistered = true;
+        return true;
+    };

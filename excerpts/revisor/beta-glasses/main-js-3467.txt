@@ -1,0 +1,35 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 3467–3498
+// Fragmento de lectura, no módulo autónomo.
+        };
+
+        el("btnReviewAI").onclick = function () {
+            traceReviewFlow("click Revisar de nuevo", {});
+            prevalidateAndReview({
+                prevalidateMethod: "prevalidateAI",
+                reviewMethod: "continueReviewAI",
+                reviewTitle: "Revisando con IA…",
+                reviewMeta: "Enviando contenido editorial y esperando respuesta de OpenAI"
+            });
+        };
+
+        el("btnPrevalidationCorrect").onclick = function () {
+            preparationOverlayMode = false;
+            pendingAIReview = null;
+            closePrevalidation();
+            renderHome(); setScreen("screenHome");
+        };
+
+        el("btnPrevalidationContinue").onclick = preparationContinuation;
+        el("btnCancelContinueReview").onclick = cancelPreparationConfirmation;
+        el("btnConfirmContinueReview").onclick = function () {
+            if (apiBusy || preparationLocalPending || !state || !state.reviewPreparation || !preparationConfirmationSnapshot) return;
+            var accepted = preparationConfirmationSnapshot;
+            if (accepted !== state.reviewPreparation.snapshotId) { cancelPreparationConfirmation(); toast("La preparación cambió. Comprueba los avisos antes de continuar."); return; }
+            el("btnConfirmContinueReview").disabled = true;
+            el("btnCancelContinueReview").disabled = true;
+            prevalidateAndReview(preparationReviewAction(), accepted);
+        };
+
+        el("btnPrev").onclick = function () { moveIssue(-1); };
+        el("btnNext").onclick = function () { moveIssue(1); };

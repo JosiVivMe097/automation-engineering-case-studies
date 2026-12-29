@@ -1,0 +1,29 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 3589–3614
+// Fragmento de lectura, no módulo autónomo.
+        };
+
+        el("btnCorrected").onclick = function () {
+            var issue = currentIssue();
+            if (!isVerificationIssue(issue) || issue.status !== "pending") return;
+            runHostState(
+                "manualIssue",
+                [issue.issueId],
+                "Actualizando revisión…",
+                "Dato corregido manualmente",
+                issue.issueId,
+                "",
+                "Perfecto, lo marco como corregido."
+            );
+        };
+
+        el("btnFactSearch").onclick = function () {
+            var issue = currentIssue();
+            if (!isVerificationIssue(issue)) return;
+
+            if (issue.verificationSearched) {
+                renderFactResult(issue);
+                return;
+            }
+
+            var review = state;

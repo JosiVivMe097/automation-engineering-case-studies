@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Revisor Editorial</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style-cep5.css">
+    <link rel="stylesheet" href="css/arcade.css">
+    <link rel="stylesheet" href="css/arcade-loading-integration.css">
+</head>
+<body class="cep-lab">
+<div class="app" id="cepRoot">
+    <header class="panel-header">
+        <div id="identityControls" class="identity-controls" aria-label="Identidad del usuario">
+            <span id="userName" class="identity-name" title="Usuario">Identificarse</span>
+            <button class="identity-change" id="btnChangeUser" type="button" title="Identificarse o cambiar de usuario" aria-label="Identificarse o cambiar de usuario">Cambiar</button>
+        </div>
+        <button class="menu menu-button" id="btnMenu" title="Opciones" aria-label="Opciones">&#8226;&#8226;&#8226;</button>
+    </header>
+
+    <main class="screen active" id="screenHome">
+        <section class="assistant-card">
+            <button class="mascot-wrap" type="button" aria-label="Interactuar con Glasses"><span class="mascot-inner"><span class="mascot-layer mascot-directions"></span><span class="mascot-layer mascot-reactions"></span></span></button>
+            <div class="assistant-copy"><span class="assistant-name" aria-hidden="true"></span><strong id="homeAssistantGreeting">Hola. Bienvenido.
+Empecemos.</strong><p id="homeAssistantInstruction">Dale clic al bot&oacute;n Actualizar para leer la nota.</p></div>
+        </section>
+        <section class="status-strip"><span class="status-check neutral" id="documentStatusIconBox"><img id="documentStatusIcon" src="icons/document-neutral.svg" alt=""></span><div class="status-copy"><strong id="documentStatusTitle">Comprobando documento&hellip;</strong><span id="documentStatusMeta"></span></div><div class="status-refresh-cell"><button class="refresh-mini" id="btnUpdateNote" title="Actualizar nota"><img src="icons/rotate-cw.svg" alt=""></button></div></section>
+        <section class="note-state sr-only" id="noteState"><span class="state-dot"></span><span id="noteStateText">Actualiza la nota para comenzar.</span></section>
+        <section class="local-notices" id="localNotices" style="display:none"><strong>Hay cosas que debes revisar</strong><ul id="localNoticesList"></ul><button type="button" class="btn btn-secondary" id="btnReadNotices">Ver avisos</button></section>
+        <section class="page-profile-control" id="pageProfileControl" style="display:none"><label for="pageProfileSelect">Tipo de página</label><select id="pageProfileSelect" aria-label="Tipo de página"></select></section>
+        <button class="btn btn-primary primary-action main-review" id="btnReviewAI"><img class="svg-img button-img" src="icons/ai.svg" alt=""><span>Revisar con IA</span></button>
+        <p class="helper-text">Comprobamos que el texto siga actualizado antes de revisar.</p>
+        <section class="steps-card" id="emptyReviewCard"><div class="card-title">As&iacute; ser&aacute; la revisi&oacute;n</div><div class="step"><span class="step-icon"><img src="icons/file-search.svg" alt=""></span><div><strong>Analizo la nota</strong><span>Texto, estructura y contexto editorial.</span></div></div><div class="step"><span class="step-icon"><img src="icons/wand-sparkles.svg" alt=""></span><div><strong>Te muestro una acci&oacute;n clara</strong><span>Corregir, verificar o revisar manualmente.</span></div></div><div class="step"><span class="step-icon"><img src="icons/shield-check.svg" alt=""></span><div><strong>T&uacute; mantienes el control</strong><span>Ning&uacute;n cambio se aplica sin tu decisi&oacute;n.</span></div></div></section>
+    </main>
+
+    <main class="screen preparation-screen" id="screenPreparation">
+        <div class="cep-modal-overlay hidden" id="prevalidationOverlay">
+            <div class="cep-modal cep-modal-wide">
+                <div class="cep-modal-icon">!</div>
+                <div class="cep-modal-content">
+                    <div class="cep-modal-title">Preparar revisión</div>
+                    <div class="preparation-count" id="preparationCount" role="status" aria-live="polite"></div>
+                    <div class="cep-modal-text"></div>
+                    <div class="preparation-status" id="preparationStatus" role="status" aria-live="polite"></div>
+                    <div class="prevalidation-list" id="prevalidationList"></div>
+                    <section class="hidden" id="preparationContinueConfirmation">
+                        <p>Queda texto que no cabe en sus cuadros. La revisión puede no incluirlo completo. ¿Quieres continuar?</p>
+                        <button type="button" class="btn btn-primary" id="btnConfirmContinueReview">Continuar revisión</button>
+                        <button type="button" class="btn btn-secondary" id="btnCancelContinueReview">Cancelar</button>
+                    </section>
+                </div>
+                <div class="cep-modal-actions">
+                    <button class="btn btn-secondary" id="btnPrevalidationCorrect">Volver al inicio</button>
+                    <button class="btn btn-primary" id="btnPrevalidationContinue">Continuar con la revisión</button>
+                </div>
+            </div>
+        </div>
+    </main>
+        <main class="screen loading-screen" id="screenLoading">
+        <div class="loading"><div class="loading-mascot-row"><div class="mascot-stage"><div class="orbit"></div><button class="mascot-wrap" type="button" aria-label="Interactuar con Glasses"><span class="mascot-inner"><span class="mascot-layer mascot-directions"></span><span class="mascot-layer mascot-reactions"></span></span></button></div><div class="loading-bubble"><span id="loadingFun">A ver qu&eacute; tenemos aqu&iacute;</span></div></div><strong id="loadingTitle">Leyendo la p&aacute;gina</strong><p id="loadingMeta"> </p><div class="loading-detected-title hidden" id="loadingDetectedTitleBlock"><span class="loading-title-label">Titular detectado</span><strong id="loadingDetectedTitle"></strong><span class="loading-title-support">Estamos comprobando que este titular sea coherente con el contenido de la nota.</span></div><span class="loading-estimate" id="loadingEstimate"></span><div class="loading-progress"><div class="loading-progress-bar"></div></div><div class="loading-arcade-mount hidden" id="loadingArcadeMount" aria-label="Juegos mientras se revisa"></div><div class="loading-visual hidden" id="loadingVisual"><div class="loading-ring"></div><div id="loadingSuccessMark">&#10003;</div></div></div>
+    </main>
+
+    <main class="screen" id="screenResults">
+        <section class="assistant-card results-assistant"><button class="mascot-wrap" type="button" aria-label="Interactuar con Glasses"><span class="mascot-inner"><span class="mascot-layer mascot-directions"></span><span class="mascot-layer mascot-reactions"></span></span></button><div class="assistant-copy"><span class="assistant-name" aria-hidden="true"></span><strong>Te acompa&ntilde;o en esta revisi&oacute;n.</strong><p id="resultGlassesMessage">Selecciona una observaci&oacute;n para comenzar.</p></div></section>
+        <section class="result-summary"><div class="result-summary-row"><div><strong id="resultTitle">Revisi&oacute;n completada</strong></div><div class="result-counter-cell"><span class="issue-counter" id="issueCounter">1 de 1</span></div></div><div class="result-summary-meta"><span id="resultMeta"></span></div></section>
+        <div class="summary-chips" id="summaryChips"></div>
+        <div class="result-navigation"><button id="btnPrev" title="Anterior">&#8249; Anterior</button><button id="btnNext" title="Siguiente">Siguiente &#8250;</button></div>
+        <section class="issue-card" id="issueCard">
+            <div class="issue-top issue-head"><div class="issue-kind issue-tag" id="issueKind"><span id="issueType">Observaci&oacute;n</span></div><span class="mode-tag" id="issueMode">REVISAR</span><img class="sr-only svg-img issue-type-img" id="issueTypeIcon" src="icons/attention.svg" alt=""></div>
+            <div class="issue-section"><label>Original</label><div class="text-box original-box" id="issueOriginal"></div></div>
+            <div class="issue-section"><label id="issueSuggestionLabel">Sugerencia</label><div class="text-box suggestion-box" id="issueSuggestion"></div></div>
+            <div class="issue-section explanation-section"><label>Por qu&eacute;</label><p id="issueExplanation"></p></div>
+            <div class="issue-actions"><div class="action-row"><button class="btn btn-primary action-main action-auto" id="btnApply"><span id="applyText">Corregir</span><span class="sr-only" id="applyIcon" aria-hidden="true"></span></button><button class="btn btn-secondary action-secondary action-goto" id="btnGoto"><span>Ir al texto</span></button></div><button class="btn btn-secondary action-secondary action-manual hidden" id="btnManual">Ya correg&iacute;</button><button class="btn btn-secondary action-assist hidden" id="btnReviewHelp">Ayudarme a revisar</button><div class="fact-actions hidden" id="factActions"><button class="btn btn-primary action-verify" id="btnVerified">Verificado</button><button class="btn btn-secondary action-manual" id="btnCorrected">Ya correg&iacute;</button><button class="btn btn-secondary action-assist" id="btnFactSearch">Comprobar con IA</button></div><button class="text-action action-ignore" id="btnIgnore">Ignorar</button></div>
+            <div class="fact-result hidden" id="factResult"><div class="fact-result-title" id="factResultTitle">Resultado de verificaci&oacute;n</div><p id="factResultSummary"></p><p id="factResultRecommendation"></p><div id="factResultSources"></div></div>
+            <section class="rewrite-proposal hidden" id="rewriteProposal" aria-live="polite">
+                <strong>Recomendar redacción</strong><p id="rewriteStatus"></p>
+                <label>ACTUAL</label><div class="text-box original-box" id="rewriteActual"></div>
+                <label>PROPUESTA</label><div class="text-box suggestion-box" id="rewriteProposed"></div>
+                <p id="rewriteExplanation"></p>
+                <div class="action-row"><button class="btn btn-primary" id="btnApplyRewrite">Aplicar propuesta</button><button class="btn btn-secondary" id="btnCloseRewrite">Cerrar propuesta</button></div>
+            </section>
+            <section class="next-block"><div class="next-heading">Siguientes</div><div class="next-list" id="nextList"></div></section>
+        </section>
+        <button class="btn btn-finish" id="btnFinish">Finalizar y entregar nota</button>
+    </main>
+
+    <div class="popup-menu hidden" id="menu"><button id="menuHome">Inicio</button><button id="menuRefresh">Actualizar nota</button><button id="menuUser">Identificar / cambiar usuario</button><button id="menuStructure">Diagn&oacute;stico IA (prueba)</button><div class="divider"></div><span>Revisor Editorial &middot; CEP</span></div>
+    <div class="modal hidden" id="structureModal"><div class="modal-card"><div class="modal-head"><strong>Diagn&oacute;stico estructura / payload IA</strong><button id="btnCloseStructure">&times;</button></div><textarea id="structureText" readonly></textarea></div></div>
+    <div class="toast hidden" id="toast"></div>
+</div>
+<script src="js/render-snapshot.js"></script>
+<script src="js/glasses.js"></script>
+<script src="js/messages.js"></script>
+<script src="js/world-reference-runtime.js"></script>
+<script src="js/arcade-controller.js"></script>
+<script src="js/arcade-loading-lifecycle.js"></script>
+<script src="js/main.js"></script>
+<div class="cep-modal-overlay hidden" id="factConfirmOverlay"><div class="cep-modal"><div class="cep-modal-icon">&#8982;</div><div class="cep-modal-content"><div class="cep-modal-title">Buscar este dato en la web</div><div class="cep-modal-text">Se consultar&aacute; solo este dato y no se modificar&aacute; el texto.</div></div><div class="cep-modal-actions"><button class="btn btn-secondary" id="btnFactCancel">Cancelar</button><button class="btn btn-primary" id="btnFactConfirm">Buscar</button></div></div></div>
+</body>
+</html>

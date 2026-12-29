@@ -1,0 +1,40 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 8396–8432
+// Fragmento de lectura, no módulo autónomo.
+        }
+
+        function normalizeAnalysis(analysis) {
+            if (!analysis || !analysis.hasMetadata) {
+                return {
+                    hasMetadata: false,
+                    units: [],
+                    warnings: [],
+                    aiReviewText: ""
+                };
+            }
+
+            var outUnits = [];
+            var warnings = [];
+            var aiParts = [];
+
+            for (var u = 0; u < analysis.units.length; u++) {
+                var unit = analysis.units[u];
+                var comps = [];
+
+                for (var c = 0; c < unit.components.length; c++) {
+                    comps.push(cloneComponent(unit.components[c]));
+                }
+
+                /*
+                    v0.6.6:
+                    Las unidades virtuales SIN_METADATA no pasan por reglas de
+                    titulares/datos/breves. Se conservan tal cual para revisión.
+                */
+                if (
+                    unit.isFallback ||
+                    String(unit.role || "") === "FALLBACK" ||
+                    String(unit.type || "") === "SIN_METADATA"
+                ) {
+                    var fallbackUnit = {
+                        id: unit.id,
+                        name: unit.name,

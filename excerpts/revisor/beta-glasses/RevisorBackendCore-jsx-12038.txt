@@ -1,0 +1,50 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 12038–12084
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.runRealAIReview = function () {
+        if (!EA.requireCurrentAnalysis()) return false;
+        if (EA.state.registrationStartPhase === "uncertain") {
+            alert("El registro de esta revisión sigue sin confirmar.");
+            return false;
+        }
+        if (EA.state.reviewPreparation && EA.state.reviewPreparation.snapshotId && EA.state.reviewPreparation.ready !== true) return false;
+        if (!EA.hasReviewableEditorialContent()) {
+            alert("No hay contenido para revisar todavía. La unidad solo contiene texto de plantilla o campos vacíos.", "Revisor Editorial IA");
+            return false;
+        }
+        var analysisId = EA.state.analysisOperationId;
+        EA.state.reviewSource = "";
+        EA.state.reviewIntegrity = null;
+        EA.operationSequence = (EA.operationSequence || 0) + 1;
+        EA.state.operationId = "review-" + new Date().getTime() + "-" + EA.operationSequence;
+        EA.ensurePerformanceTrace().reviewOperationId = EA.state.operationId;
+        if (
+            !EA.state.blocks ||
+            !EA.state.blocks.length
+        ) {
+            alert(
+                "Primero actualiza la nota.",
+                "Revisor Editorial IA"
+            );
+            return false;
+        }
+
+        /*
+            La llamada es pagada:
+            siempre revalidamos el usuario inmediatamente antes.
+        */
+        if (!EA.validateUser(false)) {
+            return false;
+        }
+
+        if (EA.reviewPreparationIsCurrent && !EA.reviewPreparationIsCurrent()) return false;
+        EA.refreshAllBlockTextsFromDocument();
+        EA.refreshEditorialStructure();
+        if (!EA.requireCurrentAnalysis(analysisId)) return false;
+        if (!EA.hasReviewableEditorialContent()) return false;
+        if (!EA.state.editorialAnalysis || EA.state.editorialAnalysis.hasMetadata !== true) EA.buildCombinedTexts(true);
+
+        var reviewText =
+            String(EA.state.reviewText || "");

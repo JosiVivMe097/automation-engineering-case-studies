@@ -1,0 +1,60 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 1331–1387
+// Fragmento de lectura, no módulo autónomo.
+    }
+
+    function preparationContinuation() {
+        if (apiBusy || preparationLocalPending || !state || !state.reviewPreparation || state.analysisValid !== true) return;
+        if (!preparationDecisionsComplete()) { toast("Decide qué textos quieres revisar antes de continuar."); return; }
+        if (state.reviewPreparation.refreshRequired) {
+            recheckPrevalidation("", function () { preparationContinuation(); });
+            return;
+        }
+        if (state.reviewPreparation.ready !== true) { toast("Decide qué textos quieres revisar antes de continuar."); return; }
+        var rows = preparationRows(), oversets = 0;
+        for (var i = 0; i < rows.length; i++) if (rows[i].warning && rows[i].warning.code === "overset") oversets++;
+        if (!oversets) { prevalidateAndReview(preparationReviewAction()); return; }
+        preparationScrollTop = Number(el("prevalidationList").scrollTop || 0);
+        preparationConfirmationSnapshot = String(state.reviewPreparation.snapshotId || "");
+        el("prevalidationList").style.display = "none";
+        var actions = document.querySelector("#prevalidationOverlay .cep-modal-actions"); if (actions) actions.style.display = "none";
+        el("preparationStatus").textContent = "";
+        el("preparationContinueConfirmation").className = "";
+    }
+
+    function cancelPreparationConfirmation() {
+        preparationConfirmationSnapshot = "";
+        el("preparationContinueConfirmation").className = "hidden";
+        el("prevalidationList").style.display = "";
+        var actions = document.querySelector("#prevalidationOverlay .cep-modal-actions"); if (actions) actions.style.display = "";
+        el("prevalidationList").scrollTop = preparationScrollTop;
+    }
+
+    function renderPageProfileSelector() {
+        var container = el("pageProfileControl");
+        var selector = el("pageProfileSelect");
+        var options = state && state.pageProfileOptions ? state.pageProfileOptions : [];
+        var i;
+        if (!container || !selector || !selector.options) return;
+        container.style.display = state && state.hasDocument && options.length ? "block" : "none";
+        while (selector.options.length) selector.remove(0);
+        for (i = 0; i < options.length; i++) {
+            var option = document.createElement("option");
+            option.value = options[i].value;
+            option.textContent = options[i].label;
+            selector.appendChild(option);
+        }
+        selector.value = state && state.pageProfile ? state.pageProfile : "NORMAL";
+        selector.disabled = !state || state.analysisValid !== true;
+    }
+
+    function groupLocalIssues() {
+        return [];
+    }
+
+    function renderLocal() {
+        // Revisión local retirada del flujo visual principal.
+    }
+
+    function escapeHTML(s) {
+        return String(s === undefined || s === null ? "" : s)

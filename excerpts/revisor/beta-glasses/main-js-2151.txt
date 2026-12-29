@@ -1,0 +1,40 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 2151–2187
+// Fragmento de lectura, no módulo autónomo.
+    }
+
+    function moveIssue(delta) {
+        var issues = state && state.issues ? state.issues : [];
+        var pendingIndexes = [];
+        var position = -1;
+        var i;
+
+        if (!issues.length) return;
+
+        for (i = 0; i < issues.length; i++) {
+            if (issues[i].status === "pending") {
+                pendingIndexes.push(i);
+            }
+        }
+
+        if (!pendingIndexes.length) {
+            currentIndex = -1;
+            currentIssueId = "";
+            renderResults();
+            return;
+        }
+
+        for (i = 0; i < pendingIndexes.length; i++) {
+            if (pendingIndexes[i] === currentIndex) {
+                position = i;
+                break;
+            }
+        }
+
+        if (position < 0) {
+            position = delta < 0 ? 0 : -1;
+        }
+
+        position += delta;
+
+        if (position < 0) position = pendingIndexes.length - 1;

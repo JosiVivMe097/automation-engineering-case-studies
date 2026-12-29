@@ -1,0 +1,44 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 13485–13525
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.recommendRewriteById = function (issueId) {
+        var issue = EA.getIssueById(String(issueId || ""));
+        if (!EA.state.user && !EA.validateUser(false)) throw new Error("Usuario no identificado.");
+        if (!EA.rewriteAvailable() || !EA.rewriteEligibility(issue)) throw new Error("Recomendar redacción no está disponible para esta observación.");
+        var target = EA.rewriteTarget(issue, true);
+        var doc = EA.getDoc(true);
+        if (!doc || String(doc.id) !== String(EA.state.docId)) throw new Error(EA.rewriteStaleMessage);
+        var proposal = {docId: String(doc.id), storyId: target.storyId, actual: target.actual,
+            expectedStoryText: target.text, analysisOperationId: String(EA.state.analysisOperationId || ""),
+            reviewId: String(EA.state.reviewId || ""), userCode: String(EA.state.user.code),
+            endpoint: String(EA.config.endpoint || ""), canApply: target.safe};
+        issue.rewriteProposal = null;
+        var verifiedFact = EA.rewriteFactualEvidence(issue, target.actual);
+        proposal.factualEvidence = verifiedFact;
+        var data = EA.sheetPost({action: "recommendRewrite", clientEnvironment: "BETA_GLASSES",
+            codigo: EA.state.user.code, equipo: EA.state.machine, original: target.actual,
+            problem: String(issue.message || issue.title || ""), context: target.context,
+            issueId: issue.issueId, componentId: issue.componentId || "", reviewId: proposal.reviewId, verifiedFact: verifiedFact});
+        if (!data || data.ok !== true || typeof data.proposal !== "string" ||
+            !EA.trim(data.proposal) || data.proposal === target.actual) {
+            throw new Error(data && (data.mensaje || data.message) || "No se pudo obtener una propuesta de redacción.");
+        }
+        if (EA.getIssueById(issueId) !== issue) throw new Error(EA.rewriteStaleMessage);
+        EA.assertRewriteCurrent(issue, proposal);
+        EA.rewriteSequence = (EA.rewriteSequence || 0) + 1;
+        proposal.token = "rewrite-" + new Date().getTime() + "-" + EA.rewriteSequence;
+        proposal.proposed = data.proposal;
+        proposal.explanation = String(data.explanation || "");
+        if (!target.safe) proposal.blockedReason = "El anclaje no es único y vigente. Usa Ir al texto y resuelve manualmente.";
+        var safety = EA.rewriteFactualSafety(target.actual, data.proposal, verifiedFact);
+        proposal.safetyStatus = safety.status;
+        if (!safety.canApply || data.canApply === false) {
+            proposal.canApply = false;
+            proposal.blockedReason = safety.reason || String(data.blockedReason || "Propuesta insegura. Resuelve manualmente.");
+        }
+        issue.rewriteProposal = proposal;
+        return proposal;
+    };
+

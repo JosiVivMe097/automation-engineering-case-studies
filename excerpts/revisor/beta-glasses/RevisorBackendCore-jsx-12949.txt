@@ -1,0 +1,60 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 12949–13005
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.applyCurrent = function (writeGuard) {
+        var issue = EA.currentIssue();
+        if (!issue || issue.status !== "pending") return;
+        if (issue.writeUnconfirmed) throw new Error("La escritura anterior sigue sin confirmar. Comprueba el documento.");
+
+        if (issue.scope === "block") {
+            alert(
+                "Esta observación corresponde a un bloque/campo y no tiene una corrección automática.\n\n" +
+                "Completa o corrige el contenido directamente en InCopy y luego pulsa RESUELTO MANUAL.",
+                "Revisor Editorial IA"
+            );
+            return;
+        }
+
+        if (issue.type === "attention" || issue.type === "production" || issue.type === "coherence") {
+            issue.status = "ignored";
+            EA.recalculateStats();
+            EA.refreshIssues();
+            EA.refreshIssueDetail();
+            EA.refreshReviewSummary();
+            EA.setStatus("Observación marcada como revisada.");
+            return;
+        }
+
+        if (issue.requiresVerification || issue.applicabilityReason === "suggestion_missing" ||
+            issue.applicabilityReason === "unknown_category" || issue.applicabilityReason === "unchanged_suggestion") {
+            alert(issue.applicabilityMessage || "Verifica esta observación manualmente.", "Revisor Editorial IA");
+            return;
+        }
+        var story = EA.getStoryById(issue.storyId);
+        if (!story) {
+            EA.setIssueApplicability(issue, "story_missing");
+            alert("No se pudo localizar esta observación.", "Revisor Editorial IA");
+            return;
+        }
+
+        try {
+            var edit = EA.computeMinimalTextEdit(
+                issue.original,
+                issue.suggestion
+            );
+
+            if (edit.unchanged) {
+                issue.status = "applied";
+                EA.recalculateStats();
+                EA.refreshAll();
+                EA.refreshReviewSummary();
+                EA.setStatus("La corrección ya estaba aplicada.");
+                return;
+            }
+
+            var target = EA.locateMinimalEditTarget(issue, edit);
+            if (!target) {
+                EA.recalculateStats();
+                EA.refreshAll();

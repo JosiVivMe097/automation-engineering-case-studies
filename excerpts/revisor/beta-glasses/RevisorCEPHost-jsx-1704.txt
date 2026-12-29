@@ -1,0 +1,28 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorCEPHost.jsx | líneas 1704–1728
+// Fragmento de lectura, no módulo autónomo.
+        },
+
+        issueEditState: function (issueId, rewriteToken, operation, identity, review) {
+            return issueEditStateJSON(String(issueId || ""), String(rewriteToken || ""), operation, identity, review);
+        },
+
+        checkoutIssue: function (issueId, rewriteToken, ticket) {
+            return checkoutIssueJSON(String(issueId || ""), String(rewriteToken || ""), String(ticket || ""));
+        },
+
+        applyIssue: function (issueId, unused, ticket) {
+            var EA = requireCore();
+            var guard = textWriteGuard(EA, String(issueId || ""), "", String(ticket || ""));
+            if (guard) EA.applyIssueById(String(issueId || ""), guard);
+            return stateJSON(false);
+        },
+
+        applyVerifiedFactCorrection: function (issueId, unused, ticket) {
+            var EA = requireCore();
+            var guard = textWriteGuard(EA, String(issueId || ""), "", String(ticket || ""));
+            if (!guard || EA.applyVerifiedFactCorrectionById(String(issueId || ""), guard) !== true) {
+                throw new Error("La corrección no se aplicó. No se confirmó el permiso o el anclaje.");
+            }
+            return stateJSON(false);
+        },

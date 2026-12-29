@@ -1,0 +1,37 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// backend/beta-release/Code.gs | líneas 175–208
+// Fragmento de lectura, no módulo autónomo.
+   ============================================================ */
+
+function doPost(e) {
+  try {
+    var data = leerBodyJSON_(e);
+    var action = normalizar_(data.action || "");
+
+    if (action === "ping") {
+      return responderJSON_({
+        ok: true,
+        service: REVISOR_BACKEND.service,
+        version: REVISOR_BACKEND.version,
+        timestamp: new Date().toISOString()
+      });
+    }
+
+    if (action === "review") {
+      return responderJSON_(revisarConIA_(data));
+    }
+
+    /*
+      Verificación factual BAJO DEMANDA.
+      Se mantiene únicamente por POST para no enviar el dato en la URL.
+      No forma parte de la revisión automática.
+    */
+    if (action === "verifyfact") {
+      return responderJSON_(verificarDatoConIA_(data));
+    }
+
+    if (action === "recommendrewrite") {
+      return responderJSON_(recomendarRedaccion_(data));
+    }
+
+    if (action === "startreview") {

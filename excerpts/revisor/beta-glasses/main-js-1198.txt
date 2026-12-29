@@ -1,0 +1,39 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 1198–1233
+// Fragmento de lectura, no módulo autónomo.
+    }
+
+    function showPreparationList(message, fromAreaConfirmation) {
+        if (!state || !state.reviewPreparation) return;
+        var preparation = state.reviewPreparation;
+        if (!state.editorialArea || preparation.areaDecision === "pending") { showReviewPreparation(); return; }
+        var openingView = !preparationPanelOpen || fromAreaConfirmation === true;
+        if (fromAreaConfirmation === true) { preparationScrollTop = 0; preparationSelectedKey = ""; }
+        var list = el("prevalidationList"), rows = preparationRows(), pending = 0, oversets = 0, i;
+        var otherCount = 0, firstPending = "";
+        var readyMessage = preparation.refreshRequired ? "Falta comprobar los textos actualizados" : preparation.hasReviewableContent === false ? "No hay texto para revisar" : "Todo listo para revisar";
+        for (i = 0; i < rows.length; i++) {
+            if (rows[i].pending) { pending++; if (!firstPending) firstPending = rows[i].key; }
+            else otherCount++;
+            if (rows[i].warning && rows[i].warning.code === "overset") oversets++;
+        }
+        var selectedExists = false;
+        for (i = 0; i < rows.length; i++) if (rows[i].key === preparationSelectedKey) selectedExists = true;
+        if (!selectedExists) preparationSelectedKey = firstPending || (rows.length ? rows[0].key : "");
+        if (preparationPanelOpen && !fromAreaConfirmation && list.style.display !== "none") preparationScrollTop = Number(list.scrollTop || 0);
+        preparationPanelOpen = true; preparationOverlayMode = false; prevalidationGeneration++;
+        preparedAnalysisId = state.analysisOperationId;
+        preparationConfirmationSnapshot = "";
+        el("preparationContinueConfirmation").className = "hidden";
+        el("btnConfirmContinueReview").disabled = false;
+        el("btnCancelContinueReview").disabled = false;
+        list.style.display = "";
+        while (list.firstChild) list.removeChild(list.firstChild);
+        var pendingGroup = document.createElement("section"), otherGroup = document.createElement("section");
+        pendingGroup.className = "preparation-pending"; otherGroup.className = "preparation-other";
+        var groupTitle = document.createElement("h2"); groupTitle.className = "preparation-group-title";
+        groupTitle.textContent = pending ? "Pendientes de corregir" : readyMessage; pendingGroup.appendChild(groupTitle);
+        groupTitle.style.display = pending ? "" : "none";
+        list.appendChild(pendingGroup);
+        if (otherCount) {
+            var textsButton = document.createElement("button"); textsButton.type = "button";

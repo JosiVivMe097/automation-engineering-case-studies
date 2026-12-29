@@ -1,0 +1,45 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 13530–13571
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.applyRewriteById = function (issueId, token, writeGuard) {
+        var issue = EA.getIssueById(String(issueId || ""));
+        var proposal = issue && issue.rewriteProposal;
+        if (!proposal || proposal.token !== String(token || "")) throw new Error("La propuesta ya no está disponible.");
+        EA.assertRewriteCurrent(issue, proposal);
+        EA.assertRewriteFactualSafe(issue, proposal);
+        if (proposal.canApply !== true) throw new Error(proposal.blockedReason || EA.rewriteStaleMessage);
+        var target = EA.rewriteTarget(issue);
+        if (target.actual !== proposal.actual) throw new Error(EA.rewriteStaleMessage);
+        var expectedAfter = target.text.substring(0, target.start) + proposal.proposed + target.text.substring(target.end + 1);
+        var saved = {type: issue.type, original: issue.original, suggestion: issue.suggestion,
+            applicable: issue.applicable, applicabilityReason: issue.applicabilityReason,
+            applicabilityMessage: issue.applicabilityMessage, requiresVerification: issue.requiresVerification,
+            strictComponent: issue.factCorrectionStrictComponent};
+        try {
+            issue.type = "correction"; issue.original = proposal.actual; issue.suggestion = proposal.proposed;
+            issue.requiresVerification = false;
+            issue.factCorrectionStrictComponent = true;
+            issue.applicable = true; issue.applicabilityReason = ""; issue.applicabilityMessage = "";
+            issue.rewriteExpectedStoryText = proposal.expectedStoryText;
+            EA.state.currentIssueIndex = EA.getIssueIndexById(issue.issueId);
+            EA.applyCurrent(writeGuard);
+            var afterStory = EA.getStoryById(proposal.storyId);
+            var afterText = afterStory && afterStory.isValid !== false ? String(afterStory.contents) : null;
+            if (afterText !== expectedAfter && afterText !== proposal.expectedStoryText) {
+                issue.status = "pending";
+                issue.autoApplyConflict = true;
+                proposal.canApply = false;
+                proposal.blockedReason = "No se pudo confirmar la sustitución completa. Actualiza la nota y revisa de nuevo.";
+                throw new Error(proposal.blockedReason);
+            }
+            if (afterText !== expectedAfter) issue.status = "pending";
+            if (issue.status !== "applied") throw new Error("La propuesta no se aplicó; vuelve a revisar el fragmento.");
+            issue.rewriteProposal = null;
+        } finally {
+            delete issue.rewriteExpectedStoryText;
+            issue.type = saved.type;
+            issue.requiresVerification = saved.requiresVerification;
+            issue.factCorrectionStrictComponent = saved.strictComponent;
+            if (issue.status !== "applied") {

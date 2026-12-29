@@ -1,0 +1,33 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 931–960
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.reviewPreparationIsCurrent = function () {
+        var preparation = EA.state.reviewPreparation || {};
+        try { endpointReviewFlowLog("reviewPreparationIsCurrent enter", "snapshotId=" + String(preparation.snapshotId || "") + " | currentSnapshotId=" + EA.reviewPreparationSnapshotId()); } catch (_) {}
+        var current = !!preparation.snapshotId &&
+            preparation.snapshotId === EA.reviewPreparationSnapshotId() &&
+            (!preparation.metadataSignature || !EA.reviewPreparationMetadataSignature || preparation.metadataSignature === EA.reviewPreparationMetadataSignature()) &&
+            EA.analysisIsFresh();
+        try { endpointReviewFlowLog("reviewPreparationIsCurrent exit", "current=" + String(current)); } catch (_) {}
+        return current;
+    };
+
+    EA.reviewPreparationMetadataSignature = function () {
+        var ids = EA.state.analysisStoryIds || [], rows = [];
+        var keys = ["REVISOR_UNIT_ID", "REVISOR_UNIT_ROLE", "REVISOR_UNIT_CLASS", "REVISOR_UNIT_NAME", "REVISOR_SOURCE_TYPE", "REVISOR_CLUSTER_ID"];
+        function labels(object, identity) {
+            var row = [identity];
+            for (var k = 0; k < keys.length; k++) {
+                var value = "";
+                try { if (object.extractLabel) value = String(object.extractLabel(keys[k]) || ""); } catch (_) {}
+                row.push(keys[k] + "=" + encodeURIComponent(value));
+            }
+            rows.push(row.join("|"));
+        }
+        for (var i = 0; i < ids.length; i++) {
+            var story = EA.getStoryById(ids[i]);
+            if (!story || story.isValid === false) return "";
+            labels(story, "S:" + story.id);
+            var frames = story.textContainers || [];

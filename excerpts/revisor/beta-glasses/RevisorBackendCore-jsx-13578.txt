@@ -1,0 +1,48 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 13578–13622
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.verifyFactById = function (issueId, stillCurrent) {
+        var issue = EA.getIssueById(String(issueId || ""));
+        if (!issue) throw new Error("Observación no encontrada.");
+        if (issue.requiresVerification !== true) throw new Error("Esta observación no requiere verificación.");
+
+        if (stillCurrent && !stillCurrent()) throw new Error("La búsqueda ya no corresponde a la revisión.");
+        if (issue.verificationSearched === true && issue.verificationResult) {
+            return issue.verificationResult;
+        }
+
+        if (!EA.state.user) {
+            if (!EA.validateUser(false)) throw new Error("Usuario no identificado.");
+        }
+
+        var claim = EA.trim(issue.verificationClaim || issue.original || "");
+        if (!claim) throw new Error("No hay un dato concreto para verificar.");
+
+        var context = "";
+        try {
+            var block = EA.state.blockMap[issue.blockId];
+            if (block) context = String(block.text || "");
+        } catch (_) {}
+
+        if ((stillCurrent && !stillCurrent()) ||
+            EA.trim(issue.verificationClaim || issue.original || "") !== claim)
+            throw new Error("La búsqueda ya no corresponde a la revisión.");
+        var data = EA.sheetPost({
+            action: "verifyFact",
+            codigo: EA.state.user.code,
+            equipo: EA.state.machine,
+            claim: claim,
+            context: context,
+            reviewId: EA.state.reviewId || ""
+        });
+
+        if (!data || data.ok !== true) {
+            throw new Error(
+                data && (data.message || data.mensaje || data.error) ?
+                String(data.message || data.mensaje || data.error) :
+                "No se pudo verificar el dato con IA."
+            );
+        }
+

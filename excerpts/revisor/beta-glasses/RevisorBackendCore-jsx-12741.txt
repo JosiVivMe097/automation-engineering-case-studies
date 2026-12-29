@@ -1,0 +1,55 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 12741–12792
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.gotoIssue = function (index) {
+        var issue = index >= 0 && index < EA.state.issues.length ? EA.state.issues[index] : null;
+        try { if (issue && EA.logIssueAnchorDiagnostic) EA.logIssueAnchorDiagnostic("goto.enter", issue, null, null); } catch (_) {}
+        if (EA.state.analysisOperationId && EA.requireCurrentAnalysis && !EA.requireCurrentAnalysis()) {
+            try { if (issue && EA.logIssueAnchorDiagnostic) EA.logIssueAnchorDiagnostic("goto.analysis_rejected", issue, null, {reason: "analysis_not_current"}); } catch (_) {}
+            return false;
+        }
+        if (index < 0 || index >= EA.state.issues.length) return false;
+        EA.state.currentIssueIndex = index;
+
+        issue = EA.state.issues[index];
+        var story = EA.getStoryById(issue.storyId);
+
+        if (!story) {
+            try { if (EA.logIssueAnchorDiagnostic) EA.logIssueAnchorDiagnostic("goto.story_missing", issue, {reason: "story_missing"}, null); } catch (_) {}
+            alert("No se pudo localizar el bloque de esta observación.", "Revisor Editorial IA");
+            return false;
+        }
+
+        // ------------------------------------------------------------
+        // OBSERVACIÓN DE BLOQUE / CAMPO
+        // ------------------------------------------------------------
+        if (issue.scope === "block" && !issue.componentId) {
+            var target = null;
+
+            try {
+                if (story.characters.length > 0) {
+                    target = story.characters[0];
+                } else if (story.insertionPoints.length > 0) {
+                    target = story.insertionPoints[0];
+                }
+            } catch (_) {}
+
+            if (!target) {
+                alert(
+                    "El bloque existe, pero InCopy no permitió posicionar el cursor en él.",
+                    "Revisor Editorial IA"
+                );
+                return false;
+            }
+
+            try { app.select(target); } catch (_) {}
+            var blockSelectionResult = EA.navigationSelectionResult ? EA.navigationSelectionResult(target, app.selection) : {matched: false, mode: "diagnostic_unavailable", count: 0};
+            try { if (EA.logNavigationSelectionDiagnostic) EA.logNavigationSelectionDiagnostic("block", issue, blockSelectionResult); } catch (_) {}
+            if (!blockSelectionResult.matched) {
+                alert("InCopy no confirmó la selección del bloque de esta observación.", "Revisor Editorial IA");
+                return false;
+            }
+
+            // Mantener los fallbacks visuales que ya funcionaron en Layout.

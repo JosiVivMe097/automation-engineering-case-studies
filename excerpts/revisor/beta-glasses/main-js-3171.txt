@@ -1,0 +1,50 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 3171–3217
+// Fragmento de lectura, no módulo autónomo.
+    }
+
+    function applyIssueSafely(issue, rewriteToken, actionOverride) {
+        if (apiBusy || operationPending) return;
+        if (!issue) return;
+        if (issue.applicabilityReason === "apply_result_uncertain") {
+            toast(issue.applicabilityMessage, 6000);
+            return;
+        }
+        var factCorrection = actionOverride === "applyVerifiedFactCorrection";
+        var applyMethod = factCorrection ? actionOverride : rewriteToken ? "applyRewrite" : "applyIssue";
+        var applyArgs = rewriteToken ? [issue.issueId, rewriteToken] : [issue.issueId];
+
+        /*
+            Solo Corregir modifica texto. Resolver/ignorar conserva exactamente
+            el flujo que ya estaba probado.
+        */
+        if (!rewriteToken && !factCorrection && issue.type !== "correction" && issue.type !== "local") {
+            runHostState(
+                applyMethod,
+                applyArgs,
+                "Aplicando…",
+                "Actualizando el documento",
+                issue.issueId,
+                "",
+                "Corrección aplicada correctamente."
+            );
+            return;
+        }
+
+        var review = state;
+        var preflightArgs = [issue.issueId, rewriteToken || "", review.analysisOperationId,
+            review.analysisIdentity, review.reviewId || ""];
+        apiCall("issueEditState", preflightArgs, function (error, raw) {
+            var editState;
+
+            if (error) {
+                toast(error);
+                return;
+            }
+
+            editState = parseHostJSON(raw);
+
+            if (!editState || editState.ok !== true) {
+                toast(
+                    editState && editState.message ?
+                    editState.message :

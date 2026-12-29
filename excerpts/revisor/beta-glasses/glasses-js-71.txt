@@ -1,0 +1,42 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/glasses.js | líneas 71–109
+// Fragmento de lectura, no módulo autónomo.
+    }
+
+    function react(mascot) {
+        var chosen;
+        var direction;
+        var reaction;
+        if (!running || !isVisible(mascot)) return;
+        chosen = reactions[reactionIndex % reactions.length];
+        reactionIndex += 1;
+        reactionTimer = true;
+        mascot.className = mascot.className.replace(/\s*boop\b/g, "");
+        void mascot.offsetWidth;
+        mascot.className += " boop";
+        eachMascot(function (item) {
+            direction = item.querySelector(".mascot-directions");
+            reaction = item.querySelector(".mascot-reactions");
+            if (direction) direction.style.opacity = "0";
+            if (reaction) {
+                cell(reaction, reactionNames.indexOf(chosen));
+                reaction.style.opacity = "1";
+            }
+        });
+        window.clearTimeout(reactionTimer);
+        reactionTimer = window.setTimeout(restoreDirections, 650);
+    }
+
+    function bind() {
+        eachMascot(function (mascot) {
+            mascot.onclick = function () { react(mascot); };
+        });
+        document.addEventListener("mousemove", pointMascots, false);
+        setDirection("center");
+    }
+
+    function stop() {
+        running = false;
+        if (pointerFrame) window.clearTimeout(pointerFrame);
+        pointerFrame = 0;
+        window.clearTimeout(reactionTimer);

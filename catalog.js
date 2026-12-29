@@ -2,142 +2,313 @@ export const projects = [
   {
     "id": "revisor",
     "title": "Revisor Editorial IA",
-    "version": "InDesign · línea estable documentada",
+    "version": "InCopy · Beta Glasses / BETA Release",
     "repo": "revisor-editorial-ia",
     "pre": "source:",
-    "root": "clients/indesign/",
+    "root": "clients/incopy/",
     "ui": "index.html",
     "css": [
-      "css/style.css"
+      "css/style.css",
+      "css/style-cep5.css",
+      "css/arcade.css",
+      "css/arcade-loading-integration.css"
     ],
     "shape": "Panel CEP original",
-    "description": "Extracción editorial, prevalidación, integración HTTP/JSON con Apps Script y revisión asistida por IA. Control humano antes de aplicar cambios.",
+    "description": "Interfaz original de la beta Glasses: preparación y avisos, extracción editorial, revisión IA por áreas, corrección y conciliación, verificación factual, propuestas de redacción, asistente y Arcade.",
     "actions": [
       {
-        "key": "btnReviewPage",
-        "title": "Analizar página",
-        "flow": "Panel CEP → puente ExtendScript → selección de Stories por página → clasificación → Apps Script / IA.",
+        "key": "btnReviewAI",
+        "title": "Revisar con IA",
+        "stage": "home",
+        "mode": "normal",
+        "flow": "Evento CEP → preparación y alcance → extracción por unidades/roles → normalización → petición HTTP al backend BETA Release.",
         "steps": [
           {
             "label": "Disparador CEP",
-            "path": "clients/indesign/js/main.js",
-            "start": 1668,
-            "end": 1691,
-            "code": "        };\n\n        el(\"btnReviewPage\").onclick = function () {\n            prevalidateAndReview({\n                prevalidateMethod: \"prevalidateAIPage\",\n                reviewMethod: \"continueReviewAI\",\n                reviewTitle: \"Revisando con IA…\",\n                reviewMeta: \"Enviando la página activa y esperando respuesta de OpenAI\"\n            });\n        };\n\n        el(\"btnReviewSelection\").onclick = function () {\n            prevalidateAndReview({\n                prevalidateMethod: \"prevalidateAISelection\",\n                reviewMethod: \"continueReviewAI\",\n                reviewTitle: \"Revisando con IA…\",\n                reviewMeta: \"Enviando la selección y esperando respuesta de OpenAI\"\n            });\n        };\n\n        el(\"btnPrevalidationCorrect\").onclick = function () {\n            cancelPageAnalysis();\n            pendingAIReview = null;\n            closePrevalidation();",
-            "link": "excerpts/revisor/main-js-1668.txt",
+            "path": "clients/incopy/js/main.js",
+            "start": 3467,
+            "end": 3498,
+            "code": "        };\n\n        el(\"btnReviewAI\").onclick = function () {\n            traceReviewFlow(\"click Revisar de nuevo\", {});\n            prevalidateAndReview({\n                prevalidateMethod: \"prevalidateAI\",\n                reviewMethod: \"continueReviewAI\",\n                reviewTitle: \"Revisando con IA…\",\n                reviewMeta: \"Enviando contenido editorial y esperando respuesta de OpenAI\"\n            });\n        };\n\n        el(\"btnPrevalidationCorrect\").onclick = function () {\n            preparationOverlayMode = false;\n            pendingAIReview = null;\n            closePrevalidation();\n            renderHome(); setScreen(\"screenHome\");\n        };\n\n        el(\"btnPrevalidationContinue\").onclick = preparationContinuation;\n        el(\"btnCancelContinueReview\").onclick = cancelPreparationConfirmation;\n        el(\"btnConfirmContinueReview\").onclick = function () {\n            if (apiBusy || preparationLocalPending || !state || !state.reviewPreparation || !preparationConfirmationSnapshot) return;\n            var accepted = preparationConfirmationSnapshot;\n            if (accepted !== state.reviewPreparation.snapshotId) { cancelPreparationConfirmation(); toast(\"La preparación cambió. Comprueba los avisos antes de continuar.\"); return; }\n            el(\"btnConfirmContinueReview\").disabled = true;\n            el(\"btnCancelContinueReview\").disabled = true;\n            prevalidateAndReview(preparationReviewAction(), accepted);\n        };\n\n        el(\"btnPrev\").onclick = function () { moveIssue(-1); };\n        el(\"btnNext\").onclick = function () { moveIssue(1); };",
+            "link": "excerpts/revisor/beta-glasses/main-js-3467.txt",
             "removed": 0
           },
           {
-            "label": "Resolución del alcance",
-            "path": "clients/indesign/host/RevisorCEPHost.jsx",
-            "start": 886,
-            "end": 952,
-            "code": "    }\n\n    function reviewWithScope(mode, operationId) {\n        var EA = requireCore();\n        EA.invalidateAnalysis(\"reading\", operationId);\n        var scope = mode === \"selection\" ? selectionScope() : pageScope();\n\n        readWithScope(EA, scope, operationId);\n\n        if (EA.state.blocks && EA.state.blocks.length) {\n            if (EA.reviewWithAI() !== true) return errorJSON(\"No se pudo completar correctamente la revisión. Intenta nuevamente.\");\n        }\n\n        return stateJSON(false);\n    }\n\n    function requireCore() {\n        var EA = ensureCore();\n\n        if (!EA) {\n            throw new Error(\n                coreLoadError || \"Backend del Revisor no disponible.\"\n            );\n        }\n\n        return EA;\n    }\n\n    $.global[API_NAME] = {\n\n        version: function () {\n            return \"Revisor Editorial CEP Host INDESIGN-SCOPE-1.0.19\";\n        },\n\n        probe: function () {\n            var ea = coreObject();\n\n            return \"HOST=\" + appName() +\n                \" | VERSION=\" + appVersion() +\n                \" | DOCUMENTS=\" + documentCount() +\n                \" | ACTIVE=\" + activeDocumentName() +\n                \" | CORE=\" + (ea ? \"OK\" : \"NO\") +\n                \" | CORE_PATH=\" + (\n                    corePathOverride || \"(fallback $.fileName)\"\n                ) +\n                (\n                    coreLoadError ?\n                    \" | CORE_ERROR=\" + coreLoadError :\n                    \"\"\n                );\n        },\n\n        boot: function (corePath) {\n            /*\n                CEP nos entrega la ruta absoluta del core.\n                Ya no dependemos de $.fileName para localizarlo.\n            */\n            if (corePath) {\n                setCorePath(corePath);\n            }\n\n            return stateJSON(true);\n        },\n\n        refreshLocal: function (operationId) {\n            var EA = requireCore();\n            EA.invalidateAnalysis(\"reading\", operationId);",
-            "link": "excerpts/revisor/RevisorCEPHost-jsx-886.txt",
+            "label": "Prevalidación",
+            "path": "clients/incopy/js/main.js",
+            "start": 3066,
+            "end": 3107,
+            "code": "    }\n\n    function prevalidateAndReview(action, acceptedSnapshot) {\n        traceReviewFlow(\"prevalidateAndReview enter\", {apiBusy: apiBusy, operationPending: operationPending, action: action && action.reviewMethod || \"\"});\n        if (apiBusy || operationPending) { traceReviewFlow(\"prevalidateAndReview early return\", {reason: apiBusy ? \"apiBusy\" : \"operationPending\"}); return; }\n        if (!state || state.analysisValid !== true || !state.reviewPreparation || state.reviewPreparation.ready !== true || state.reviewPreparation.areaDecision === \"pending\") {\n            traceReviewFlow(\"prevalidateAndReview early return\", {reason: \"analysis_or_preparation_not_ready\"});\n            maybeShowReviewPreparation();\n            toast(\"Completa la preparación de revisión antes de usar la IA.\");\n            return;\n        }\n        operationPending = true;\n        var operationEpoch = ++screenEpoch;\n        var analysisId = state.analysisOperationId;\n        traceReviewFlow(\"prevalidateAndReview operation created\", {operationId: analysisId, epoch: operationEpoch});\n        startClientPerformanceTrace(analysisId);\n        apiCall(\"analysisFresh\", [], function (freshError, freshRaw) {\n            if (operationEpoch !== screenEpoch) { traceReviewFlow(\"preparation callback discarded\", {reason: \"analysisFresh_epoch_changed\", operationId: analysisId, operationEpoch: operationEpoch}); return; }\n            if (freshError) {\n                traceReviewFlow(\"preparation failed\", {reason: \"analysisFresh_error\", message: freshError, operationId: analysisId});\n                operationPending = false;\n                setScreen(\"screenHome\");\n                toast(freshError);\n                return;\n            }\n            var freshness = parseHostJSON(freshRaw);\n            if (!freshness || freshness.ok !== true) {\n                traceReviewFlow(\"preparation failed\", {reason: \"analysisFresh_invalid_response\", operationId: analysisId});\n                operationPending = false;\n                setScreen(\"screenHome\");\n                toast(\"No se pudo comprobar el snapshot actual.\");\n                return;\n            }\n            if (freshness.fresh !== true) {\n                traceReviewFlow(\"preparation failed\", {reason: \"analysis_snapshot_stale\", operationId: analysisId});\n                operationPending = false;\n                if (holdReviewResults(state, \"stale\")) return;\n                if (state) {\n                    state.analysisValid = false;\n                    if (state.reviewPreparation) {\n                        state.reviewPreparation.ready = false;\n                        state.reviewPreparation.status = \"stale\";",
+            "link": "excerpts/revisor/beta-glasses/main-js-3066.txt",
             "removed": 0
           },
           {
             "label": "Extracción de unidades",
-            "path": "clients/indesign/host/RevisorBackendCore.jsx",
-            "start": 2312,
-            "end": 2355,
-            "code": "    }\n\n    function collectUnits(doc, allowedStoryMap) {\n        // 1) Camino estable, limitado al alcance asignado cuando exista.\n        var metadataUnits = collectMetadataUnits(\n            doc,\n            allowedStoryMap\n        );\n\n        // 2) Fallback solo dentro de Stories asignadas.\n        var fallbackUnits = collectFallbackUnits(\n            doc,\n            metadataUnits,\n            allowedStoryMap\n        );\n        var units = metadataUnits.slice(0);\n\n        for (var i = 0; i < fallbackUnits.length; i++) {\n            units.push(fallbackUnits[i]);\n        }\n\n        return units;\n    }\n\n    // ------------------------------------------------------------\n    // Clasificación editorial\n    // ------------------------------------------------------------\n\n    function fontHas(c, token) {\n        return lower(c.font).indexOf(lower(token)) >= 0;\n    }\n\n    function fontStyleHas(c, token) {\n        return lower(c.fontStyle).indexOf(lower(token)) >= 0;\n    }\n\n    function numericLikeWhitespace(ch) {\n        var code = ch.charCodeAt(0);\n        return code === 9 || code === 10 || code === 11 || code === 12 ||\n            code === 13 || code === 32 || code === 160 || code === 5760 ||\n            code === 6158 || (code >= 8192 && code <= 8202) ||\n            code === 8232 || code === 8233 || code === 8239 || code === 8287 ||\n            code === 12288 || code === 65279;\n    }",
-            "link": "excerpts/revisor/RevisorBackendCore-jsx-2312.txt",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 3490,
+            "end": 3526,
+            "code": "    }\n\n    function collectUnits(doc, allowedStoryMap) {\n        // 1) Camino estable, limitado al alcance asignado cuando exista.\n        var metadataUnits = collectMetadataUnits(\n            doc,\n            allowedStoryMap\n        );\n\n        // 2) Fallback solo dentro de Stories asignadas.\n        var fallbackUnits = collectFallbackUnits(\n            doc,\n            metadataUnits,\n            allowedStoryMap\n        );\n        var units = metadataUnits.slice(0);\n\n        for (var i = 0; i < fallbackUnits.length; i++) {\n            units.push(fallbackUnits[i]);\n        }\n\n        return units;\n    }\n\n    // ------------------------------------------------------------\n    // Clasificación editorial\n    // ------------------------------------------------------------\n\n    function fontHas(c, token) {\n        return lower(c.font).indexOf(lower(token)) >= 0;\n    }\n\n    function fontStyleHas(c, token) {\n        return lower(c.fontStyle).indexOf(lower(token)) >= 0;\n    }\n\n    function numericLikeWhitespace(ch) {",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-3490.txt",
             "removed": 0
           },
           {
             "label": "Clasificación editorial",
-            "path": "clients/indesign/host/RevisorBackendCore.jsx",
-            "start": 3289,
-            "end": 3332,
-            "code": "    }\n\n    function classifyUnit(unit) {\n        if (unit.cls === \"BRIEFS_GROUP\" || unit.role === \"BREVES\") {\n            classifyBriefsUnit(unit);\n        } else {\n            classifyNormalUnit(unit);\n        }\n    }\n\n    // ------------------------------------------------------------\n    // Orden / reconstrucción\n    // ------------------------------------------------------------\n\n    var NORMAL_ORDER = {\n        LOCATOR: 10,\n        TITLE: 20,\n        DECK: 30,\n        LEAD: 40,\n        BODY: 50,\n        PLACEHOLDER: 55,\n        CAPTION: 60,\n        CREDIT: 65,\n        DATA_HEADER: 70,\n        DATA_VALUE: 70,\n        DATA_TEXT: 70,\n        POINT_HEADER: 73,\n        POINT_LABEL: 74,\n        POINT_TEXT: 75,\n        OTHER: 80,\n        AUTHOR: 90,\n        EMAIL: 91,\n        DROPCAP: 5\n    };\n\n    function spatialCompare(a, b) {\n        if (a.page !== b.page) return a.page - b.page;\n        if (Math.abs(a.top - b.top) > 0.2) return a.top - b.top;\n        if (Math.abs(a.left - b.left) > 0.2) return a.left - b.left;\n        if (a.storyMetadataOrder !== b.storyMetadataOrder) return a.storyMetadataOrder - b.storyMetadataOrder;\n        if (a.storyId !== b.storyId) return a.storyId - b.storyId;\n        return a.paragraphIndex - b.paragraphIndex;\n    }\n",
-            "link": "excerpts/revisor/RevisorBackendCore-jsx-3289.txt",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 4467,
+            "end": 4503,
+            "code": "    }\n\n    function classifyUnit(unit) {\n        if (unit.cls === \"BRIEFS_GROUP\" || unit.role === \"BREVES\") {\n            classifyBriefsUnit(unit);\n        } else {\n            classifyNormalUnit(unit);\n        }\n    }\n\n    // ------------------------------------------------------------\n    // Orden / reconstrucción\n    // ------------------------------------------------------------\n\n    var NORMAL_ORDER = {\n        LOCATOR: 10,\n        TITLE: 20,\n        DECK: 30,\n        LEAD: 40,\n        BODY: 50,\n        PLACEHOLDER: 55,\n        CAPTION: 60,\n        CREDIT: 65,\n        DATA_HEADER: 70,\n        DATA_VALUE: 70,\n        DATA_TEXT: 70,\n        POINT_HEADER: 73,\n        POINT_LABEL: 74,\n        POINT_TEXT: 75,\n        OTHER: 80,\n        AUTHOR: 90,\n        EMAIL: 91,\n        DROPCAP: 5\n    };\n\n    function spatialCompare(a, b) {\n        if (a.page !== b.page) return a.page - b.page;",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-4467.txt",
             "removed": 0
           },
           {
             "label": "Normalización",
-            "path": "clients/indesign/host/RevisorBackendCore.jsx",
-            "start": 7203,
-            "end": 7244,
-            "code": "        }\n\n        function normalizeAnalysis(analysis) {\n            if (!analysis || !analysis.hasMetadata) {\n                return {\n                    hasMetadata: false,\n                    units: [],\n                    warnings: [],\n                    aiReviewText: \"\"\n                };\n            }\n\n            var outUnits = [];\n            var warnings = [];\n            var aiParts = [];\n\n            for (var u = 0; u < analysis.units.length; u++) {\n                var unit = analysis.units[u];\n                var comps = [];\n\n                for (var c = 0; c < unit.components.length; c++) {\n                    comps.push(cloneComponent(unit.components[c]));\n                }\n\n                /*\n                    v0.6.6:\n                    Las unidades virtuales SIN_METADATA no pasan por reglas de\n                    titulares/datos/breves. Se conservan tal cual para revisión.\n                */\n                if (\n                    unit.isFallback ||\n                    String(unit.role || \"\") === \"FALLBACK\" ||\n                    String(unit.type || \"\") === \"SIN_METADATA\"\n                ) {\n                    var fallbackUnit = {\n                        id: unit.id,\n                        name: unit.name,\n                        cls: unit.cls,\n                        role: \"FALLBACK\",\n                        type: \"SIN_METADATA\",\n                        suspicious: false,\n                        isFallback: true,",
-            "link": "excerpts/revisor/RevisorBackendCore-jsx-7203.txt",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 8396,
+            "end": 8432,
+            "code": "        }\n\n        function normalizeAnalysis(analysis) {\n            if (!analysis || !analysis.hasMetadata) {\n                return {\n                    hasMetadata: false,\n                    units: [],\n                    warnings: [],\n                    aiReviewText: \"\"\n                };\n            }\n\n            var outUnits = [];\n            var warnings = [];\n            var aiParts = [];\n\n            for (var u = 0; u < analysis.units.length; u++) {\n                var unit = analysis.units[u];\n                var comps = [];\n\n                for (var c = 0; c < unit.components.length; c++) {\n                    comps.push(cloneComponent(unit.components[c]));\n                }\n\n                /*\n                    v0.6.6:\n                    Las unidades virtuales SIN_METADATA no pasan por reglas de\n                    titulares/datos/breves. Se conservan tal cual para revisión.\n                */\n                if (\n                    unit.isFallback ||\n                    String(unit.role || \"\") === \"FALLBACK\" ||\n                    String(unit.type || \"\") === \"SIN_METADATA\"\n                ) {\n                    var fallbackUnit = {\n                        id: unit.id,\n                        name: unit.name,",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-8396.txt",
             "removed": 0
           },
           {
-            "label": "Entrada HTTP del backend",
-            "path": "backend/production/Code.gs",
+            "label": "Transporte y revisión IA",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 12038,
+            "end": 12084,
+            "code": "    };\n\n    EA.runRealAIReview = function () {\n        if (!EA.requireCurrentAnalysis()) return false;\n        if (EA.state.registrationStartPhase === \"uncertain\") {\n            alert(\"El registro de esta revisión sigue sin confirmar.\");\n            return false;\n        }\n        if (EA.state.reviewPreparation && EA.state.reviewPreparation.snapshotId && EA.state.reviewPreparation.ready !== true) return false;\n        if (!EA.hasReviewableEditorialContent()) {\n            alert(\"No hay contenido para revisar todavía. La unidad solo contiene texto de plantilla o campos vacíos.\", \"Revisor Editorial IA\");\n            return false;\n        }\n        var analysisId = EA.state.analysisOperationId;\n        EA.state.reviewSource = \"\";\n        EA.state.reviewIntegrity = null;\n        EA.operationSequence = (EA.operationSequence || 0) + 1;\n        EA.state.operationId = \"review-\" + new Date().getTime() + \"-\" + EA.operationSequence;\n        EA.ensurePerformanceTrace().reviewOperationId = EA.state.operationId;\n        if (\n            !EA.state.blocks ||\n            !EA.state.blocks.length\n        ) {\n            alert(\n                \"Primero actualiza la nota.\",\n                \"Revisor Editorial IA\"\n            );\n            return false;\n        }\n\n        /*\n            La llamada es pagada:\n            siempre revalidamos el usuario inmediatamente antes.\n        */\n        if (!EA.validateUser(false)) {\n            return false;\n        }\n\n        if (EA.reviewPreparationIsCurrent && !EA.reviewPreparationIsCurrent()) return false;\n        EA.refreshAllBlockTextsFromDocument();\n        EA.refreshEditorialStructure();\n        if (!EA.requireCurrentAnalysis(analysisId)) return false;\n        if (!EA.hasReviewableEditorialContent()) return false;\n        if (!EA.state.editorialAnalysis || EA.state.editorialAnalysis.hasMetadata !== true) EA.buildCombinedTexts(true);\n\n        var reviewText =\n            String(EA.state.reviewText || \"\");",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-12038.txt",
+            "removed": 0
+          },
+          {
+            "label": "Entrada HTTP",
+            "path": "backend/beta-release/Code.gs",
             "start": 175,
-            "end": 214,
-            "code": "   ============================================================ */\n\nfunction doPost(e) {\n  try {\n    var data = leerBodyJSON_(e);\n    var action = normalizar_(data.action || \"\");\n\n    if (action === \"ping\") {\n      return responderJSON_({\n        ok: true,\n        service: REVISOR_BACKEND.service,\n        version: REVISOR_BACKEND.version,\n        timestamp: new Date().toISOString()\n      });\n    }\n\n    if (action === \"review\") {\n      return responderJSON_(revisarConIA_(data));\n    }\n\n    /*\n      Verificación factual BAJO DEMANDA.\n      Se mantiene únicamente por POST para no enviar el dato en la URL.\n      No forma parte de la revisión automática.\n    */\n    if (action === \"verifyfact\") {\n      return responderJSON_(verificarDatoConIA_(data));\n    }\n\n    if (action === \"startreview\") {\n      return responderJSON_(iniciarRevision_(data));\n    }\n\n    if (action === \"finishreview\") {\n      return responderJSON_(finalizarRevision_(data));\n    }\n\n    if (action === \"registerreview\") {\n      return responderJSON_(registrarRevision_(data));\n    }",
-            "link": "excerpts/revisor/Code-gs-175.txt",
+            "end": 208,
+            "code": "   ============================================================ */\n\nfunction doPost(e) {\n  try {\n    var data = leerBodyJSON_(e);\n    var action = normalizar_(data.action || \"\");\n\n    if (action === \"ping\") {\n      return responderJSON_({\n        ok: true,\n        service: REVISOR_BACKEND.service,\n        version: REVISOR_BACKEND.version,\n        timestamp: new Date().toISOString()\n      });\n    }\n\n    if (action === \"review\") {\n      return responderJSON_(revisarConIA_(data));\n    }\n\n    /*\n      Verificación factual BAJO DEMANDA.\n      Se mantiene únicamente por POST para no enviar el dato en la URL.\n      No forma parte de la revisión automática.\n    */\n    if (action === \"verifyfact\") {\n      return responderJSON_(verificarDatoConIA_(data));\n    }\n\n    if (action === \"recommendrewrite\") {\n      return responderJSON_(recomendarRedaccion_(data));\n    }\n\n    if (action === \"startreview\") {",
+            "link": "excerpts/revisor/beta-glasses/Code-gs-175.txt",
             "removed": 0
-          },
-          {
-            "label": "Integración HTTP",
-            "path": "backend/production/Code.gs",
-            "start": 1174,
-            "end": 1205,
-            "code": "\n  var response =\n    UrlFetchApp.fetch(\n// [línea omitida: revisión de seguridad]\n      {\n        method: \"post\",\n        contentType: \"application/json\",\n        headers: {\n          Authorization:\n            \"Bearer \" + apiKey\n        },\n        payload:\n          JSON.stringify(payload),\n        muteHttpExceptions: true\n      }\n    );\n\n  var httpCode =\n    response.getResponseCode();\n\n  var raw =\n    response.getContentText();\n\n  if (\n    httpCode < 200 ||\n    httpCode >= 300\n  ) {\n    throw new Error(\n      \"OpenAI devolvió HTTP \" +\n      httpCode +\n      \": \" +\n      raw",
-            "link": "excerpts/revisor/Code-gs-1174.txt",
-            "removed": 1
           }
         ]
       },
       {
-        "key": "btnReviewSelection",
-        "title": "Analizar selección",
-        "flow": "Selecciona texto, marcos o grupos; el host limita las Stories revisables.",
+        "key": "btnUpdateNote",
+        "title": "Actualizar nota",
+        "stage": "home",
+        "mode": "normal",
+        "flow": "Lee el documento y recupera el estado editorial para mantener vigente el análisis.",
         "steps": [
           {
-            "label": "Disparador CEP",
-            "path": "clients/indesign/js/main.js",
-            "start": 1677,
-            "end": 1702,
-            "code": "        };\n\n        el(\"btnReviewSelection\").onclick = function () {\n            prevalidateAndReview({\n                prevalidateMethod: \"prevalidateAISelection\",\n                reviewMethod: \"continueReviewAI\",\n                reviewTitle: \"Revisando con IA…\",\n                reviewMeta: \"Enviando la selección y esperando respuesta de OpenAI\"\n            });\n        };\n\n        el(\"btnPrevalidationCorrect\").onclick = function () {\n            cancelPageAnalysis();\n            pendingAIReview = null;\n            closePrevalidation();\n            toast(\"Corrige el contenido y vuelve a revisar.\");\n        };\n\n        el(\"btnPrevalidationContinue\").onclick = continuePreparedAIReview;\n\n        el(\"btnPrev\").onclick = function () { moveIssue(-1); };\n        el(\"btnNext\").onclick = function () { moveIssue(1); };\n\n        el(\"btnGoto\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue) return;",
-            "link": "excerpts/revisor/main-js-1677.txt",
+            "label": "Actualizar desde CEP",
+            "path": "clients/incopy/js/main.js",
+            "start": 3435,
+            "end": 3463,
+            "code": "        el(\"btnChangeUser\").onclick = beginUserChange;\n\n        el(\"btnUpdateNote\").onclick = function () {\n            traceReviewFlow(\"click Actualizar nota\", {});\n            refreshCurrentNote();\n        };\n\n        if (el(\"pageProfileSelect\")) el(\"pageProfileSelect\").onchange = function () {\n            if (!state || !state.analysisOperationId) return;\n            var requestedProfile = String(el(\"pageProfileSelect\").value || \"NORMAL\");\n            var review = state;\n            var previousProfile = state.pageProfile || \"NORMAL\";\n            el(\"pageProfileSelect\").disabled = true;\n            apiCall(\"setPageProfile\", [state.analysisOperationId, requestedProfile], function (error, raw) {\n                if (error) {\n                    el(\"pageProfileSelect\").value = previousProfile;\n                    el(\"pageProfileSelect\").disabled = state.analysisValid !== true;\n                    toast(error);\n                    return;\n                }\n                var next = parseState(raw);\n                var accepted = confirmReviewUpdate(review, next);\n                if (accepted && hasReviewResults(review)) {\n                    review.pageProfile = next.pageProfile;\n                    review.pageProfileOptions = next.pageProfileOptions;\n                    accepted = applyStateSafely(JSON.stringify(review));\n                } else if (accepted) accepted = applyStateSafely(raw);\n                if (!accepted) {\n                    el(\"pageProfileSelect\").value = previousProfile;",
+            "link": "excerpts/revisor/beta-glasses/main-js-3435.txt",
             "removed": 0
           },
           {
-            "label": "Puente y alcance",
-            "path": "clients/indesign/host/RevisorCEPHost.jsx",
-            "start": 886,
-            "end": 952,
-            "code": "    }\n\n    function reviewWithScope(mode, operationId) {\n        var EA = requireCore();\n        EA.invalidateAnalysis(\"reading\", operationId);\n        var scope = mode === \"selection\" ? selectionScope() : pageScope();\n\n        readWithScope(EA, scope, operationId);\n\n        if (EA.state.blocks && EA.state.blocks.length) {\n            if (EA.reviewWithAI() !== true) return errorJSON(\"No se pudo completar correctamente la revisión. Intenta nuevamente.\");\n        }\n\n        return stateJSON(false);\n    }\n\n    function requireCore() {\n        var EA = ensureCore();\n\n        if (!EA) {\n            throw new Error(\n                coreLoadError || \"Backend del Revisor no disponible.\"\n            );\n        }\n\n        return EA;\n    }\n\n    $.global[API_NAME] = {\n\n        version: function () {\n            return \"Revisor Editorial CEP Host INDESIGN-SCOPE-1.0.19\";\n        },\n\n        probe: function () {\n            var ea = coreObject();\n\n            return \"HOST=\" + appName() +\n                \" | VERSION=\" + appVersion() +\n                \" | DOCUMENTS=\" + documentCount() +\n                \" | ACTIVE=\" + activeDocumentName() +\n                \" | CORE=\" + (ea ? \"OK\" : \"NO\") +\n                \" | CORE_PATH=\" + (\n                    corePathOverride || \"(fallback $.fileName)\"\n                ) +\n                (\n                    coreLoadError ?\n                    \" | CORE_ERROR=\" + coreLoadError :\n                    \"\"\n                );\n        },\n\n        boot: function (corePath) {\n            /*\n                CEP nos entrega la ruta absoluta del core.\n                Ya no dependemos de $.fileName para localizarlo.\n            */\n            if (corePath) {\n                setCorePath(corePath);\n            }\n\n            return stateJSON(true);\n        },\n\n        refreshLocal: function (operationId) {\n            var EA = requireCore();\n            EA.invalidateAnalysis(\"reading\", operationId);",
-            "link": "excerpts/revisor/RevisorCEPHost-jsx-886.txt",
+            "label": "Análisis del documento",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 6451,
+            "end": 6494,
+            "code": "        }\n\n        function analyzeDocument(docArg, allowedStoryMap) {\n            doc = docArg;\n\n            /* Recuperación virtual previa desde los TextFrames. */\n            buildEffectiveStoryMetaCache(docArg);\n\n            var units = collectUnits(docArg, allowedStoryMap);\n            var nearbyStoryCache = buildNearbyUntaggedStoryCache(docArg);\n            var outUnits = [];\n            var allComponents = [];\n            var reviewParts = [];\n            var diagnostics = [];\n            var warnings = [];\n\n            for (var i = 0; i < units.length; i++) {\n                var unit = units[i];\n                var result = reconstructUnit(unit);\n                var structured = unitStructuredText(unit, result);\n                var nearby = findNearbyUntaggedStories(unit, nearbyStoryCache);\n\n                var unitRec = {\n                    id: String(unit.id),\n                    name: String(unit.name || unit.id),\n                    cls: String(unit.cls || \"\"),\n                    role: String(unit.role || \"\"),\n                    type: String(result.type || \"NOTA\"),\n                    briefCount: Number(result.briefCount || 0),\n                    reconstructedText: String(result.text || \"\"),\n                    components: structured.components,\n                    nearbyUntagged: nearby,\n                    isFallback: !!unit.isFallback\n                };\n\n                outUnits.push(unitRec);\n                reviewParts.push(structured.text);\n\n                for (var c = 0; c < structured.components.length; c++) {\n                    allComponents.push(structured.components[c]);\n                }\n\n                diagnostics.push(\n                    \"===== \" + String(unit.name || unit.id).toUpperCase() + \" =====\\r\\r\" +",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-6451.txt",
             "removed": 0
           },
           {
-            "label": "Motor editorial",
-            "path": "clients/indesign/host/RevisorBackendCore.jsx",
-            "start": 5273,
-            "end": 5322,
-            "code": "        }\n\n        function analyzeDocument(docArg, allowedStoryMap) {\n            doc = docArg;\n\n            /*\n                Normalización virtual previa: reconstruye para cada Story la\n                metadata que sobrevivió en sus TextFrames después del pegado.\n            */\n            buildEffectiveStoryMetaCache(docArg);\n\n            var units = collectUnits(docArg, allowedStoryMap);\n            var nearbyStoryCache = buildNearbyUntaggedStoryCache(docArg);\n            var outUnits = [];\n            var allComponents = [];\n            var reviewParts = [];\n            var diagnostics = [];\n            var warnings = [];\n\n            for (var i = 0; i < units.length; i++) {\n                var unit = units[i];\n                var result = reconstructUnit(unit);\n                var structured = unitStructuredText(unit, result);\n                var nearby = findNearbyUntaggedStories(unit, nearbyStoryCache);\n\n                var unitRec = {\n                    id: String(unit.id),\n                    name: String(unit.name || unit.id),\n                    cls: String(unit.cls || \"\"),\n                    role: String(unit.role || \"\"),\n                    type: String(result.type || \"NOTA\"),\n                    briefCount: Number(result.briefCount || 0),\n                    reconstructedText: String(result.text || \"\"),\n                    components: structured.components,\n                    nearbyUntagged: nearby,\n                    isFallback: !!unit.isFallback\n                };\n\n                outUnits.push(unitRec);\n                reviewParts.push(structured.text);\n\n                for (var c = 0; c < structured.components.length; c++) {\n                    allComponents.push(structured.components[c]);\n                }\n\n                diagnostics.push(\n                    \"===== \" + String(unit.name || unit.id).toUpperCase() + \" =====\\r\\r\" +\n                    diagnosticText(unit, nearby)\n                );\n",
-            "link": "excerpts/revisor/RevisorBackendCore-jsx-5273.txt",
+            "label": "Vigencia editorial",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 1796,
+            "end": 1835,
+            "code": "    };\n\n    EA.refreshReviewMetadataStatus = function () {\n        var result = {\n            status: \"none\",\n            reviewedCount: 0,\n            currentCount: 0,\n            modifiedCount: 0,\n            missingCount: 0,\n            reviewId: \"\",\n            user: \"\",\n            date: \"\",\n            message: \"\"\n        };\n\n        if (!EA.state.blocks || !EA.state.blocks.length) {\n            result.message = \"Sin contenido cargado.\";\n            EA.state.reviewMetadata = result;\n            return result;\n        }\n\n        var K = EA.REVIEW_META;\n        var firstReviewId = \"\";\n        var firstUser = \"\";\n        var firstDate = \"\";\n\n        for (var i = 0; i < EA.state.blocks.length; i++) {\n            var story = EA.getStoryById(\n                EA.state.blocks[i].storyId\n            );\n\n            if (!story) {\n                result.missingCount++;\n                continue;\n            }\n\n            var storedHash =\n                EA.getReviewLabel(story, K.hash);\n\n            var status =",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-1796.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "btnReadNotices",
+        "title": "Preparar revisión / avisos",
+        "stage": "preparation",
+        "mode": "normal",
+        "flow": "Prevalidación local → preparación persistente → identificación y navegación de desbordamientos → comprobación antes del envío.",
+        "steps": [
+          {
+            "label": "Abrir avisos",
+            "path": "clients/incopy/js/main.js",
+            "start": 1020,
+            "end": 1054,
+            "code": "        if (count.overset) add(count.overset + (count.overset === 1 ? \" texto que no cabe en un cuadro.\" : \" textos que no caben en sus cuadros.\"));\n        if (count.provisional) add(count.provisional + (count.provisional === 1 ? \" texto por confirmar.\" : \" textos por confirmar.\"));\n        el(\"btnReadNotices\").onclick = function () {\n            if (!state || state.analysisValid !== true) { toast(\"El texto cambió. Actualiza la página para continuar.\"); return; }\n            var preparation = state.reviewPreparation || {};\n            if (preparation.ready !== true) showReviewPreparation();\n            else showPrevalidation(preparation.notices || [], null, preparation.hasReviewableContent);\n        };\n    }\n\n    function renderHome() {\n        if (!state) return;\n\n        renderHomeAssistant();\n        renderPageProfileSelector();\n        renderLocalNotices();\n\n        var stateBox = el(\"noteState\");\n\n        if (!state.hasDocument) {\n            el(\"documentStatusIconBox\").className = \"status-check neutral\";\n            el(\"documentStatusIcon\").src = \"icons/document-neutral.svg\";\n            el(\"documentStatusTitle\").textContent = \"No hay documento abierto\";\n            el(\"documentStatusMeta\").textContent = \"Abre una nota de InCopy.\";\n            el(\"btnReviewAI\").disabled = true;\n            el(\"btnUpdateNote\").disabled = false;\n            el(\"noteStateText\").textContent = \"Esperando documento.\";\n            stateBox.className = \"note-state\";\n            captureRenderSnapshot();\n            return;\n        }\n\n        el(\"documentStatusIconBox\").className = \"status-check ready\";\n        el(\"documentStatusIcon\").src = \"icons/document-check.svg\";\n        el(\"btnReviewAI\").disabled = state.analysisValid !== true ||",
+            "link": "excerpts/revisor/beta-glasses/main-js-1020.txt",
+            "removed": 0
+          },
+          {
+            "label": "Pantalla de preparación",
+            "path": "clients/incopy/js/main.js",
+            "start": 1198,
+            "end": 1233,
+            "code": "    }\n\n    function showPreparationList(message, fromAreaConfirmation) {\n        if (!state || !state.reviewPreparation) return;\n        var preparation = state.reviewPreparation;\n        if (!state.editorialArea || preparation.areaDecision === \"pending\") { showReviewPreparation(); return; }\n        var openingView = !preparationPanelOpen || fromAreaConfirmation === true;\n        if (fromAreaConfirmation === true) { preparationScrollTop = 0; preparationSelectedKey = \"\"; }\n        var list = el(\"prevalidationList\"), rows = preparationRows(), pending = 0, oversets = 0, i;\n        var otherCount = 0, firstPending = \"\";\n        var readyMessage = preparation.refreshRequired ? \"Falta comprobar los textos actualizados\" : preparation.hasReviewableContent === false ? \"No hay texto para revisar\" : \"Todo listo para revisar\";\n        for (i = 0; i < rows.length; i++) {\n            if (rows[i].pending) { pending++; if (!firstPending) firstPending = rows[i].key; }\n            else otherCount++;\n            if (rows[i].warning && rows[i].warning.code === \"overset\") oversets++;\n        }\n        var selectedExists = false;\n        for (i = 0; i < rows.length; i++) if (rows[i].key === preparationSelectedKey) selectedExists = true;\n        if (!selectedExists) preparationSelectedKey = firstPending || (rows.length ? rows[0].key : \"\");\n        if (preparationPanelOpen && !fromAreaConfirmation && list.style.display !== \"none\") preparationScrollTop = Number(list.scrollTop || 0);\n        preparationPanelOpen = true; preparationOverlayMode = false; prevalidationGeneration++;\n        preparedAnalysisId = state.analysisOperationId;\n        preparationConfirmationSnapshot = \"\";\n        el(\"preparationContinueConfirmation\").className = \"hidden\";\n        el(\"btnConfirmContinueReview\").disabled = false;\n        el(\"btnCancelContinueReview\").disabled = false;\n        list.style.display = \"\";\n        while (list.firstChild) list.removeChild(list.firstChild);\n        var pendingGroup = document.createElement(\"section\"), otherGroup = document.createElement(\"section\");\n        pendingGroup.className = \"preparation-pending\"; otherGroup.className = \"preparation-other\";\n        var groupTitle = document.createElement(\"h2\"); groupTitle.className = \"preparation-group-title\";\n        groupTitle.textContent = pending ? \"Pendientes de corregir\" : readyMessage; pendingGroup.appendChild(groupTitle);\n        groupTitle.style.display = pending ? \"\" : \"none\";\n        list.appendChild(pendingGroup);\n        if (otherCount) {\n            var textsButton = document.createElement(\"button\"); textsButton.type = \"button\";",
+            "link": "excerpts/revisor/beta-glasses/main-js-1198.txt",
+            "removed": 0
+          },
+          {
+            "label": "Preparar alcance",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 1020,
+            "end": 1065,
+            "code": "    };\n\n    EA.prepareReviewScope = function () {\n        var components = EA.state.editorialComponents || [];\n        var candidates = [];\n        var filenameMatches = [];\n        var filename = \"\";\n        var page = null, localEvidence = [], masterEvidence = [];\n        var localSections = [], masterSections = [], evidenceParts = [];\n        var i, component, text, code, filenameEvidence = [];\n        var preparation;\n\n        // Unit decisions use the existing preparation contract. Repetition/noise\n        // is evidence for a question, never proof that journalism is disposable.\n        var units = EA.state.editorialAnalysis && EA.state.editorialAnalysis.units || [];\n        var excludedTemplates = {};\n        var oversetOnlyPreparation = EA.preparationMode === \"overset_only\";\n        for (i = 0; i < units.length; i++) {\n            var unit = units[i];\n            var unitComponents = unit.components || [];\n            var labelComponentsOnly = unitComponents.length > 0;\n            for (var lc = 0; lc < unitComponents.length; lc++) if (!EA.isFixedBriefsHeader(unitComponents[lc])) labelComponentsOnly = false;\n            if (labelComponentsOnly) continue;\n            if (!EA.editorialUnitHasRealContent(unitComponents)) {\n                excludedTemplates[String(unit.id)] = true;\n                continue;\n            }\n            if (oversetOnlyPreparation) {\n                // Ordinary unclassified journalism is included, not a hidden\n                // decision. Preserve all structural/placeholder omissions.\n                for (var oc = 0; oc < unitComponents.length; oc++) {\n                    var ordinary = unitComponents[oc];\n                    if (!ordinary || ordinary.omitFromEditorial || ordinary.role === \"PLACEHOLDER\" || EA.isFixedBriefsHeader(ordinary)) continue;\n                    ordinary.ignoredForReview = false; ordinary.explicitReview = true; ordinary.ignoreReason = \"\";\n                }\n                continue;\n            }\n            var signal = EA.editorialUnitTemplateSignal(unitComponents, units, unit.id);\n            // OTHER is an existing role, not evidence of a template. When the\n            // existing serializer has no place for it, ask for a decision instead\n            // of claiming that the content will be reviewed while omitting it.\n            if (!signal && EA.state.editorialAnalysis.hasMetadata) {\n                var normalizedUnits = EA.state.normalizedUnits || [];\n                for (var nu = 0; nu < normalizedUnits.length; nu++) if (String(normalizedUnits[nu].id) === String(unit.id)) {\n                    var normalizedComponents = normalizedUnits[nu].components || [];\n                    for (var nc = 0; nc < normalizedComponents.length; nc++) {",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-1020.txt",
+            "removed": 0
+          },
+          {
+            "label": "Localizar texto desbordado",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 9101,
+            "end": 9147,
+            "code": "    };\n\n    EA.gotoOversetComponent = function (componentId, details) {\n        details = details || {};\n        details.selected = false; details.mode = \"overset_tail\"; details.code = \"NAV_COMPONENT_MISSING\";\n        var component = EA.getComponentById(String(componentId || \"\"));\n        var doc = EA.getDoc(false);\n        if (!component || !doc || String(doc.id) !== String(EA.state.docId)) return false;\n        var story = EA.getStoryById(component.storyId);\n        details.storyId = component.storyId; details.componentId = component.componentId;\n        details.code = \"NAV_STORY_MISSING\";\n        if (!story || story.isValid === false) return false;\n        details.code = \"NAV_NOT_OVERSET\";\n        if (story.overflows !== true) return false;\n        if (!EA.navigationSelectionResult) { details.code = \"NAV_CONFIRMATION_UNAVAILABLE\"; return false; }\n        function selectConfirmed(target) {\n            if (!target || target.isValid === false) return false;\n            details.stage = \"select\";\n            try { app.select(target); } catch (e) {\n                details.code = \"NAV_SELECT_EXCEPTION\"; details.errorNumber = Number(e.number || 0); return false;\n            }\n            var result = EA.navigationSelectionResult(target, app.selection);\n            details.selectionMode = result.mode; details.selectionCount = result.count;\n            if (!result.matched) { details.code = \"NAV_SELECTION_UNCONFIRMED\"; return false; }\n            details.stage = \"zoom\"; details.zoomed = false;\n            try { app.activeWindow.zoom(ZoomOptions.SELECTION); details.zoomed = true; } catch (_) {}\n            result = EA.navigationSelectionResult(target, app.selection);\n            details.selectionMode = result.mode; details.selectionCount = result.count;\n            if (!result.matched) { details.code = \"NAV_SELECTION_UNCONFIRMED\"; return false; }\n            details.stage = \"confirmed\"; return true;\n        }\n        details.code = \"NAV_TAIL_UNAVAILABLE\";\n        var tail = null, tailComposed = null;\n        try {\n            tail = story.insertionPoints.lastItem();\n            if (tail.parentTextFrames) tailComposed = tail.parentTextFrames.length > 0;\n        } catch (_) {}\n        if (selectConfirmed(tail) && tailComposed !== false) {\n            details.selected = true; details.code = \"NAV_SELECTED\"; return true;\n        }\n        // A selected overset position can still be outside layout. Stay inside\n        // this Story and use its last accessible composed frame/text position.\n        details.tailCode = tailComposed === false ? \"NAV_TAIL_UNCOMPOSED\" : details.code;\n        var containers = story.textContainers || [];\n        for (var i = containers.length - 1; i >= 0; i--) {\n            var frame = containers[i], page = null, frameStory = null;\n            try { page = frame.parentPage; frameStory = frame.parentStory; } catch (_) { continue; }",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-9101.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "btnPrevalidationContinue",
+        "title": "Continuar revisión",
+        "stage": "preparation",
+        "mode": "normal",
+        "flow": "La decisión humana permite continuar; la interfaz vuelve a comprobar la preparación y su vigencia.",
+        "steps": [
+          {
+            "label": "Continuación",
+            "path": "clients/incopy/js/main.js",
+            "start": 1331,
+            "end": 1387,
+            "code": "    }\n\n    function preparationContinuation() {\n        if (apiBusy || preparationLocalPending || !state || !state.reviewPreparation || state.analysisValid !== true) return;\n        if (!preparationDecisionsComplete()) { toast(\"Decide qué textos quieres revisar antes de continuar.\"); return; }\n        if (state.reviewPreparation.refreshRequired) {\n            recheckPrevalidation(\"\", function () { preparationContinuation(); });\n            return;\n        }\n        if (state.reviewPreparation.ready !== true) { toast(\"Decide qué textos quieres revisar antes de continuar.\"); return; }\n        var rows = preparationRows(), oversets = 0;\n        for (var i = 0; i < rows.length; i++) if (rows[i].warning && rows[i].warning.code === \"overset\") oversets++;\n        if (!oversets) { prevalidateAndReview(preparationReviewAction()); return; }\n        preparationScrollTop = Number(el(\"prevalidationList\").scrollTop || 0);\n        preparationConfirmationSnapshot = String(state.reviewPreparation.snapshotId || \"\");\n        el(\"prevalidationList\").style.display = \"none\";\n        var actions = document.querySelector(\"#prevalidationOverlay .cep-modal-actions\"); if (actions) actions.style.display = \"none\";\n        el(\"preparationStatus\").textContent = \"\";\n        el(\"preparationContinueConfirmation\").className = \"\";\n    }\n\n    function cancelPreparationConfirmation() {\n        preparationConfirmationSnapshot = \"\";\n        el(\"preparationContinueConfirmation\").className = \"hidden\";\n        el(\"prevalidationList\").style.display = \"\";\n        var actions = document.querySelector(\"#prevalidationOverlay .cep-modal-actions\"); if (actions) actions.style.display = \"\";\n        el(\"prevalidationList\").scrollTop = preparationScrollTop;\n    }\n\n    function renderPageProfileSelector() {\n        var container = el(\"pageProfileControl\");\n        var selector = el(\"pageProfileSelect\");\n        var options = state && state.pageProfileOptions ? state.pageProfileOptions : [];\n        var i;\n        if (!container || !selector || !selector.options) return;\n        container.style.display = state && state.hasDocument && options.length ? \"block\" : \"none\";\n        while (selector.options.length) selector.remove(0);\n        for (i = 0; i < options.length; i++) {\n            var option = document.createElement(\"option\");\n            option.value = options[i].value;\n            option.textContent = options[i].label;\n            selector.appendChild(option);\n        }\n        selector.value = state && state.pageProfile ? state.pageProfile : \"NORMAL\";\n        selector.disabled = !state || state.analysisValid !== true;\n    }\n\n    function groupLocalIssues() {\n        return [];\n    }\n\n    function renderLocal() {\n        // Revisión local retirada del flujo visual principal.\n    }\n\n    function escapeHTML(s) {\n        return String(s === undefined || s === null ? \"\" : s)",
+            "link": "excerpts/revisor/beta-glasses/main-js-1331.txt",
+            "removed": 0
+          },
+          {
+            "label": "Comprobación de preparación",
+            "path": "clients/incopy/js/main.js",
+            "start": 3053,
+            "end": 3091,
+            "code": "    }\n\n    function finishPreparationCheck(checked, action, acceptedSnapshot) {\n        state.reviewPreparation.notices = checked.warnings || [];\n        var oversets = false;\n        for (var i = 0; i < state.reviewPreparation.notices.length; i++) if (state.reviewPreparation.notices[i].code === \"overset\") oversets = true;\n        if (checked.reviewable === false || state.reviewPreparation.ready !== true || !state.editorialArea || state.reviewPreparation.areaDecision === \"pending\" ||\n            (oversets && (!acceptedSnapshot || acceptedSnapshot !== state.reviewPreparation.snapshotId))) {\n            pendingAIReview = action; showPreparationList(); return;\n        }\n        preparationOverlayMode = false;\n        pendingAIReview = action;\n        continuePreparedAIReview();\n    }\n\n    function prevalidateAndReview(action, acceptedSnapshot) {\n        traceReviewFlow(\"prevalidateAndReview enter\", {apiBusy: apiBusy, operationPending: operationPending, action: action && action.reviewMethod || \"\"});\n        if (apiBusy || operationPending) { traceReviewFlow(\"prevalidateAndReview early return\", {reason: apiBusy ? \"apiBusy\" : \"operationPending\"}); return; }\n        if (!state || state.analysisValid !== true || !state.reviewPreparation || state.reviewPreparation.ready !== true || state.reviewPreparation.areaDecision === \"pending\") {\n            traceReviewFlow(\"prevalidateAndReview early return\", {reason: \"analysis_or_preparation_not_ready\"});\n            maybeShowReviewPreparation();\n            toast(\"Completa la preparación de revisión antes de usar la IA.\");\n            return;\n        }\n        operationPending = true;\n        var operationEpoch = ++screenEpoch;\n        var analysisId = state.analysisOperationId;\n        traceReviewFlow(\"prevalidateAndReview operation created\", {operationId: analysisId, epoch: operationEpoch});\n        startClientPerformanceTrace(analysisId);\n        apiCall(\"analysisFresh\", [], function (freshError, freshRaw) {\n            if (operationEpoch !== screenEpoch) { traceReviewFlow(\"preparation callback discarded\", {reason: \"analysisFresh_epoch_changed\", operationId: analysisId, operationEpoch: operationEpoch}); return; }\n            if (freshError) {\n                traceReviewFlow(\"preparation failed\", {reason: \"analysisFresh_error\", message: freshError, operationId: analysisId});\n                operationPending = false;\n                setScreen(\"screenHome\");\n                toast(freshError);\n                return;\n            }\n            var freshness = parseHostJSON(freshRaw);",
+            "link": "excerpts/revisor/beta-glasses/main-js-3053.txt",
+            "removed": 0
+          },
+          {
+            "label": "Vigencia del snapshot",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 931,
+            "end": 960,
+            "code": "    };\n\n    EA.reviewPreparationIsCurrent = function () {\n        var preparation = EA.state.reviewPreparation || {};\n        try { endpointReviewFlowLog(\"reviewPreparationIsCurrent enter\", \"snapshotId=\" + String(preparation.snapshotId || \"\") + \" | currentSnapshotId=\" + EA.reviewPreparationSnapshotId()); } catch (_) {}\n        var current = !!preparation.snapshotId &&\n            preparation.snapshotId === EA.reviewPreparationSnapshotId() &&\n            (!preparation.metadataSignature || !EA.reviewPreparationMetadataSignature || preparation.metadataSignature === EA.reviewPreparationMetadataSignature()) &&\n            EA.analysisIsFresh();\n        try { endpointReviewFlowLog(\"reviewPreparationIsCurrent exit\", \"current=\" + String(current)); } catch (_) {}\n        return current;\n    };\n\n    EA.reviewPreparationMetadataSignature = function () {\n        var ids = EA.state.analysisStoryIds || [], rows = [];\n        var keys = [\"REVISOR_UNIT_ID\", \"REVISOR_UNIT_ROLE\", \"REVISOR_UNIT_CLASS\", \"REVISOR_UNIT_NAME\", \"REVISOR_SOURCE_TYPE\", \"REVISOR_CLUSTER_ID\"];\n        function labels(object, identity) {\n            var row = [identity];\n            for (var k = 0; k < keys.length; k++) {\n                var value = \"\";\n                try { if (object.extractLabel) value = String(object.extractLabel(keys[k]) || \"\"); } catch (_) {}\n                row.push(keys[k] + \"=\" + encodeURIComponent(value));\n            }\n            rows.push(row.join(\"|\"));\n        }\n        for (var i = 0; i < ids.length; i++) {\n            var story = EA.getStoryById(ids[i]);\n            if (!story || story.isValid === false) return \"\";\n            labels(story, \"S:\" + story.id);\n            var frames = story.textContainers || [];",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-931.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "arcade",
+        "title": "Carga y Arcade",
+        "stage": "loading",
+        "mode": "normal",
+        "flow": "La revisión espera al backend mientras el panel mantiene un estado de carga y un controlador de juego local.",
+        "steps": [
+          {
+            "label": "Integración visual",
+            "path": "clients/incopy/js/main.js",
+            "start": 486,
+            "end": 537,
+            "code": "    }\n\n    function startReviewLoadingArcade(mode) {\n        if (!reviewLoadingArcade && typeof window.ArcadeLoadingLifecycle === \"function\" && window.ArcadeController) {\n            reviewLoadingArcade = new window.ArcadeLoadingLifecycle(window.ArcadeController);\n        }\n        if (reviewLoadingArcade) reviewLoadingArcade.enter(mode, el(\"loadingArcadeMount\"));\n    }\n\n    function setScreen(id) {\n        var screens = document.querySelectorAll(\".screen\");\n        var i;\n\n        if (id !== \"screenLoading\") stopReviewLoadingArcade();\n\n        if (id === \"screenResults\") traceReviewFlow(\"showResults\", {});\n        else if (id === \"screenHome\" && el(\"screenLoading\").className.indexOf(\"active\") >= 0) traceReviewFlow(\"leaveLoading\", {destination: id});\n\n        if (id !== \"screenLoading\") {\n            stopLoadingMessages();\n        }\n\n        for (i = 0; i < screens.length; i++) {\n            screens[i].className = \"screen\";\n        }\n\n        el(id).className = \"screen active\";\n        hideMenu();\n        forceCepRepaint();\n        captureRenderSnapshot();\n    }\n\n    function toast(text, duration) {\n        var t = el(\"toast\");\n        t.textContent = text;\n        t.className = \"toast\";\n        window.setTimeout(function () {\n            t.className = \"toast hidden\";\n        }, duration || 1700);\n    }\n\n    function friendlyUserName() {\n        var name = \"\";\n\n        try {\n            if (state && state.user && state.user.name) {\n                name = String(state.user.name || \"\");\n            }\n        } catch (_) {}\n\n        name = name.replace(/^\\s+|\\s+$/g, \"\");\n        if (!name) return \"\";",
+            "link": "excerpts/revisor/beta-glasses/main-js-486.txt",
+            "removed": 0
+          },
+          {
+            "label": "Controlador local",
+            "path": "clients/incopy/js/arcade-controller.js",
+            "start": 184,
+            "end": 220,
+            "code": "        }\n    }\n    function ArcadeController(options) {\n        options = options || {};\n        this.win = options.window || (typeof window !== \"undefined\" ? window : null);\n        this.doc = options.document || (this.win && this.win.document);\n        this.request = options.requestAnimationFrame || (this.win && function (fn) { return this.win.requestAnimationFrame(fn); }.bind(this));\n        this.cancel = options.cancelAnimationFrame || (this.win && function (id) { this.win.cancelAnimationFrame(id); }.bind(this));\n        this.now = options.now || function () { return new Date().getTime(); };\n        this.rand = options.random || Math.random;\n        this.onError = options.onError || function () {};\n        this.state = \"unmounted\"; this.active = \"brick\"; this.games = {}; this.pausedForGameOver = false;\n        this.resumeOnFocus = false; this.focusLost = false;\n        this.input = {x: 170, y: 130}; this.raf = null; this.generation = 0;\n        this.listeners = []; this.frames = 0; this.fps = 0; this.fpsFrames = 0; this.fpsAt = 0;\n        this.accumulator = 0; this.lastTime = null; this.error = \"\"; this.development = options.development === true;\n    }\n    ArcadeController.prototype._assert = function () { if (this.state === \"destroyed\") throw new Error(\"Arcade destroyed; create a new controller\"); };\n    ArcadeController.prototype._listen = function (target, type, fn) {\n        target.addEventListener(type, fn, false); this.listeners.push({target: target, type: type, fn: fn});\n    };\n    ArcadeController.prototype.mount = function (container) {\n        this._assert();\n        if (this.container) { if (this.container !== container) throw new Error(\"Destroy before mounting elsewhere\"); return this; }\n        if (owner && owner !== this) throw new Error(\"One mounted ArcadeController per module\");\n        if (!container || !this.doc || !this.request || !this.cancel) throw new Error(\"Canvas document and RAF/cancelRAF required\");\n        var canvas = this.doc.createElement(\"canvas\"), ctx = canvas.getContext(\"2d\");\n        if (!ctx) throw new Error(\"Canvas 2D unavailable\");\n        this.container = container; this.canvas = canvas; this.ctx = ctx; owner = this;\n        try {\n        var self = this, shell = this.doc.createElement(\"div\"), selector = this.doc.createElement(\"div\"), i, button;\n        shell.className = \"arcade-module\"; selector.className = \"arcade-selector\";\n        selector.setAttribute(\"role\", \"group\"); selector.setAttribute(\"aria-label\", \"Juego de espera\");\n        this.buttons = {}; this.shell = shell;\n        for (i = 0; i < IDS.length; i++) {\n            button = this.doc.createElement(\"button\"); button.type = \"button\"; button.textContent = LABELS[IDS[i]];\n            button.setAttribute(\"data-game\", IDS[i]); this.buttons[IDS[i]] = button; selector.appendChild(button);",
+            "link": "excerpts/revisor/beta-glasses/arcade-controller-js-184.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "mascot",
+        "title": "Asistente Glasses",
+        "stage": "home",
+        "mode": "normal",
+        "flow": "Sprites reales del asistente; el controlador visual responde a movimiento y clics sin alterar el documento.",
+        "steps": [
+          {
+            "label": "Dirección de la mirada",
+            "path": "clients/incopy/js/glasses.js",
+            "start": 31,
+            "end": 60,
+            "code": "    }\n\n    function setDirection(name) {\n        var index = directions.indexOf(name);\n        if (index < 0) index = 4;\n        eachMascot(function (mascot) {\n            if (!isVisible(mascot)) return;\n            var layer = mascot.querySelector(\".mascot-directions\");\n            cell(layer, index);\n        });\n    }\n\n    function pointMascots(event) {\n        if (!running || reactionTimer || document.hidden || document.webkitHidden) return;\n        if (pointerFrame) return;\n        pointerFrame = window.setTimeout(function () {\n            pointerFrame = 0;\n            eachMascot(function (mascot) {\n                if (!isVisible(mascot)) return;\n                var box = mascot.getBoundingClientRect();\n                var dx = event.clientX - (box.left + box.width / 2);\n                var dy = event.clientY - (box.top + box.height / 2);\n                var distance = Math.sqrt(dx * dx + dy * dy);\n                var name = \"center\";\n                if (distance >= 60) {\n                    name = clockwise[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];\n                }\n                setDirection(name);\n            });\n        }, 0);",
+            "link": "excerpts/revisor/beta-glasses/glasses-js-31.txt",
+            "removed": 0
+          },
+          {
+            "label": "Reacciones",
+            "path": "clients/incopy/js/glasses.js",
+            "start": 71,
+            "end": 109,
+            "code": "    }\n\n    function react(mascot) {\n        var chosen;\n        var direction;\n        var reaction;\n        if (!running || !isVisible(mascot)) return;\n        chosen = reactions[reactionIndex % reactions.length];\n        reactionIndex += 1;\n        reactionTimer = true;\n        mascot.className = mascot.className.replace(/\\s*boop\\b/g, \"\");\n        void mascot.offsetWidth;\n        mascot.className += \" boop\";\n        eachMascot(function (item) {\n            direction = item.querySelector(\".mascot-directions\");\n            reaction = item.querySelector(\".mascot-reactions\");\n            if (direction) direction.style.opacity = \"0\";\n            if (reaction) {\n                cell(reaction, reactionNames.indexOf(chosen));\n                reaction.style.opacity = \"1\";\n            }\n        });\n        window.clearTimeout(reactionTimer);\n        reactionTimer = window.setTimeout(restoreDirections, 650);\n    }\n\n    function bind() {\n        eachMascot(function (mascot) {\n            mascot.onclick = function () { react(mascot); };\n        });\n        document.addEventListener(\"mousemove\", pointMascots, false);\n        setDirection(\"center\");\n    }\n\n    function stop() {\n        running = false;\n        if (pointerFrame) window.clearTimeout(pointerFrame);\n        pointerFrame = 0;\n        window.clearTimeout(reactionTimer);",
+            "link": "excerpts/revisor/beta-glasses/glasses-js-71.txt",
             "removed": 0
           }
         ]
       },
       {
         "key": "btnApply",
-        "title": "Aplicar corrección",
-        "flow": "El panel solicita la acción al host; el core mantiene el contexto y la referencia del texto.",
+        "title": "Corregir (AUTO)",
+        "stage": "results",
+        "mode": "auto",
+        "flow": "Acción explícita del usuario → guardas de contexto y escritura → localización y aplicación en Adobe.",
         "steps": [
           {
-            "label": "Disparador CEP",
-            "path": "clients/indesign/js/main.js",
-            "start": 1711,
-            "end": 1734,
-            "code": "        };\n\n        el(\"btnApply\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue) return;\n            applyIssueSafely(issue);\n        };\n\n        el(\"btnIgnore\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue) return;\n\n            runHostState(\n                \"ignoreIssue\",\n                [issue.issueId],\n                \"Actualizando revisión…\",\n                \"Ignorando observación\",\n                issue.issueId\n            );\n        };\n\n        el(\"btnManual\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue || issue.status !== \"pending\" || isVerificationIssue(issue)) return;",
-            "link": "excerpts/revisor/main-js-1711.txt",
+            "label": "Acción del panel",
+            "path": "clients/incopy/js/main.js",
+            "start": 3511,
+            "end": 3542,
+            "code": "        };\n\n        el(\"btnApply\").onclick = function () {\n            var issue = currentIssue();\n            var actionType;\n            if (!issue) return;\n            actionType = issueActionType(issue);\n            if (actionType === \"verify\") {\n                if (canMarkFactVerified(issue)) {\n                    el(\"btnVerified\").onclick();\n                } else if (issue.factCorrectionReady === true) {\n                    applyIssueSafely(issue, \"\", \"applyVerifiedFactCorrection\");\n                }\n                return;\n            }\n            if (actionType === \"review\") {\n                runHostState(\n                    \"manualIssue\",\n                    [issue.issueId],\n                    \"Actualizando…\",\n                    \"Marcando revisión editorial\",\n                    issue.issueId,\n                    \"\",\n                    \"Perfecto, lo marco como revisado.\"\n                );\n                return;\n            }\n            if (actionType !== \"auto\") return;\n            applyIssueSafely(issue);\n        };\n\n        el(\"btnReviewHelp\").onclick = requestRewriteProposal;",
+            "link": "excerpts/revisor/beta-glasses/main-js-3511.txt",
             "removed": 0
           },
           {
-            "label": "Aplicación en el core",
-            "path": "clients/indesign/host/RevisorBackendCore.jsx",
-            "start": 10221,
-            "end": 10282,
-            "code": "    };\n\n    EA.applyIssueById = function (issueId) {\n        var index = EA.getIssueIndexById(issueId);\n        if (index < 0) return false;\n\n        EA.state.currentIssueIndex = index;\n        EA.applyCurrent();\n        return true;\n    };\n\n    EA.resolveIssueManuallyById = function (issueId) {\n        var index = EA.getIssueIndexById(issueId);\n        if (index < 0) return false;\n\n        EA.state.currentIssueIndex = index;\n        EA.resolveCurrentManually();\n        return true;\n    };\n\n    EA.ignoreIssueById = function (issueId) {\n        var index = EA.getIssueIndexById(issueId);\n        if (index < 0) return false;\n\n        EA.state.currentIssueIndex = index;\n        EA.ignoreCurrent();\n        return true;\n    };\n\n    /*\n        Namespace público mínimo.\n        CEP podrá invocar:\n        EA.api.gotoIssue(\"I3\")\n        EA.api.applyIssue(\"I3\")\n        ...\n    */\n    EA.api = EA.api || {};\n\n    EA.api.gotoIssue = function (issueId) {\n        return EA.gotoIssueById(issueId);\n    };\n\n    EA.api.applyIssue = function (issueId) {\n        return EA.applyIssueById(issueId);\n    };\n\n    EA.api.resolveIssueManually = function (issueId) {\n        return EA.resolveIssueManuallyById(issueId);\n    };\n\n    EA.api.ignoreIssue = function (issueId) {\n        return EA.ignoreIssueById(issueId);\n    };\n\n    EA.currentIssue = function () {\n        var i = EA.state.currentIssueIndex;\n        if (i < 0 || i >= EA.state.issues.length) return null;\n        return EA.state.issues[i];\n    };\n\n    EA.gotoIssue = function (index) {\n        if (EA.state.analysisOperationId && EA.requireCurrentAnalysis && !EA.requireCurrentAnalysis()) return;",
-            "link": "excerpts/revisor/RevisorBackendCore-jsx-10221.txt",
+            "label": "Aplicación protegida",
+            "path": "clients/incopy/js/main.js",
+            "start": 3171,
+            "end": 3217,
+            "code": "    }\n\n    function applyIssueSafely(issue, rewriteToken, actionOverride) {\n        if (apiBusy || operationPending) return;\n        if (!issue) return;\n        if (issue.applicabilityReason === \"apply_result_uncertain\") {\n            toast(issue.applicabilityMessage, 6000);\n            return;\n        }\n        var factCorrection = actionOverride === \"applyVerifiedFactCorrection\";\n        var applyMethod = factCorrection ? actionOverride : rewriteToken ? \"applyRewrite\" : \"applyIssue\";\n        var applyArgs = rewriteToken ? [issue.issueId, rewriteToken] : [issue.issueId];\n\n        /*\n            Solo Corregir modifica texto. Resolver/ignorar conserva exactamente\n            el flujo que ya estaba probado.\n        */\n        if (!rewriteToken && !factCorrection && issue.type !== \"correction\" && issue.type !== \"local\") {\n            runHostState(\n                applyMethod,\n                applyArgs,\n                \"Aplicando…\",\n                \"Actualizando el documento\",\n                issue.issueId,\n                \"\",\n                \"Corrección aplicada correctamente.\"\n            );\n            return;\n        }\n\n        var review = state;\n        var preflightArgs = [issue.issueId, rewriteToken || \"\", review.analysisOperationId,\n            review.analysisIdentity, review.reviewId || \"\"];\n        apiCall(\"issueEditState\", preflightArgs, function (error, raw) {\n            var editState;\n\n            if (error) {\n                toast(error);\n                return;\n            }\n\n            editState = parseHostJSON(raw);\n\n            if (!editState || editState.ok !== true) {\n                toast(\n                    editState && editState.message ?\n                    editState.message :",
+            "link": "excerpts/revisor/beta-glasses/main-js-3171.txt",
+            "removed": 0
+          },
+          {
+            "label": "Puente ExtendScript",
+            "path": "clients/incopy/host/RevisorCEPHost.jsx",
+            "start": 1712,
+            "end": 1733,
+            "code": "        },\n\n        applyIssue: function (issueId, unused, ticket) {\n            var EA = requireCore();\n            var guard = textWriteGuard(EA, String(issueId || \"\"), \"\", String(ticket || \"\"));\n            if (guard) EA.applyIssueById(String(issueId || \"\"), guard);\n            return stateJSON(false);\n        },\n\n        applyVerifiedFactCorrection: function (issueId, unused, ticket) {\n            var EA = requireCore();\n            var guard = textWriteGuard(EA, String(issueId || \"\"), \"\", String(ticket || \"\"));\n            if (!guard || EA.applyVerifiedFactCorrectionById(String(issueId || \"\"), guard) !== true) {\n                throw new Error(\"La corrección no se aplicó. No se confirmó el permiso o el anclaje.\");\n            }\n            return stateJSON(false);\n        },\n\n        recommendRewrite: function (issueId) {\n            var EA = requireCore();\n            EA.recommendRewriteById(String(issueId || \"\"));\n            return stateJSON(false);",
+            "link": "excerpts/revisor/beta-glasses/RevisorCEPHost-jsx-1712.txt",
+            "removed": 0
+          },
+          {
+            "label": "Aplicación por ID",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 12427,
+            "end": 12456,
+            "code": "    };\n\n    EA.applyIssueById = function (issueId, writeGuard) {\n        var index = EA.getIssueIndexById(issueId);\n        if (index < 0) return false;\n\n        EA.state.currentIssueIndex = index;\n        EA.applyCurrent(writeGuard);\n        return true;\n    };\n\n    EA.resolveIssueManuallyById = function (issueId) {\n        var index = EA.getIssueIndexById(issueId);\n        if (index < 0) return false;\n\n        EA.state.currentIssueIndex = index;\n        EA.resolveCurrentManually();\n        return true;\n    };\n\n    EA.ignoreIssueById = function (issueId) {\n        var index = EA.getIssueIndexById(issueId);\n        if (index < 0) return false;\n\n        EA.state.currentIssueIndex = index;\n        EA.ignoreCurrent();\n        return true;\n    };\n\n    /*",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-12427.txt",
+            "removed": 0
+          },
+          {
+            "label": "Motor de escritura",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 12949,
+            "end": 13005,
+            "code": "    };\n\n    EA.applyCurrent = function (writeGuard) {\n        var issue = EA.currentIssue();\n        if (!issue || issue.status !== \"pending\") return;\n        if (issue.writeUnconfirmed) throw new Error(\"La escritura anterior sigue sin confirmar. Comprueba el documento.\");\n\n        if (issue.scope === \"block\") {\n            alert(\n                \"Esta observación corresponde a un bloque/campo y no tiene una corrección automática.\\n\\n\" +\n                \"Completa o corrige el contenido directamente en InCopy y luego pulsa RESUELTO MANUAL.\",\n                \"Revisor Editorial IA\"\n            );\n            return;\n        }\n\n        if (issue.type === \"attention\" || issue.type === \"production\" || issue.type === \"coherence\") {\n            issue.status = \"ignored\";\n            EA.recalculateStats();\n            EA.refreshIssues();\n            EA.refreshIssueDetail();\n            EA.refreshReviewSummary();\n            EA.setStatus(\"Observación marcada como revisada.\");\n            return;\n        }\n\n        if (issue.requiresVerification || issue.applicabilityReason === \"suggestion_missing\" ||\n            issue.applicabilityReason === \"unknown_category\" || issue.applicabilityReason === \"unchanged_suggestion\") {\n            alert(issue.applicabilityMessage || \"Verifica esta observación manualmente.\", \"Revisor Editorial IA\");\n            return;\n        }\n        var story = EA.getStoryById(issue.storyId);\n        if (!story) {\n            EA.setIssueApplicability(issue, \"story_missing\");\n            alert(\"No se pudo localizar esta observación.\", \"Revisor Editorial IA\");\n            return;\n        }\n\n        try {\n            var edit = EA.computeMinimalTextEdit(\n                issue.original,\n                issue.suggestion\n            );\n\n            if (edit.unchanged) {\n                issue.status = \"applied\";\n                EA.recalculateStats();\n                EA.refreshAll();\n                EA.refreshReviewSummary();\n                EA.setStatus(\"La corrección ya estaba aplicada.\");\n                return;\n            }\n\n            var target = EA.locateMinimalEditTarget(issue, edit);\n            if (!target) {\n                EA.recalculateStats();\n                EA.refreshAll();",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-12949.txt",
             "removed": 0
           }
         ]
@@ -145,83 +316,332 @@ export const projects = [
       {
         "key": "btnGoto",
         "title": "Ir al texto",
-        "flow": "Navegación desde la observación del panel hacia el documento Adobe.",
+        "stage": "results",
+        "mode": "auto",
+        "flow": "Referencia de la observación → puente CEP → navegación y selección del texto nativo.",
         "steps": [
           {
-            "label": "Acción CEP",
-            "path": "clients/indesign/js/main.js",
-            "start": 1698,
-            "end": 1722,
-            "code": "        el(\"btnNext\").onclick = function () { moveIssue(1); };\n\n        el(\"btnGoto\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue) return;\n\n            apiCall(\"gotoIssue\", [issue.issueId], function (error) {\n                if (error) {\n                    toast(error);\n                    return;\n                }\n                toast(\"Texto localizado en InDesign\");\n            });\n        };\n\n        el(\"btnApply\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue) return;\n            applyIssueSafely(issue);\n        };\n\n        el(\"btnIgnore\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue) return;\n",
-            "link": "excerpts/revisor/main-js-1698.txt",
+            "label": "Disparador",
+            "path": "clients/incopy/js/main.js",
+            "start": 3498,
+            "end": 3524,
+            "code": "        el(\"btnNext\").onclick = function () { moveIssue(1); };\n\n        el(\"btnGoto\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue) return;\n\n            apiCall(\"gotoIssue\", [issue.issueId], function (error) {\n                if (error) {\n                    toast(error);\n                    return;\n                }\n                toast(\"Texto localizado en InCopy\");\n            });\n        };\n\n        el(\"btnApply\").onclick = function () {\n            var issue = currentIssue();\n            var actionType;\n            if (!issue) return;\n            actionType = issueActionType(issue);\n            if (actionType === \"verify\") {\n                if (canMarkFactVerified(issue)) {\n                    el(\"btnVerified\").onclick();\n                } else if (issue.factCorrectionReady === true) {\n                    applyIssueSafely(issue, \"\", \"applyVerifiedFactCorrection\");\n                }\n                return;",
+            "link": "excerpts/revisor/beta-glasses/main-js-3498.txt",
+            "removed": 0
+          },
+          {
+            "label": "Puente",
+            "path": "clients/incopy/host/RevisorCEPHost.jsx",
+            "start": 1696,
+            "end": 1715,
+            "code": "        },\n\n        gotoIssue: function (issueId) {\n            var EA = requireCore();\n            if (EA.gotoIssueById(String(issueId || \"\")) !== true) {\n                throw new Error(\"No se pudo confirmar la selección de esta observación en InCopy.\");\n            }\n            return \"located\";\n        },\n\n        issueEditState: function (issueId, rewriteToken, operation, identity, review) {\n            return issueEditStateJSON(String(issueId || \"\"), String(rewriteToken || \"\"), operation, identity, review);\n        },\n\n        checkoutIssue: function (issueId, rewriteToken, ticket) {\n            return checkoutIssueJSON(String(issueId || \"\"), String(rewriteToken || \"\"), String(ticket || \"\"));\n        },\n\n        applyIssue: function (issueId, unused, ticket) {\n            var EA = requireCore();",
+            "link": "excerpts/revisor/beta-glasses/RevisorCEPHost-jsx-1696.txt",
             "removed": 0
           },
           {
             "label": "Navegación",
-            "path": "clients/indesign/host/RevisorBackendCore.jsx",
-            "start": 7608,
-            "end": 7657,
-            "code": "    };\n\n    EA.gotoComponentById = function (componentId) {\n        var component = EA.getComponentById(String(componentId || \"\"));\n        if (!component) {\n            var emptyTargets = EA.state.emptyMicroformatTargets || {};\n            if (!Object.prototype.hasOwnProperty.call(emptyTargets, componentId)) return false;\n            var doc = EA.getDoc(false);\n            if (!doc || String(doc.id) !== String(EA.state.docId)) return false;\n            var emptyStory = EA.getStoryById(emptyTargets[componentId]);\n            try { app.select(emptyStory.insertionPoints[0]); } catch (_) { return false; }\n            try { app.activeWindow.zoom(ZoomOptions.SELECTION); } catch (_) {}\n            return true;\n        }\n\n        var range = EA.componentStoryRange(component);\n        if (!range) return false;\n\n        try { app.select(range); } catch (_) { return false; }\n        try { app.activeWindow.zoom(ZoomOptions.SELECTION); } catch (_) {}\n        return true;\n    };\n\n    EA.getBlockByStoryId = function (storyId) {\n        var blocks = EA.state.blocks || [];\n\n        for (var i = 0; i < blocks.length; i++) {\n            if (Number(blocks[i].storyId) === Number(storyId)) {\n                return blocks[i];\n            }\n        }\n\n        return null;\n    };\n\n    EA.componentStoryRange = function (component) {\n        if (!component) return null;\n\n        var story = EA.getStoryById(component.storyId);\n        if (!story) return null;\n\n        var start = Number(component.start);\n        var end = Number(component.end);\n\n        if (\n            isNaN(start) ||\n            isNaN(end) ||\n            start < 0 ||\n            end < start\n        ) {",
-            "link": "excerpts/revisor/RevisorBackendCore-jsx-7608.txt",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 12741,
+            "end": 12792,
+            "code": "    };\n\n    EA.gotoIssue = function (index) {\n        var issue = index >= 0 && index < EA.state.issues.length ? EA.state.issues[index] : null;\n        try { if (issue && EA.logIssueAnchorDiagnostic) EA.logIssueAnchorDiagnostic(\"goto.enter\", issue, null, null); } catch (_) {}\n        if (EA.state.analysisOperationId && EA.requireCurrentAnalysis && !EA.requireCurrentAnalysis()) {\n            try { if (issue && EA.logIssueAnchorDiagnostic) EA.logIssueAnchorDiagnostic(\"goto.analysis_rejected\", issue, null, {reason: \"analysis_not_current\"}); } catch (_) {}\n            return false;\n        }\n        if (index < 0 || index >= EA.state.issues.length) return false;\n        EA.state.currentIssueIndex = index;\n\n        issue = EA.state.issues[index];\n        var story = EA.getStoryById(issue.storyId);\n\n        if (!story) {\n            try { if (EA.logIssueAnchorDiagnostic) EA.logIssueAnchorDiagnostic(\"goto.story_missing\", issue, {reason: \"story_missing\"}, null); } catch (_) {}\n            alert(\"No se pudo localizar el bloque de esta observación.\", \"Revisor Editorial IA\");\n            return false;\n        }\n\n        // ------------------------------------------------------------\n        // OBSERVACIÓN DE BLOQUE / CAMPO\n        // ------------------------------------------------------------\n        if (issue.scope === \"block\" && !issue.componentId) {\n            var target = null;\n\n            try {\n                if (story.characters.length > 0) {\n                    target = story.characters[0];\n                } else if (story.insertionPoints.length > 0) {\n                    target = story.insertionPoints[0];\n                }\n            } catch (_) {}\n\n            if (!target) {\n                alert(\n                    \"El bloque existe, pero InCopy no permitió posicionar el cursor en él.\",\n                    \"Revisor Editorial IA\"\n                );\n                return false;\n            }\n\n            try { app.select(target); } catch (_) {}\n            var blockSelectionResult = EA.navigationSelectionResult ? EA.navigationSelectionResult(target, app.selection) : {matched: false, mode: \"diagnostic_unavailable\", count: 0};\n            try { if (EA.logNavigationSelectionDiagnostic) EA.logNavigationSelectionDiagnostic(\"block\", issue, blockSelectionResult); } catch (_) {}\n            if (!blockSelectionResult.matched) {\n                alert(\"InCopy no confirmó la selección del bloque de esta observación.\", \"Revisor Editorial IA\");\n                return false;\n            }\n\n            // Mantener los fallbacks visuales que ya funcionaron en Layout.",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-12741.txt",
             "removed": 0
           }
         ]
       },
       {
-        "key": "btnUpdateNote",
-        "title": "Actualizar contenido",
-        "flow": "Relectura y extracción de contenido editorial antes de revisar.",
+        "key": "btnManual",
+        "title": "Ya corregí (manual)",
+        "stage": "results",
+        "mode": "manual",
+        "flow": "El periodista confirma una edición manual; se mantiene el estado de la observación y su trazabilidad.",
         "steps": [
           {
-            "label": "Acción CEP",
-            "path": "clients/indesign/js/main.js",
-            "start": 1664,
-            "end": 1693,
-            "code": "        el(\"btnMenu\").onclick = toggleMenu;\n\n        el(\"btnUpdateNote\").onclick = function () {\n            refreshCurrentNote();\n        };\n\n        el(\"btnReviewPage\").onclick = function () {\n            prevalidateAndReview({\n                prevalidateMethod: \"prevalidateAIPage\",\n                reviewMethod: \"continueReviewAI\",\n                reviewTitle: \"Revisando con IA…\",\n                reviewMeta: \"Enviando la página activa y esperando respuesta de OpenAI\"\n            });\n        };\n\n        el(\"btnReviewSelection\").onclick = function () {\n            prevalidateAndReview({\n                prevalidateMethod: \"prevalidateAISelection\",\n                reviewMethod: \"continueReviewAI\",\n                reviewTitle: \"Revisando con IA…\",\n                reviewMeta: \"Enviando la selección y esperando respuesta de OpenAI\"\n            });\n        };\n\n        el(\"btnPrevalidationCorrect\").onclick = function () {\n            cancelPageAnalysis();\n            pendingAIReview = null;\n            closePrevalidation();\n            toast(\"Corrige el contenido y vuelve a revisar.\");\n        };",
-            "link": "excerpts/revisor/main-js-1664.txt",
+            "label": "Confirmación manual",
+            "path": "clients/incopy/js/main.js",
+            "start": 3561,
+            "end": 3590,
+            "code": "        };\n\n        el(\"btnManual\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue || issue.status !== \"pending\") return;\n            runHostState(\n                \"manualIssue\",\n                [issue.issueId],\n                \"Actualizando revisión…\",\n                \"Marcando corrección manual\",\n                issue.issueId,\n                \"\",\n                \"Perfecto, lo marco como corregido manualmente.\"\n            );\n        };\n\n        el(\"btnVerified\").onclick = function () {\n            var issue = currentIssue();\n            if (!canMarkFactVerified(issue)) return;\n            runHostState(\n                \"markVerified\",\n                [issue.issueId],\n                \"Actualizando revisión…\",\n                \"Dato marcado como verificado\",\n                issue.issueId,\n                \"\",\n                \"Dato marcado como verificado.\"\n            );\n        };\n",
+            "link": "excerpts/revisor/beta-glasses/main-js-3561.txt",
             "removed": 0
           },
           {
-            "label": "Análisis de documento",
-            "path": "clients/indesign/host/RevisorBackendCore.jsx",
-            "start": 5273,
-            "end": 5322,
-            "code": "        }\n\n        function analyzeDocument(docArg, allowedStoryMap) {\n            doc = docArg;\n\n            /*\n                Normalización virtual previa: reconstruye para cada Story la\n                metadata que sobrevivió en sus TextFrames después del pegado.\n            */\n            buildEffectiveStoryMetaCache(docArg);\n\n            var units = collectUnits(docArg, allowedStoryMap);\n            var nearbyStoryCache = buildNearbyUntaggedStoryCache(docArg);\n            var outUnits = [];\n            var allComponents = [];\n            var reviewParts = [];\n            var diagnostics = [];\n            var warnings = [];\n\n            for (var i = 0; i < units.length; i++) {\n                var unit = units[i];\n                var result = reconstructUnit(unit);\n                var structured = unitStructuredText(unit, result);\n                var nearby = findNearbyUntaggedStories(unit, nearbyStoryCache);\n\n                var unitRec = {\n                    id: String(unit.id),\n                    name: String(unit.name || unit.id),\n                    cls: String(unit.cls || \"\"),\n                    role: String(unit.role || \"\"),\n                    type: String(result.type || \"NOTA\"),\n                    briefCount: Number(result.briefCount || 0),\n                    reconstructedText: String(result.text || \"\"),\n                    components: structured.components,\n                    nearbyUntagged: nearby,\n                    isFallback: !!unit.isFallback\n                };\n\n                outUnits.push(unitRec);\n                reviewParts.push(structured.text);\n\n                for (var c = 0; c < structured.components.length; c++) {\n                    allComponents.push(structured.components[c]);\n                }\n\n                diagnostics.push(\n                    \"===== \" + String(unit.name || unit.id).toUpperCase() + \" =====\\r\\r\" +\n                    diagnosticText(unit, nearby)\n                );\n",
-            "link": "excerpts/revisor/RevisorBackendCore-jsx-5273.txt",
+            "label": "Estado de edición",
+            "path": "clients/incopy/host/RevisorCEPHost.jsx",
+            "start": 1704,
+            "end": 1728,
+            "code": "        },\n\n        issueEditState: function (issueId, rewriteToken, operation, identity, review) {\n            return issueEditStateJSON(String(issueId || \"\"), String(rewriteToken || \"\"), operation, identity, review);\n        },\n\n        checkoutIssue: function (issueId, rewriteToken, ticket) {\n            return checkoutIssueJSON(String(issueId || \"\"), String(rewriteToken || \"\"), String(ticket || \"\"));\n        },\n\n        applyIssue: function (issueId, unused, ticket) {\n            var EA = requireCore();\n            var guard = textWriteGuard(EA, String(issueId || \"\"), \"\", String(ticket || \"\"));\n            if (guard) EA.applyIssueById(String(issueId || \"\"), guard);\n            return stateJSON(false);\n        },\n\n        applyVerifiedFactCorrection: function (issueId, unused, ticket) {\n            var EA = requireCore();\n            var guard = textWriteGuard(EA, String(issueId || \"\"), \"\", String(ticket || \"\"));\n            if (!guard || EA.applyVerifiedFactCorrectionById(String(issueId || \"\"), guard) !== true) {\n                throw new Error(\"La corrección no se aplicó. No se confirmó el permiso o el anclaje.\");\n            }\n            return stateJSON(false);\n        },",
+            "link": "excerpts/revisor/beta-glasses/RevisorCEPHost-jsx-1704.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "btnReviewHelp",
+        "title": "Ayudarme a revisar",
+        "stage": "results",
+        "mode": "rewrite",
+        "flow": "La beta solicita una propuesta contextual de redacción, valida su elegibilidad y la presenta para aprobación.",
+        "steps": [
+          {
+            "label": "Solicitud de propuesta",
+            "path": "clients/incopy/js/main.js",
+            "start": 1677,
+            "end": 1716,
+            "code": "    }\n\n    function requestRewriteProposal() {\n        var issue = currentIssue();\n        if (!canRecommendRewrite(issue) || apiBusy || operationPending) return;\n        var issueId = issue.issueId;\n        var review = state;\n        var generation = ++rewriteRequestGeneration;\n        issue.rewriteProposal = null;\n        rewriteRequestIssueId = issueId;\n        apiCall(\"recommendRewrite\", [issueId], function (error, raw) {\n            var response, proposal = null, i;\n            rewriteRequestIssueId = \"\";\n            if (!error) {\n                response = parseState(raw);\n                if (!response.ok) error = response.error || \"No se pudo obtener la propuesta.\";\n                else if (!confirmRewriteUpdate(review, response, issueId)) return;\n                if (response.issues) for (i = 0; i < response.issues.length; i++) {\n                    if (response.issues[i].issueId === issueId) proposal = response.issues[i].rewriteProposal;\n                }\n            }\n            if (generation !== rewriteRequestGeneration) {\n                renderRewriteProposal(currentIssue());\n                if (proposal) apiCall(\"discardRewrite\", [issueId, proposal.token], function () {\n                    renderRewriteProposal(currentIssue());\n                });\n                return;\n            }\n            if (error) { renderRewriteProposal(currentIssue()); toast(error, 4000); return; }\n            applyRewriteProposalUpdate(review, response, issueId);\n        });\n        renderRewriteProposal(issue);\n    }\n\n    function closeRewriteProposal() {\n        var issue = currentIssue();\n        if (!issue) return;\n        ++rewriteRequestGeneration;\n        if (rewriteRequestIssueId) {\n            rewriteRequestIssueId = \"\";",
+            "link": "excerpts/revisor/beta-glasses/main-js-1677.txt",
             "removed": 0
           },
           {
-            "label": "Stories auxiliares",
-            "path": "clients/indesign/host/RevisorBackendCore.jsx",
-            "start": 5129,
-            "end": 5170,
-            "code": "        return{entries:entries};\n    }\n    function findNearbyUntaggedStories(unit,nearbyStoryCache){\n        if(unit&&unit.isFallback)return[];\n        var bounds=unitBounds(unit),out=[];\n        var entries=nearbyStoryCache&&nearbyStoryCache.entries?nearbyStoryCache.entries:[];\n        for(var i=0;i<entries.length;i++){\n            var rec=entries[i];if(!rec)continue;var ub=bounds[String(rec.page)];if(!ub)continue;\n            if(rectCenterInside(rec,ub,0.45))out.push(rec);\n        }\n        out.sort(function(a,b){if(a.page!==b.page)return a.page-b.page;if(Math.abs(a.top-b.top)>0.2)return a.top-b.top;return a.left-b.left;});return out;\n    }\n\n\n\n        function paragraphRangeInfo(rec) {\n            var out = { start: -1, end: -1 };\n\n            try {\n                var story = rec.story;\n                var p = story.paragraphs[rec.paragraphIndex];\n\n                if (\n                    p &&\n                    p.characters &&\n                    p.characters.length > 0\n                ) {\n                    out.start = Number(p.characters[0].index);\n                    out.end = Number(p.characters[p.characters.length - 1].index);\n                    return out;\n                }\n\n                if (\n                    p &&\n                    p.insertionPoints &&\n                    p.insertionPoints.length > 0\n                ) {\n                    out.start = Number(p.insertionPoints[0].index);\n                    out.end = out.start;\n                }\n            } catch (_) {}\n",
-            "link": "excerpts/revisor/RevisorBackendCore-jsx-5129.txt",
+            "label": "Puente de propuesta",
+            "path": "clients/incopy/host/RevisorCEPHost.jsx",
+            "start": 1728,
+            "end": 1744,
+            "code": "        },\n\n        recommendRewrite: function (issueId) {\n            var EA = requireCore();\n            EA.recommendRewriteById(String(issueId || \"\"));\n            return stateJSON(false);\n        },\n\n        discardRewrite: function (issueId, token) {\n            var EA = requireCore();\n            EA.discardRewriteById(String(issueId || \"\"), String(token || \"\"));\n            return stateJSON(false);\n        },\n\n        applyRewrite: function (issueId, token, ticket) {\n            var EA = requireCore();\n            var guard = textWriteGuard(EA, String(issueId || \"\"), String(token || \"\"), String(ticket || \"\"));",
+            "link": "excerpts/revisor/beta-glasses/RevisorCEPHost-jsx-1728.txt",
+            "removed": 0
+          },
+          {
+            "label": "Petición contextual",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 13485,
+            "end": 13525,
+            "code": "    };\n\n    EA.recommendRewriteById = function (issueId) {\n        var issue = EA.getIssueById(String(issueId || \"\"));\n        if (!EA.state.user && !EA.validateUser(false)) throw new Error(\"Usuario no identificado.\");\n        if (!EA.rewriteAvailable() || !EA.rewriteEligibility(issue)) throw new Error(\"Recomendar redacción no está disponible para esta observación.\");\n        var target = EA.rewriteTarget(issue, true);\n        var doc = EA.getDoc(true);\n        if (!doc || String(doc.id) !== String(EA.state.docId)) throw new Error(EA.rewriteStaleMessage);\n        var proposal = {docId: String(doc.id), storyId: target.storyId, actual: target.actual,\n            expectedStoryText: target.text, analysisOperationId: String(EA.state.analysisOperationId || \"\"),\n            reviewId: String(EA.state.reviewId || \"\"), userCode: String(EA.state.user.code),\n            endpoint: String(EA.config.endpoint || \"\"), canApply: target.safe};\n        issue.rewriteProposal = null;\n        var verifiedFact = EA.rewriteFactualEvidence(issue, target.actual);\n        proposal.factualEvidence = verifiedFact;\n        var data = EA.sheetPost({action: \"recommendRewrite\", clientEnvironment: \"BETA_GLASSES\",\n            codigo: EA.state.user.code, equipo: EA.state.machine, original: target.actual,\n            problem: String(issue.message || issue.title || \"\"), context: target.context,\n            issueId: issue.issueId, componentId: issue.componentId || \"\", reviewId: proposal.reviewId, verifiedFact: verifiedFact});\n        if (!data || data.ok !== true || typeof data.proposal !== \"string\" ||\n            !EA.trim(data.proposal) || data.proposal === target.actual) {\n            throw new Error(data && (data.mensaje || data.message) || \"No se pudo obtener una propuesta de redacción.\");\n        }\n        if (EA.getIssueById(issueId) !== issue) throw new Error(EA.rewriteStaleMessage);\n        EA.assertRewriteCurrent(issue, proposal);\n        EA.rewriteSequence = (EA.rewriteSequence || 0) + 1;\n        proposal.token = \"rewrite-\" + new Date().getTime() + \"-\" + EA.rewriteSequence;\n        proposal.proposed = data.proposal;\n        proposal.explanation = String(data.explanation || \"\");\n        if (!target.safe) proposal.blockedReason = \"El anclaje no es único y vigente. Usa Ir al texto y resuelve manualmente.\";\n        var safety = EA.rewriteFactualSafety(target.actual, data.proposal, verifiedFact);\n        proposal.safetyStatus = safety.status;\n        if (!safety.canApply || data.canApply === false) {\n            proposal.canApply = false;\n            proposal.blockedReason = safety.reason || String(data.blockedReason || \"Propuesta insegura. Resuelve manualmente.\");\n        }\n        issue.rewriteProposal = proposal;\n        return proposal;\n    };\n",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-13485.txt",
+            "removed": 0
+          },
+          {
+            "label": "Capacidades del backend",
+            "path": "backend/beta-release/Rewrite.gs",
+            "start": 1,
+            "end": 27,
+            "code": "/* Isolated beta operation. Recovered from weekend rewrite; no LAB runtime. */\nfunction rewriteCapabilities_() {\n  var props = PropertiesService.getScriptProperties();\n  return {recommendRewrite: props.getProperty(\"BETA_REWRITE_ENABLED\") === \"true\" &&\n    !!props.getProperty(\"OPENAI_API_KEY\") && !!props.getProperty(\"OPENAI_MODEL\"),\n    recommendRewriteVersion: 1};\n}\n\nfunction buscarUsuarioConCapacidades_(codigo, equipo) {\n  var result = buscarUsuario_(codigo, equipo);\n  if (result && result.ok === true && result.encontrado === true && result.autorizado === true) {\n    result.capabilities = rewriteCapabilities_();\n  }\n  return result;\n}\n\nfunction recomendarRedaccion_(data) {\n  if (data.clientEnvironment !== \"BETA_GLASSES\" || !rewriteCapabilities_().recommendRewrite) {\n    throw new Error(\"La recomendación de redacción no está habilitada en este backend beta.\");\n  }\n  var original = data.original, problem = data.problem, context = data.context;\n  if (typeof original !== \"string\" || !limpiar_(original) || original.length > 6000 ||\n      typeof problem !== \"string\" || !limpiar_(problem) || problem.length > 2400 ||\n      typeof context !== \"string\" || !limpiar_(context) || context.length > 10000 ||\n      !limpiar_(data.codigo || \"\") || !limpiar_(data.issueId || \"\") || !limpiar_(data.componentId || \"\")) {\n    throw new Error(\"Falta el fragmento, la observación, el contexto o su identidad; o exceden el límite beta.\");\n  }",
+            "link": "excerpts/revisor/beta-glasses/Rewrite-gs-1.txt",
+            "removed": 0
+          },
+          {
+            "label": "Protección de hechos",
+            "path": "backend/beta-release/RewriteSafety.gs",
+            "start": 1,
+            "end": 24,
+            "code": "/* ES5, deterministic. This binds an existing verification to an exact edit;\n * it does not infer the requested attribute from prose or verify new facts. */\nfunction rewriteFactualSafety_(original, proposed, evidence) {\n  if (!evidence) return {status: \"linguistic\", canApply: true, reason: \"\"};\n  var target = evidence.correctionTarget;\n  var reason = \"La evidencia no identifica una corrección exacta del atributo solicitado. Conserva la observación pendiente y resuélvela manualmente.\";\n  if (evidence.verdict !== \"contradicted\" || !target || target.kind !== \"exact_verified_claim\" ||\n      typeof target.original !== \"string\" || target.original !== original || target.original !== evidence.claim ||\n      typeof target.replacement !== \"string\" || target.replacement !== evidence.suggestedCorrection ||\n      !/\\S/.test(target.replacement) || target.replacement === original ||\n      /^\\s*\\((eliminar|corregir|revisar|verificar)/i.test(target.replacement) ||\n      !evidence.sources || !evidence.sources.length) {\n    return {status: \"uncertain\", canApply: false, reason: reason};\n  }\n  var hasSource = false;\n  for (var i = 0; i < evidence.sources.length; i++) {\n    if (evidence.sources[i] && /^https?:\\/\\//i.test(String(evidence.sources[i].url || \"\"))) hasSource = true;\n  }\n  if (!hasSource) return {status: \"uncertain\", canApply: false, reason: reason};\n  if (proposed !== target.replacement) return {status: \"unsafe\", canApply: false,\n    reason: \"Propuesta insegura: cambia contenido fuera de la corrección factual exacta respaldada. Usa Ir al texto y resuelve manualmente.\"};\n  return {status: \"exact_verified_edit\", canApply: true, reason: \"\"};\n}\n",
+            "link": "excerpts/revisor/beta-glasses/RewriteSafety-gs-1.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "btnApplyRewrite",
+        "title": "Aplicar propuesta de redacción",
+        "stage": "results",
+        "mode": "rewrite",
+        "flow": "La sugerencia no se aplica automáticamente: se comprueba que el texto siga vigente y que la propuesta sea segura.",
+        "steps": [
+          {
+            "label": "Aprobación explícita",
+            "path": "clients/incopy/js/main.js",
+            "start": 3542,
+            "end": 3565,
+            "code": "        el(\"btnReviewHelp\").onclick = requestRewriteProposal;\n        el(\"btnCloseRewrite\").onclick = closeRewriteProposal;\n        el(\"btnApplyRewrite\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue || !issue.rewriteProposal || issue.rewriteProposal.canApply !== true || apiBusy || operationPending) return;\n            applyIssueSafely(issue, issue.rewriteProposal.token);\n        };\n\n        el(\"btnIgnore\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue) return;\n\n            runHostState(\n                \"ignoreIssue\",\n                [issue.issueId],\n                \"Actualizando revisión…\",\n                \"Ignorando observación\",\n                issue.issueId\n            );\n        };\n\n        el(\"btnManual\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue || issue.status !== \"pending\") return;",
+            "link": "excerpts/revisor/beta-glasses/main-js-3542.txt",
+            "removed": 0
+          },
+          {
+            "label": "Vigencia",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 13471,
+            "end": 13500,
+            "code": "    };\n\n    EA.assertRewriteCurrent = function (issue, proposal) {\n        var doc = EA.getDoc(true);\n        var story = proposal ? EA.getStoryById(proposal.storyId) : null;\n        if (!proposal || !issue || issue.status !== \"pending\" || !doc ||\n            String(doc.id) !== String(proposal.docId) || !story || story.isValid === false ||\n            String(EA.state.analysisOperationId || \"\") !== proposal.analysisOperationId ||\n            String(EA.state.reviewId || \"\") !== proposal.reviewId ||\n            String(EA.state.user && EA.state.user.code || \"\") !== proposal.userCode ||\n            String(EA.config && EA.config.endpoint || \"\") !== proposal.endpoint ||\n            String(story.contents) !== proposal.expectedStoryText) {\n            throw new Error(EA.rewriteStaleMessage);\n        }\n    };\n\n    EA.recommendRewriteById = function (issueId) {\n        var issue = EA.getIssueById(String(issueId || \"\"));\n        if (!EA.state.user && !EA.validateUser(false)) throw new Error(\"Usuario no identificado.\");\n        if (!EA.rewriteAvailable() || !EA.rewriteEligibility(issue)) throw new Error(\"Recomendar redacción no está disponible para esta observación.\");\n        var target = EA.rewriteTarget(issue, true);\n        var doc = EA.getDoc(true);\n        if (!doc || String(doc.id) !== String(EA.state.docId)) throw new Error(EA.rewriteStaleMessage);\n        var proposal = {docId: String(doc.id), storyId: target.storyId, actual: target.actual,\n            expectedStoryText: target.text, analysisOperationId: String(EA.state.analysisOperationId || \"\"),\n            reviewId: String(EA.state.reviewId || \"\"), userCode: String(EA.state.user.code),\n            endpoint: String(EA.config.endpoint || \"\"), canApply: target.safe};\n        issue.rewriteProposal = null;\n        var verifiedFact = EA.rewriteFactualEvidence(issue, target.actual);\n        proposal.factualEvidence = verifiedFact;",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-13471.txt",
+            "removed": 0
+          },
+          {
+            "label": "Aplicación de propuesta",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 13530,
+            "end": 13571,
+            "code": "    };\n\n    EA.applyRewriteById = function (issueId, token, writeGuard) {\n        var issue = EA.getIssueById(String(issueId || \"\"));\n        var proposal = issue && issue.rewriteProposal;\n        if (!proposal || proposal.token !== String(token || \"\")) throw new Error(\"La propuesta ya no está disponible.\");\n        EA.assertRewriteCurrent(issue, proposal);\n        EA.assertRewriteFactualSafe(issue, proposal);\n        if (proposal.canApply !== true) throw new Error(proposal.blockedReason || EA.rewriteStaleMessage);\n        var target = EA.rewriteTarget(issue);\n        if (target.actual !== proposal.actual) throw new Error(EA.rewriteStaleMessage);\n        var expectedAfter = target.text.substring(0, target.start) + proposal.proposed + target.text.substring(target.end + 1);\n        var saved = {type: issue.type, original: issue.original, suggestion: issue.suggestion,\n            applicable: issue.applicable, applicabilityReason: issue.applicabilityReason,\n            applicabilityMessage: issue.applicabilityMessage, requiresVerification: issue.requiresVerification,\n            strictComponent: issue.factCorrectionStrictComponent};\n        try {\n            issue.type = \"correction\"; issue.original = proposal.actual; issue.suggestion = proposal.proposed;\n            issue.requiresVerification = false;\n            issue.factCorrectionStrictComponent = true;\n            issue.applicable = true; issue.applicabilityReason = \"\"; issue.applicabilityMessage = \"\";\n            issue.rewriteExpectedStoryText = proposal.expectedStoryText;\n            EA.state.currentIssueIndex = EA.getIssueIndexById(issue.issueId);\n            EA.applyCurrent(writeGuard);\n            var afterStory = EA.getStoryById(proposal.storyId);\n            var afterText = afterStory && afterStory.isValid !== false ? String(afterStory.contents) : null;\n            if (afterText !== expectedAfter && afterText !== proposal.expectedStoryText) {\n                issue.status = \"pending\";\n                issue.autoApplyConflict = true;\n                proposal.canApply = false;\n                proposal.blockedReason = \"No se pudo confirmar la sustitución completa. Actualiza la nota y revisa de nuevo.\";\n                throw new Error(proposal.blockedReason);\n            }\n            if (afterText !== expectedAfter) issue.status = \"pending\";\n            if (issue.status !== \"applied\") throw new Error(\"La propuesta no se aplicó; vuelve a revisar el fragmento.\");\n            issue.rewriteProposal = null;\n        } finally {\n            delete issue.rewriteExpectedStoryText;\n            issue.type = saved.type;\n            issue.requiresVerification = saved.requiresVerification;\n            issue.factCorrectionStrictComponent = saved.strictComponent;\n            if (issue.status !== \"applied\") {",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-13530.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "btnFactSearch",
+        "title": "Comprobar con IA",
+        "stage": "results",
+        "mode": "fact",
+        "flow": "Confirma la búsqueda de un dato individual → consulta específica → evaluación y visualización de la evidencia, sin modificar texto.",
+        "steps": [
+          {
+            "label": "Verificación solicitada",
+            "path": "clients/incopy/js/main.js",
+            "start": 3603,
+            "end": 3637,
+            "code": "        };\n\n        el(\"btnFactSearch\").onclick = function () {\n            var issue = currentIssue();\n            if (!isVerificationIssue(issue)) return;\n\n            if (issue.verificationSearched) {\n                renderFactResult(issue);\n                return;\n            }\n\n            var review = state;\n            var context = [issue.issueId, review.analysisOperationId, review.analysisIdentity, review.reviewId || \"\"];\n            showFactSearchConfirm(function () {\n                if (state !== review || review.resultsHold || review.analysisValid !== true) return;\n                runHostState(\n                    \"verifyFact\",\n                    context,\n                    \"Buscando el dato…\",\n                    \"Consultando fuentes para esta afirmación\",\n                    issue.issueId,\n                    \"fact\"\n                );\n            });\n        };\n\n        el(\"factConfirmOverlay\").onclick = function (event) {\n            if (event && event.target === el(\"factConfirmOverlay\")) {\n                el(\"factConfirmOverlay\").className = \"cep-modal-overlay hidden\";\n            }\n        };\n\n        el(\"btnFinish\").onclick = function () {\n            if (apiBusy || operationPending || !hasReviewResults(state) ||\n                (state.resultsHold && state.resultsHold !== \"delivery\")) return;",
+            "link": "excerpts/revisor/beta-glasses/main-js-3603.txt",
+            "removed": 0
+          },
+          {
+            "label": "Puente de verificación",
+            "path": "clients/incopy/host/RevisorCEPHost.jsx",
+            "start": 1764,
+            "end": 1787,
+            "code": "        },\n\n        verifyFact: function (issueId, operation, identity, review) {\n            var EA = requireCore(), state = EA.state;\n            var issue = EA.getIssueById(String(issueId || \"\"));\n            var owner = state.user && state.user.code;\n            if (operation === undefined) {\n                operation = state.analysisOperationId;\n                identity = state.analysisIdentity;\n                review = String(state.reviewId || \"\");\n            }\n            var doc = finishContextDocument(EA, operation, identity, review);\n            function stillCurrent() {\n                return !!(doc && owner && EA.state.user && EA.state.user.code === owner &&\n                    sameNativeObject(doc, finishContextDocument(EA, operation, identity, review)) &&\n                    EA.getIssueById(issueId) === issue);\n            }\n            if (!issue || issue.status !== \"pending\" || !stillCurrent()) return finishContextError();\n            EA.verifyFactById(String(issueId || \"\"), stillCurrent);\n            return stateJSON(false);\n        },\n\n        markVerified: function (issueId) {\n            var EA = requireCore();",
+            "link": "excerpts/revisor/beta-glasses/RevisorCEPHost-jsx-1764.txt",
+            "removed": 0
+          },
+          {
+            "label": "Consulta factual",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 13578,
+            "end": 13622,
+            "code": "    };\n\n    EA.verifyFactById = function (issueId, stillCurrent) {\n        var issue = EA.getIssueById(String(issueId || \"\"));\n        if (!issue) throw new Error(\"Observación no encontrada.\");\n        if (issue.requiresVerification !== true) throw new Error(\"Esta observación no requiere verificación.\");\n\n        if (stillCurrent && !stillCurrent()) throw new Error(\"La búsqueda ya no corresponde a la revisión.\");\n        if (issue.verificationSearched === true && issue.verificationResult) {\n            return issue.verificationResult;\n        }\n\n        if (!EA.state.user) {\n            if (!EA.validateUser(false)) throw new Error(\"Usuario no identificado.\");\n        }\n\n        var claim = EA.trim(issue.verificationClaim || issue.original || \"\");\n        if (!claim) throw new Error(\"No hay un dato concreto para verificar.\");\n\n        var context = \"\";\n        try {\n            var block = EA.state.blockMap[issue.blockId];\n            if (block) context = String(block.text || \"\");\n        } catch (_) {}\n\n        if ((stillCurrent && !stillCurrent()) ||\n            EA.trim(issue.verificationClaim || issue.original || \"\") !== claim)\n            throw new Error(\"La búsqueda ya no corresponde a la revisión.\");\n        var data = EA.sheetPost({\n            action: \"verifyFact\",\n            codigo: EA.state.user.code,\n            equipo: EA.state.machine,\n            claim: claim,\n            context: context,\n            reviewId: EA.state.reviewId || \"\"\n        });\n\n        if (!data || data.ok !== true) {\n            throw new Error(\n                data && (data.message || data.mensaje || data.error) ?\n                String(data.message || data.mensaje || data.error) :\n                \"No se pudo verificar el dato con IA.\"\n            );\n        }\n",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-13578.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "btnVerified",
+        "title": "Marcar como verificado",
+        "stage": "results",
+        "mode": "fact",
+        "flow": "Resolución explícita de un dato verificado, separada de la corrección automática.",
+        "steps": [
+          {
+            "label": "Confirmación factual",
+            "path": "clients/incopy/js/main.js",
+            "start": 3518,
+            "end": 3545,
+            "code": "            if (actionType === \"verify\") {\n                if (canMarkFactVerified(issue)) {\n                    el(\"btnVerified\").onclick();\n                } else if (issue.factCorrectionReady === true) {\n                    applyIssueSafely(issue, \"\", \"applyVerifiedFactCorrection\");\n                }\n                return;\n            }\n            if (actionType === \"review\") {\n                runHostState(\n                    \"manualIssue\",\n                    [issue.issueId],\n                    \"Actualizando…\",\n                    \"Marcando revisión editorial\",\n                    issue.issueId,\n                    \"\",\n                    \"Perfecto, lo marco como revisado.\"\n                );\n                return;\n            }\n            if (actionType !== \"auto\") return;\n            applyIssueSafely(issue);\n        };\n\n        el(\"btnReviewHelp\").onclick = requestRewriteProposal;\n        el(\"btnCloseRewrite\").onclick = closeRewriteProposal;\n        el(\"btnApplyRewrite\").onclick = function () {\n            var issue = currentIssue();",
+            "link": "excerpts/revisor/beta-glasses/main-js-3518.txt",
+            "removed": 0
+          },
+          {
+            "label": "Elegibilidad de corrección",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 13223,
+            "end": 13254,
+            "code": "    };\n\n    EA.factCorrectionEligibility = function (issue) {\n        var result = issue && issue.verificationResult;\n        var correction = result && result.suggestedCorrection !== undefined ?\n            String(result.suggestedCorrection) : \"\";\n        var claim = issue ? EA.trim(issue.verificationClaim || issue.original || \"\") : \"\";\n        var componentId = String(issue && issue.componentId || \"\");\n        var storyId = issue && issue.storyId;\n        var location = null;\n\n        function blocked(reason) { return {ready: false, reason: reason || \"unsafe\"}; }\n\n        if (!issue || issue.status !== \"pending\" || issue.requiresVerification !== true) return blocked(\"not_pending_verification\");\n        if (issue.verificationStatus === \"apply_uncertain\") return blocked(\"apply_result_uncertain\");\n        if (issue.verificationSearched !== true || !result || result.ok !== true ||\n            String(result.verdict || \"\").toLowerCase() !== \"contradicted\") return blocked(\"not_contradicted\");\n        if (!claim || String(issue.original || \"\") !== claim || String(result.claim || \"\") !== claim) return blocked(\"claim_mismatch\");\n        var correctionLabel = EA.trim(correction).toLowerCase();\n        if (!correctionLabel || correction === String(issue.original || \"\") ||\n            correctionLabel.indexOf(\"(eliminar\") === 0 || correctionLabel.indexOf(\"(corregir\") === 0 ||\n            correctionLabel.indexOf(\"(revisar\") === 0 || correctionLabel.indexOf(\"(verificar\") === 0) {\n            return blocked(\"replacement_not_concrete\");\n        }\n        if (!EA.verificationEvidencePresent(result)) return blocked(\"evidence_missing\");\n        if (issue.scope === \"block\" || !componentId || storyId === undefined || storyId === null ||\n            String(issue.snapshotComponentId || \"\") !== componentId ||\n            String(issue.snapshotStoryId) !== String(storyId)) return blocked(\"snapshot_identity_mismatch\");\n        if (EA.state.analysisValid !== true) return blocked(\"analysis_invalid\");\n\n        try { location = EA.issueLocation(issue, true); } catch (_) { location = null; }\n        if (!location || location.reason || location.resolved || !location.trace ||",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-13223.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "btnCorrected",
+        "title": "Ya corregí (dato)",
+        "stage": "results",
+        "mode": "fact",
+        "flow": "Confirma la edición manual de una observación factual.",
+        "steps": [
+          {
+            "label": "Confirmación del periodista",
+            "path": "clients/incopy/js/main.js",
+            "start": 3589,
+            "end": 3614,
+            "code": "        };\n\n        el(\"btnCorrected\").onclick = function () {\n            var issue = currentIssue();\n            if (!isVerificationIssue(issue) || issue.status !== \"pending\") return;\n            runHostState(\n                \"manualIssue\",\n                [issue.issueId],\n                \"Actualizando revisión…\",\n                \"Dato corregido manualmente\",\n                issue.issueId,\n                \"\",\n                \"Perfecto, lo marco como corregido.\"\n            );\n        };\n\n        el(\"btnFactSearch\").onclick = function () {\n            var issue = currentIssue();\n            if (!isVerificationIssue(issue)) return;\n\n            if (issue.verificationSearched) {\n                renderFactResult(issue);\n                return;\n            }\n\n            var review = state;",
+            "link": "excerpts/revisor/beta-glasses/main-js-3589.txt",
+            "removed": 0
+          },
+          {
+            "label": "Flujo factual relacionado",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 13282,
+            "end": 13318,
+            "code": "    };\n\n    EA.applyVerifiedFactCorrectionById = function (issueId, writeGuard) {\n        var index = EA.getIssueIndexById(String(issueId || \"\"));\n        var issue = index >= 0 ? EA.state.issues[index] : null;\n        var eligibility = issue ? EA.factCorrectionEligibility(issue) : null;\n        if (!issue) throw new Error(\"Observación no encontrada.\");\n        if (!eligibility || eligibility.ready !== true) {\n            throw new Error(\"No se puede aplicar esta corrección de forma segura. Revisa el dato manualmente.\");\n        }\n        var story = EA.getStoryById(issue.storyId);\n        if (!story || story.isValid === false) throw new Error(\"El contenido ya no está disponible.\");\n        var storyBefore = String(story.contents);\n        var storyAfter = storyBefore;\n\n        var saved = {\n            type: issue.type,\n            requiresVerification: issue.requiresVerification,\n            applicable: issue.applicable,\n            applicabilityReason: issue.applicabilityReason,\n            applicabilityMessage: issue.applicabilityMessage,\n            suggestion: issue.suggestion,\n            original: issue.original,\n            end: issue.end\n        };\n        var applied = false;\n        EA.state.currentIssueIndex = index;\n        issue.type = \"correction\";\n        issue.requiresVerification = false;\n        issue.factCorrectionStrictComponent = true;\n        issue.original = String(issue.verificationClaim || issue.original || \"\");\n        issue.suggestion = eligibility.replacement;\n        issue.applicable = true;\n        issue.applicabilityReason = \"\";\n        issue.applicabilityMessage = \"\";\n        try {\n            try { EA.applyCurrent(writeGuard); }",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-13282.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "btnIgnore",
+        "title": "Ignorar observación",
+        "stage": "results",
+        "mode": "auto",
+        "flow": "Decisión editorial explícita; el estado se actualiza sin aplicar una modificación al texto.",
+        "steps": [
+          {
+            "label": "Acción de descarte",
+            "path": "clients/incopy/js/main.js",
+            "start": 3548,
+            "end": 3576,
+            "code": "        };\n\n        el(\"btnIgnore\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue) return;\n\n            runHostState(\n                \"ignoreIssue\",\n                [issue.issueId],\n                \"Actualizando revisión…\",\n                \"Ignorando observación\",\n                issue.issueId\n            );\n        };\n\n        el(\"btnManual\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue || issue.status !== \"pending\") return;\n            runHostState(\n                \"manualIssue\",\n                [issue.issueId],\n                \"Actualizando revisión…\",\n                \"Marcando corrección manual\",\n                issue.issueId,\n                \"\",\n                \"Perfecto, lo marco como corregido manualmente.\"\n            );\n        };\n",
+            "link": "excerpts/revisor/beta-glasses/main-js-3548.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "btnNext",
+        "title": "Navegar observaciones",
+        "stage": "results",
+        "mode": "auto",
+        "flow": "El panel recorre las observaciones y actualiza la tarjeta activa.",
+        "steps": [
+          {
+            "label": "Evento de navegación",
+            "path": "clients/incopy/js/main.js",
+            "start": 3496,
+            "end": 3512,
+            "code": "\n        el(\"btnPrev\").onclick = function () { moveIssue(-1); };\n        el(\"btnNext\").onclick = function () { moveIssue(1); };\n\n        el(\"btnGoto\").onclick = function () {\n            var issue = currentIssue();\n            if (!issue) return;\n\n            apiCall(\"gotoIssue\", [issue.issueId], function (error) {\n                if (error) {\n                    toast(error);\n                    return;\n                }\n                toast(\"Texto localizado en InCopy\");\n            });\n        };\n",
+            "link": "excerpts/revisor/beta-glasses/main-js-3496.txt",
+            "removed": 0
+          },
+          {
+            "label": "Navegación y estado",
+            "path": "clients/incopy/js/main.js",
+            "start": 2151,
+            "end": 2187,
+            "code": "    }\n\n    function moveIssue(delta) {\n        var issues = state && state.issues ? state.issues : [];\n        var pendingIndexes = [];\n        var position = -1;\n        var i;\n\n        if (!issues.length) return;\n\n        for (i = 0; i < issues.length; i++) {\n            if (issues[i].status === \"pending\") {\n                pendingIndexes.push(i);\n            }\n        }\n\n        if (!pendingIndexes.length) {\n            currentIndex = -1;\n            currentIssueId = \"\";\n            renderResults();\n            return;\n        }\n\n        for (i = 0; i < pendingIndexes.length; i++) {\n            if (pendingIndexes[i] === currentIndex) {\n                position = i;\n                break;\n            }\n        }\n\n        if (position < 0) {\n            position = delta < 0 ? 0 : -1;\n        }\n\n        position += delta;\n\n        if (position < 0) position = pendingIndexes.length - 1;",
+            "link": "excerpts/revisor/beta-glasses/main-js-2151.txt",
             "removed": 0
           }
         ]
       },
       {
         "key": "btnFinish",
-        "title": "Finalizar revisión",
-        "flow": "Acción de cierre y registro de revisión mediante el host y el backend.",
+        "title": "Finalizar y entregar nota",
+        "stage": "results",
+        "mode": "auto",
+        "flow": "Cierre con identidad y revisión vigentes → registro de resultado y entrega controlada.",
         "steps": [
           {
-            "label": "Acción CEP",
-            "path": "clients/indesign/js/main.js",
-            "start": 1799,
-            "end": 1838,
-            "code": "        };\n\n        el(\"btnFinish\").onclick = function () {\n            if (apiBusy || operationPending) return;\n            operationPending = true;\n            var finishEpoch = ++screenEpoch;\n            var previousState = state;\n            var userBeforeFinish = friendlyUserName();\n\n            showLoading(\n                \"Finalizando revisión…\",\n                \"Guardando el estado final y preparando el documento\",\n                \"finish\"\n            );\n\n            window.setTimeout(function () {\n                if (finishEpoch !== screenEpoch) { operationPending = false; return; }\n                apiCall(\"finish\", [], function (error, raw) {\n                    if (error) {\n                        setScreen(\"screenResults\");\n                        toast(error);\n                        return;\n                    }\n\n                    var parsed = parseState(raw);\n\n                    if (!parsed || parsed.ok !== true) {\n                        setScreen(\"screenResults\");\n                        toast(\n                            parsed && parsed.error ?\n                            parsed.error :\n                            \"No se pudo finalizar la revisión.\"\n                        );\n                        return;\n                    }\n\n                    /*\n                        Si el usuario canceló la confirmación de pendientes o\n                        Sheets no cerró la revisión, NO hacemos check-in ni\n                        reseteamos la interfaz. Conserva el comportamiento seguro.",
-            "link": "excerpts/revisor/main-js-1799.txt",
+            "label": "Cierre desde CEP",
+            "path": "clients/incopy/js/main.js",
+            "start": 3633,
+            "end": 3674,
+            "code": "        };\n\n        el(\"btnFinish\").onclick = function () {\n            if (apiBusy || operationPending || !hasReviewResults(state) ||\n                (state.resultsHold && state.resultsHold !== \"delivery\")) return;\n            operationPending = true;\n            var finishEpoch = ++screenEpoch;\n            var previousState = state;\n            var userBeforeFinish = friendlyUserName();\n            var context = [previousState.analysisOperationId, previousState.analysisIdentity, previousState.reviewId];\n\n            function finalizationCall(method, callback) {\n                var callbackEpoch = screenEpoch;\n                apiCall(method, context, callback);\n                var request = activeApiCall;\n                if (!request || request.method !== method) return;\n                window.setTimeout(function () {\n                    if (screenEpoch !== callbackEpoch || activeApiCall !== request) return;\n                    activeApiCall = null;\n                    apiBusy = false;\n                    operationPending = false;\n                    ++screenEpoch;\n                    callback(\"La confirmación del puente no llegó.\", \"\");\n                }, 45000);\n            }\n\n            function deliveryMatches(delivery) {\n                return delivery && delivery.analysisOperationId === context[0] &&\n                    delivery.analysisIdentity === context[1] && delivery.reviewId === context[2];\n            }\n\n            function rememberRegistration(parsed) {\n                previousState.reviewRegistered = true;\n                previousState.reviewId = parsed.reviewId;\n                context[2] = parsed.reviewId;\n            }\n\n            function verifyRegistration() {\n                finalizationCall(\"finishStatus\", function (error, raw) {\n                    if (error) {\n                        holdReviewResults(previousState, \"stale\", \"No se confirmó el registro de la revisión.\");\n                        return;",
+            "link": "excerpts/revisor/beta-glasses/main-js-3633.txt",
             "removed": 0
           },
           {
-            "label": "Conteo de categorías",
-            "path": "backend/production/Code.gs",
-            "start": 977,
-            "end": 1013,
-            "code": "\n\nfunction contarCategoriasReview_(issues) {\n  var out = {\n    corrections: 0,\n    coherence: 0,\n    attention: 0,\n    production: 0\n  };\n\n  issues = issues || [];\n\n  for (var i = 0; i < issues.length; i++) {\n    var type = normalizar_(\n      issues[i] && issues[i].type ?\n      issues[i].type :\n      \"\"\n    );\n\n    if (type === \"correction\") out.corrections++;\n    else if (type === \"coherence\") out.coherence++;\n    else if (type === \"production\") out.production++;\n    else out.attention++;\n  }\n\n  return out;\n}\n\n\nfunction revisarConIA_(data) {\n  var codigo = limpiar_(data.codigo || \"\");\n  var equipo = limpiar_(data.equipo || \"\");\n  var reviewText =\n    String(data.reviewText || data.texto || \"\");\n  var revisionMode =\n    normalizar_(\n      data.revisionMode || \"full\"",
-            "link": "excerpts/revisor/Code-gs-977.txt",
+            "label": "Puente de finalización",
+            "path": "clients/incopy/host/RevisorCEPHost.jsx",
+            "start": 1790,
+            "end": 1821,
+            "code": "        },\n\n        finish: function (operationId, identity, reviewId) {\n            var EA = requireCore();\n            if (!finishContextDocument(EA, operationId, identity, reviewId)) return finishContextError();\n            var progress = beginFinalization(EA, operationId, identity, reviewId);\n            if (!progress) return finishContextError();\n            function stillCurrent(registered) {\n                return EA.state.user && EA.state.user.code === progress.userCode &&\n                    finishContextDocument(EA, operationId, identity, registered ? EA.state.reviewId : reviewId);\n            }\n            if (EA.state.reviewRegistered !== true && !progress.registrationStarted &&\n                EA.state.registrationStartPhase !== \"uncertain\" && EA.state.finishRegistrationUncertain !== true) {\n                EA.finishAndRegisterReview(true, stillCurrent, function () { progress.registrationStarted = true; });\n            }\n            if (EA.state.reviewRegistered === true && EA.state.analysisOperationId === operationId &&\n                EA.state.analysisIdentity === identity && EA.state.user && EA.state.user.code === progress.userCode)\n                progress.reviewId = String(EA.state.reviewId || \"\");\n            if (!stillCurrent(EA.state.reviewRegistered === true)) return finishContextError();\n            return finishReceipt(EA, reviewId, progress);\n        },\n\n        finishStatus: function (operationId, identity, reviewId) {\n            var EA = requireCore();\n            var progress = currentFinalization(EA, operationId, identity, reviewId);\n            if (!progress || !finishContextDocument(EA, operationId, identity, progress.reviewId)) {\n                return finishContextError();\n            }\n            return finishReceipt(EA, reviewId, progress);\n        },\n\n        deliverNote: function (operationId, identity, reviewId) {",
+            "link": "excerpts/revisor/beta-glasses/RevisorCEPHost-jsx-1790.txt",
+            "removed": 0
+          },
+          {
+            "label": "Cierre y registro",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 13654,
+            "end": 13710,
+            "code": "    };\n\n    EA.finishAndRegisterReview = function (silentSuccess, stillCurrent, registering) {\n        if (EA.state.reviewRegistered === true) return;\n        if (EA.state.registrationStartPhase === \"uncertain\" || EA.state.finishRegistrationUncertain === true) {\n            alert(\"El registro sigue sin confirmar. No se volverá a enviar.\");\n            return;\n        }\n        if (!EA.state.user) {\n            if (!EA.validateUser(false)) return;\n        }\n\n        if (\n            !EA.state.blocks ||\n            !EA.state.blocks.length ||\n            !EA.state.issues.length\n        ) {\n            alert(\n                \"No hay una revisión para finalizar.\",\n                \"Revisor Editorial IA\"\n            );\n            return;\n        }\n\n        var pending = EA.pendingCount();\n\n        if (pending > 0) {\n            var verificationPending = EA.verificationPendingCount ?\n                EA.verificationPendingCount() : 0;\n            var warning =\n                \"Todavía quedan \" + pending + \" observación(es) pendientes.\";\n\n            if (verificationPending > 0) {\n                warning +=\n                    \"\\n\\nAdemás quedan \" + verificationPending +\n                    \" dato(s) que todavía no han sido marcados como verificados o corregidos.\" +\n                    \"\\nSe recomienda comprobarlos antes de publicar.\";\n            }\n\n            var ok = confirm(\n                warning + \"\\n\\n¿Deseas finalizar de todas formas?\"\n            );\n            if (!ok) return;\n        }\n\n        if (stillCurrent && !stillCurrent(false)) return;\n        EA.refreshAllBlockTextsFromDocument();\n\n        try {\n            EA.setBusy(\n                true,\n                \"Completando revisión en Google Sheets…\"\n            );\n\n            EA.recalculateStats();\n\n            var completed = false;",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-13654.txt",
+            "removed": 0
+          },
+          {
+            "label": "Registro final",
+            "path": "clients/incopy/host/RevisorBackendCore.jsx",
+            "start": 11993,
+            "end": 12038,
+            "code": "    };\n\n    EA.finishReviewRegistration = function () {\n        if (!EA.state.user) return false;\n        if (!EA.state.reviewId) return false;\n\n        EA.recalculateStats();\n\n        var pending = EA.pendingCount();\n\n        var data = EA.sheetRequest({\n            action: \"finishReview\",\n            idRevision: EA.state.reviewId,\n            codigo: EA.state.user.code,\n            equipo: EA.state.machine,\n            aplicadas:\n                EA.state.reviewStats.applied,\n            resueltasManual:\n                EA.state.reviewStats.manual,\n            ignoradas:\n                EA.state.reviewStats.ignored,\n            pendientes: pending,\n            estado: \"OK\"\n        });\n\n        if (\n            !data ||\n            data.ok !== true ||\n            String(data.idRevision || data.reviewId || \"\") !== String(EA.state.reviewId)\n        ) {\n            throw new Error(\n                data && (\n                    data.message ||\n                    data.mensaje\n                ) ?\n                String(\n                    data.message ||\n                    data.mensaje\n                ) :\n                \"Sheets no aceptó finishReview.\"\n            );\n        }\n\n        EA.state.reviewRegistered = true;\n        return true;\n    };",
+            "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-11993.txt",
             "removed": 0
           }
         ]

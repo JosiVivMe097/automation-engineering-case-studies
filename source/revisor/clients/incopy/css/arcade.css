@@ -1,0 +1,10 @@
+/* Scoped module styling. Does not style Loading, Results or other buttons. */
+.arcade-module { width: 100%; max-width: 340px; font-family: Arial, sans-serif; }
+.arcade-module .arcade-selector { display: table; width: 100%; margin-bottom: 10px; }
+.arcade-module .arcade-selector button { width: 33.333%; padding: 9px 3px; font-size: 11px; cursor: pointer; background: #203248; color: #d3e5e7; border: 1px solid #40536b; border-radius: 0; }
+.arcade-module .arcade-selector button:hover { background: #2d4560; }
+.arcade-module .arcade-selector button:focus { outline: 2px solid #9cead8; outline-offset: 2px; }
+.arcade-module .arcade-selector button.active { color: #122329; background: #8adbc5; border-color: #8adbc5; }
+.arcade-module .arcade-canvas { border-radius: 4px; image-rendering: pixelated; }
+.arcade-module .arcade-hint { min-height: 32px; font-size: 12px; line-height: 1.5; color: #bbced5; }
+.arcade-module .arcade-diagnostic { color: #82b3bf; font-size: 11px; padding: 10px; background: #0f1b2b; white-space: pre-wrap; }

@@ -1,0 +1,33 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 13471–13500
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.assertRewriteCurrent = function (issue, proposal) {
+        var doc = EA.getDoc(true);
+        var story = proposal ? EA.getStoryById(proposal.storyId) : null;
+        if (!proposal || !issue || issue.status !== "pending" || !doc ||
+            String(doc.id) !== String(proposal.docId) || !story || story.isValid === false ||
+            String(EA.state.analysisOperationId || "") !== proposal.analysisOperationId ||
+            String(EA.state.reviewId || "") !== proposal.reviewId ||
+            String(EA.state.user && EA.state.user.code || "") !== proposal.userCode ||
+            String(EA.config && EA.config.endpoint || "") !== proposal.endpoint ||
+            String(story.contents) !== proposal.expectedStoryText) {
+            throw new Error(EA.rewriteStaleMessage);
+        }
+    };
+
+    EA.recommendRewriteById = function (issueId) {
+        var issue = EA.getIssueById(String(issueId || ""));
+        if (!EA.state.user && !EA.validateUser(false)) throw new Error("Usuario no identificado.");
+        if (!EA.rewriteAvailable() || !EA.rewriteEligibility(issue)) throw new Error("Recomendar redacción no está disponible para esta observación.");
+        var target = EA.rewriteTarget(issue, true);
+        var doc = EA.getDoc(true);
+        if (!doc || String(doc.id) !== String(EA.state.docId)) throw new Error(EA.rewriteStaleMessage);
+        var proposal = {docId: String(doc.id), storyId: target.storyId, actual: target.actual,
+            expectedStoryText: target.text, analysisOperationId: String(EA.state.analysisOperationId || ""),
+            reviewId: String(EA.state.reviewId || ""), userCode: String(EA.state.user.code),
+            endpoint: String(EA.config.endpoint || ""), canApply: target.safe};
+        issue.rewriteProposal = null;
+        var verifiedFact = EA.rewriteFactualEvidence(issue, target.actual);
+        proposal.factualEvidence = verifiedFact;

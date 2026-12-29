@@ -1,0 +1,40 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 13282–13318
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.applyVerifiedFactCorrectionById = function (issueId, writeGuard) {
+        var index = EA.getIssueIndexById(String(issueId || ""));
+        var issue = index >= 0 ? EA.state.issues[index] : null;
+        var eligibility = issue ? EA.factCorrectionEligibility(issue) : null;
+        if (!issue) throw new Error("Observación no encontrada.");
+        if (!eligibility || eligibility.ready !== true) {
+            throw new Error("No se puede aplicar esta corrección de forma segura. Revisa el dato manualmente.");
+        }
+        var story = EA.getStoryById(issue.storyId);
+        if (!story || story.isValid === false) throw new Error("El contenido ya no está disponible.");
+        var storyBefore = String(story.contents);
+        var storyAfter = storyBefore;
+
+        var saved = {
+            type: issue.type,
+            requiresVerification: issue.requiresVerification,
+            applicable: issue.applicable,
+            applicabilityReason: issue.applicabilityReason,
+            applicabilityMessage: issue.applicabilityMessage,
+            suggestion: issue.suggestion,
+            original: issue.original,
+            end: issue.end
+        };
+        var applied = false;
+        EA.state.currentIssueIndex = index;
+        issue.type = "correction";
+        issue.requiresVerification = false;
+        issue.factCorrectionStrictComponent = true;
+        issue.original = String(issue.verificationClaim || issue.original || "");
+        issue.suggestion = eligibility.replacement;
+        issue.applicable = true;
+        issue.applicabilityReason = "";
+        issue.applicabilityMessage = "";
+        try {
+            try { EA.applyCurrent(writeGuard); }

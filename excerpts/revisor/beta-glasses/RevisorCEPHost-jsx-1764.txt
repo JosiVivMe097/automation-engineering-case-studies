@@ -1,0 +1,27 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorCEPHost.jsx | líneas 1764–1787
+// Fragmento de lectura, no módulo autónomo.
+        },
+
+        verifyFact: function (issueId, operation, identity, review) {
+            var EA = requireCore(), state = EA.state;
+            var issue = EA.getIssueById(String(issueId || ""));
+            var owner = state.user && state.user.code;
+            if (operation === undefined) {
+                operation = state.analysisOperationId;
+                identity = state.analysisIdentity;
+                review = String(state.reviewId || "");
+            }
+            var doc = finishContextDocument(EA, operation, identity, review);
+            function stillCurrent() {
+                return !!(doc && owner && EA.state.user && EA.state.user.code === owner &&
+                    sameNativeObject(doc, finishContextDocument(EA, operation, identity, review)) &&
+                    EA.getIssueById(issueId) === issue);
+            }
+            if (!issue || issue.status !== "pending" || !stillCurrent()) return finishContextError();
+            EA.verifyFactById(String(issueId || ""), stillCurrent);
+            return stateJSON(false);
+        },
+
+        markVerified: function (issueId) {
+            var EA = requireCore();

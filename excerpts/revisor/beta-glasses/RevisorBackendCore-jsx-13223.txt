@@ -1,0 +1,35 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 13223–13254
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.factCorrectionEligibility = function (issue) {
+        var result = issue && issue.verificationResult;
+        var correction = result && result.suggestedCorrection !== undefined ?
+            String(result.suggestedCorrection) : "";
+        var claim = issue ? EA.trim(issue.verificationClaim || issue.original || "") : "";
+        var componentId = String(issue && issue.componentId || "");
+        var storyId = issue && issue.storyId;
+        var location = null;
+
+        function blocked(reason) { return {ready: false, reason: reason || "unsafe"}; }
+
+        if (!issue || issue.status !== "pending" || issue.requiresVerification !== true) return blocked("not_pending_verification");
+        if (issue.verificationStatus === "apply_uncertain") return blocked("apply_result_uncertain");
+        if (issue.verificationSearched !== true || !result || result.ok !== true ||
+            String(result.verdict || "").toLowerCase() !== "contradicted") return blocked("not_contradicted");
+        if (!claim || String(issue.original || "") !== claim || String(result.claim || "") !== claim) return blocked("claim_mismatch");
+        var correctionLabel = EA.trim(correction).toLowerCase();
+        if (!correctionLabel || correction === String(issue.original || "") ||
+            correctionLabel.indexOf("(eliminar") === 0 || correctionLabel.indexOf("(corregir") === 0 ||
+            correctionLabel.indexOf("(revisar") === 0 || correctionLabel.indexOf("(verificar") === 0) {
+            return blocked("replacement_not_concrete");
+        }
+        if (!EA.verificationEvidencePresent(result)) return blocked("evidence_missing");
+        if (issue.scope === "block" || !componentId || storyId === undefined || storyId === null ||
+            String(issue.snapshotComponentId || "") !== componentId ||
+            String(issue.snapshotStoryId) !== String(storyId)) return blocked("snapshot_identity_mismatch");
+        if (EA.state.analysisValid !== true) return blocked("analysis_invalid");
+
+        try { location = EA.issueLocation(issue, true); } catch (_) { location = null; }
+        if (!location || location.reason || location.resolved || !location.trace ||

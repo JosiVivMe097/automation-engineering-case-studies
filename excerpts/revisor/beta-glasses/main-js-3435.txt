@@ -1,0 +1,32 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/js/main.js | líneas 3435–3463
+// Fragmento de lectura, no módulo autónomo.
+        el("btnChangeUser").onclick = beginUserChange;
+
+        el("btnUpdateNote").onclick = function () {
+            traceReviewFlow("click Actualizar nota", {});
+            refreshCurrentNote();
+        };
+
+        if (el("pageProfileSelect")) el("pageProfileSelect").onchange = function () {
+            if (!state || !state.analysisOperationId) return;
+            var requestedProfile = String(el("pageProfileSelect").value || "NORMAL");
+            var review = state;
+            var previousProfile = state.pageProfile || "NORMAL";
+            el("pageProfileSelect").disabled = true;
+            apiCall("setPageProfile", [state.analysisOperationId, requestedProfile], function (error, raw) {
+                if (error) {
+                    el("pageProfileSelect").value = previousProfile;
+                    el("pageProfileSelect").disabled = state.analysisValid !== true;
+                    toast(error);
+                    return;
+                }
+                var next = parseState(raw);
+                var accepted = confirmReviewUpdate(review, next);
+                if (accepted && hasReviewResults(review)) {
+                    review.pageProfile = next.pageProfile;
+                    review.pageProfileOptions = next.pageProfileOptions;
+                    accepted = applyStateSafely(JSON.stringify(review));
+                } else if (accepted) accepted = applyStateSafely(raw);
+                if (!accepted) {
+                    el("pageProfileSelect").value = previousProfile;

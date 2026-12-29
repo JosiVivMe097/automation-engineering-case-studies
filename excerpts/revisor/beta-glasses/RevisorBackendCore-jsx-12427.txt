@@ -1,0 +1,33 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 12427–12456
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.applyIssueById = function (issueId, writeGuard) {
+        var index = EA.getIssueIndexById(issueId);
+        if (index < 0) return false;
+
+        EA.state.currentIssueIndex = index;
+        EA.applyCurrent(writeGuard);
+        return true;
+    };
+
+    EA.resolveIssueManuallyById = function (issueId) {
+        var index = EA.getIssueIndexById(issueId);
+        if (index < 0) return false;
+
+        EA.state.currentIssueIndex = index;
+        EA.resolveCurrentManually();
+        return true;
+    };
+
+    EA.ignoreIssueById = function (issueId) {
+        var index = EA.getIssueIndexById(issueId);
+        if (index < 0) return false;
+
+        EA.state.currentIssueIndex = index;
+        EA.ignoreCurrent();
+        return true;
+    };
+
+    /*

@@ -1,0 +1,43 @@
+// Revisor Editorial IA — código original, Beta Glasses (InCopy)
+// clients/incopy/host/RevisorBackendCore.jsx | líneas 1796–1835
+// Fragmento de lectura, no módulo autónomo.
+    };
+
+    EA.refreshReviewMetadataStatus = function () {
+        var result = {
+            status: "none",
+            reviewedCount: 0,
+            currentCount: 0,
+            modifiedCount: 0,
+            missingCount: 0,
+            reviewId: "",
+            user: "",
+            date: "",
+            message: ""
+        };
+
+        if (!EA.state.blocks || !EA.state.blocks.length) {
+            result.message = "Sin contenido cargado.";
+            EA.state.reviewMetadata = result;
+            return result;
+        }
+
+        var K = EA.REVIEW_META;
+        var firstReviewId = "";
+        var firstUser = "";
+        var firstDate = "";
+
+        for (var i = 0; i < EA.state.blocks.length; i++) {
+            var story = EA.getStoryById(
+                EA.state.blocks[i].storyId
+            );
+
+            if (!story) {
+                result.missingCount++;
+                continue;
+            }
+
+            var storedHash =
+                EA.getReviewLabel(story, K.hash);
+
+            var status =
