@@ -1,0 +1,47 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/app.js · líneas 1167–1210
+// Extracto de lectura (no módulo autónomo).
+    }
+
+    function cancelImageJobs() {
+        var current = global.OasisState.get();
+        if (current.imageCancellationInFlight === true) return;
+        global.OasisState.set({imageCancellationInFlight: true, statusMain: "Cancelando…", lastAction: "Cancelando operación…"});
+        global.OasisBridge.startCommand("cancelarTrabajosImagen", function (rawResult) {
+            global.OasisState.set({lastRawResult: rawResult});
+            var result = null;
+            try { result = JSON.parse(String(rawResult || "")); } catch (errorCancelResult) {}
+            if (result && result.after) global.OasisState.set({imageCancellation: result.after});
+            refreshImageCancellationState(function (jobsResult) {
+                var pending = !!(jobsResult && jobsResult.imageCancellation && Number(jobsResult.imageCancellation.cancelPending || 0) > 0);
+                global.OasisState.set({imageCancellationInFlight: pending});
+                if (jobsResult && jobsResult.ok === true && jobsResult.photos &&
+                    (Number(jobsResult.photos.total || 0) > 0)) {
+                    // Mantener APP.jobs como fuente de verdad tras cancelar.
+                    global.OasisState.set(getImageJobsFeedback(jobsResult.photos, jobsResult.hasPending === true));
+                }
+                if (result && result.ok === true) {
+                    global.OasisState.set(getImageCancellationFeedback(pending ? "cancelRequested" : (result.outcome === "cancelRequested" ? "photoCancelled" : result.outcome)));
+                    if (pending) startImageJobsWatch();
+                    else if (jobsResult && jobsResult.hasPending !== true && !(jobsResult.imageCancellation && jobsResult.imageCancellation.bnActive)) stopImageJobsWatch();
+                } else {
+                    global.OasisState.set({imageCancellationInFlight: false});
+                    global.OasisState.set({statusMain: "Error", lastAction: "No se pudo cancelar el trabajo de imagen"});
+                }
+            });
+        });
+    }
+
+    function getImageJobsFeedback(photos, hasPending) {
+        var jobs = photos || {};
+        var status = String(jobs.latestStatus || "IDLE").toUpperCase();
+        var pending = hasPending === true || jobs.hasPending === true || Number(jobs.pending || 0) > 0;
+        var total = Number(jobs.totalRelevant || jobs.total || 0);
+        var current = Number(jobs.current || 0);
+        var detail = String(jobs.latestMessage || "");
+        var counter = "";
+        var feedback = {
+            statusMain: "Listo",
+            queue: "-",
+            lastAction: detail || "Sin trabajos fotográficos pendientes",
+            imageJobs: jobs

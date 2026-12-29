@@ -1,0 +1,35 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/tools.js · líneas 176–207
+// Extracto de lectura (no módulo autónomo).
+        });
+    }
+    function readProductVersion(callback) {
+        var request;
+        if (manifestState === "done") { callback(manifestVersion); return; }
+        manifestWaiters.push(callback);
+        if (manifestState === "loading") return;
+        manifestState = "loading";
+        function finish(version) {
+            var waiters, i;
+            if (manifestState !== "loading") return;
+            manifestVersion = version || "";
+            manifestState = "done";
+            waiters = manifestWaiters;
+            manifestWaiters = [];
+            for (i = 0; i < waiters.length; i += 1) waiters[i](manifestVersion);
+        }
+        try {
+            request = new global.XMLHttpRequest();
+            request.open("GET", "../CSXS/manifest.xml", true);
+            request.timeout = 5000;
+            request.onerror = request.ontimeout = function () { finish(""); };
+            request.onreadystatechange = function () {
+                var xml, root, version, lists, panels, i;
+                if (request.readyState !== 4) return;
+                try {
+                    // Local file XHR uses status 0; HTTP errors must not become metadata.
+                    if (request.status !== 0 && request.status !== 200) { finish(""); return; }
+                    xml = new global.DOMParser().parseFromString(request.responseText || "", "application/xml");
+                    root = xml.documentElement;
+                    if (!root || root.nodeName !== "ExtensionManifest" || xml.getElementsByTagName("parsererror").length) { finish(""); return; }
+                    version = root.getAttribute("ExtensionBundleVersion") || "";

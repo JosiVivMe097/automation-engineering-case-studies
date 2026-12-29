@@ -1,0 +1,40 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/tools.js · líneas 102–138
+// Extracto de lectura (no módulo autónomo).
+            "\n" + (r.destinationAvailable ? "Disponible" : "No disponible") + (r.destinationError ? "\n" + r.destinationError : "");
+    }
+    function queryView(kind) {
+        var snapshot = global.OasisState.get(), key = contextKey(snapshot), token;
+        show(kind === "routes" ? "Rutas actuales" : "Diagnóstico", "Consultando", kind === "diagnostic" ?
+            "Contexto · Consultando\nEdición · Consultando\nFotografía · Consultando\nPhotoshop · Consultando\nHelper · Consultando\nQuitar fondo · Consultando\nPDF · Consultando\nMotor · Consultando" : "Resolviendo contexto actual…", kind);
+        token = generation;
+        global.OasisBridge.toolsQuery(kind, snapshot, function (r) {
+            if (!isView(kind, token)) return;
+            if (contextKey(global.OasisState.get()) !== key) { queryView(kind); return; }
+            if (!r || r.medium !== snapshot.medium || r.date !== snapshot.workingDate || r.level === "error") {
+                text(el("result-detail-summary"), "Error de consulta");
+                text(el("result-detail-body"), r && (r.detail || r.message) || "No se pudo verificar el contexto vigente.");
+                return;
+            }
+            text(el("result-detail-summary"), kind === "routes" ? "Solo lectura · contexto vigente" : "Comprobaciones individuales; no equivalen a salud global");
+            if (kind === "routes") text(el("result-detail-body"), routesDetail(r));
+            else {
+                var lines = [], checks = r.checks || [], i;
+                for (i = 0; i < checks.length; i += 1) lines.push(checks[i].name + " · " + (states[checks[i].state] || "No verificado") + "\n" + checks[i].detail);
+                text(el("result-detail-body"), lines.length ? lines.join("\n\n") : "No verificado · El motor no devolvió comprobaciones.");
+            }
+        });
+    }
+    function applyRecovery(r) {
+        if (recoveryPending) return;
+        recovery = r && typeof r.motor === "boolean" && typeof r.ticket === "boolean" ? r : null;
+        if (el("tools-recovery")) el("tools-recovery").hidden = !(recovery && (recovery.motor || recovery.ticket));
+    }
+
+    function refreshRecovery(callback) {
+        if (callback) recoveryWaiter = callback;
+        if (recoveryPending) return;
+        recoveryPending = true;
+        global.OasisBridge.toolsQuery("recovery", {}, function (r) {
+            recoveryPending = false;
+            applyRecovery(r);

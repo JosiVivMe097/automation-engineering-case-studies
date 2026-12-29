@@ -1,0 +1,18 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/bridge.js · líneas 333–347
+// Extracto de lectura (no módulo autónomo).
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getEditionTask ? $.global.OasisPressToolsAPI.getEditionTask() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function requestCancelOperation(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.requestCancelOperation ? $.global.OasisPressToolsAPI.requestCancelOperation() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function releaseOperationState(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.releaseOperationState ? $.global.OasisPressToolsAPI.releaseOperationState() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function openPhotoAction(destination, medium, callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.openPhotoAction ? $.global.OasisPressToolsAPI.openPhotoAction('" + quoteScriptString(destination || "Edición") + "','" + quoteScriptString(medium || "ED") + "') : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function getIdleSnapshot(series, medium, callback) {
+        // Un cruce por ciclo. Separar también los errores de cada lectura.
+        var script = "(function(api){var a='',b='',c='';" +
+            "try{a=encodeURIComponent(api.toolsQuery('recovery','','','Edici\\u00f3n',''));}catch(e1){}" +

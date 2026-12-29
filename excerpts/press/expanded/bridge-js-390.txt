@@ -1,0 +1,13 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/bridge.js · líneas 390–399
+// Extracto de lectura (no módulo autónomo).
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.openEditionFolder ? $.global.OasisPressToolsAPI.openEditionFolder() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", callback);
+    }
+    function openPhotoDestination(workingDate, medium, relativePath, callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.openPhotoDestination ? $.global.OasisPressToolsAPI.openPhotoDestination('" + quoteScriptString(workingDate) + "','" + quoteScriptString(medium) + "','" + quoteScriptString(relativePath || "Edición") + "') : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    global.OasisBridge = {ping: ping, getStatus: getStatus, startReview: startReview, startCommand: startCommand, startCreateEdition: startCreateEdition, startAdjustEdition: startAdjustEdition, getEditionDialogDefaults: getEditionDialogDefaults, startDispatchProbe: startDispatchProbe, getEditionTask: getEditionTask, requestCancelOperation: requestCancelOperation, releaseOperationState: releaseOperationState, openPhotoAction: openPhotoAction, getImageJobsState: getImageJobsState, recoverPhoto: recoverPhoto, getContext: getContext, getActiveEditionPage: getActiveEditionPage, setContext: setContext, getPhotoDestinations: getPhotoDestinations, createPhotoCategory: createPhotoCategory, resolveEditionTemplate: resolveEditionTemplate, openEditionFolder: openEditionFolder, openPhotoDestination: openPhotoDestination};
+    global.OasisBridge.getIdleSnapshot = getIdleSnapshot;
+    global.OasisBridge.toolsQuery = toolsQuery;
+}(window));
+

@@ -20,3 +20,7 @@ Tres casos técnicos de automatización real desarrollados para flujos editorial
 ## Ejecutar la interfaz de lectura
 
 Desde la raíz, sirve los archivos con `python -m http.server 8000` y abre el puerto 8000 en el navegador. No necesita credenciales ni conexiones a Adobe. Los archivos `index.html`, `app.js` y `catalog.js` son el explorador de portafolio, no el software de producción.
+
+### Navegación y compatibilidad
+
+Los paneles fueron desarrollados para CEP 5 (Adobe CC 2014); en navegadores modernos pueden existir diferencias visuales. El navegador permite elegir una función, recorrerla con Anterior/Siguiente y ver su traza técnica. OasisPressTools incluye 26 funciones enlazadas a fragmentos originales, entre ellas Links y B/N. Arcade es la excepción local: utiliza el controlador original de los minijuegos en Canvas, sin conexión con Adobe ni servicios externos.

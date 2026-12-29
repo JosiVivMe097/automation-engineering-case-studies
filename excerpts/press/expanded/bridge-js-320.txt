@@ -1,0 +1,21 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/bridge.js · líneas 320–337
+// Extracto de lectura (no módulo autónomo).
+        startEdition("crearEdicion", action, total, initials, callback);
+    }
+    function startAdjustEdition(action, total, initials, callback) {
+        if (typeof action === "function") { callback = action; action = ""; total = 0; initials = ""; }
+        startEdition("ajustarEdicion", action, total, initials, callback);
+    }
+    function getEditionDialogDefaults(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getEditionDialogDefaults ? $.global.OasisPressToolsAPI.getEditionDialogDefaults() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function startDispatchProbe(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.startDispatchProbe ? $.global.OasisPressToolsAPI.startDispatchProbe() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function getEditionTask(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getEditionTask ? $.global.OasisPressToolsAPI.getEditionTask() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function requestCancelOperation(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.requestCancelOperation ? $.global.OasisPressToolsAPI.requestCancelOperation() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }

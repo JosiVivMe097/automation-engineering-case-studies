@@ -1,0 +1,25 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/tools.js · líneas 92–113
+// Extracto de lectura (no módulo autónomo).
+        if (input.focus) input.focus();
+    }
+    function routesDetail(r) {
+        return "Medio: " + r.medium + "\nFecha: " + r.date +
+            "\n\nEdición\n" + (r.editionPath || "Ruta no resuelta") + "\n" + (r.editionAvailable ? "Disponible" : "No disponible") +
+            "\n\nFotografía\n" + (r.photosPath || "Ruta no resuelta") + "\nResolución: " + (r.resolution || "No verificada") +
+            "\n" + (r.photosAvailable ? "Disponible" : "No disponible") +
+            (r.medium === "LM" ? "\nTRATADAS: " + (r.treated ? "Resuelta" : "No resuelta") : "") +
+            (r.candidates && r.candidates.length ? "\nCandidatas: " + r.candidates.join("\n") : "") +
+            "\n\nDestino: " + (r.destination || "Edición") + "\n" + (r.destinationPath || "No resuelto") +
+            "\n" + (r.destinationAvailable ? "Disponible" : "No disponible") + (r.destinationError ? "\n" + r.destinationError : "");
+    }
+    function queryView(kind) {
+        var snapshot = global.OasisState.get(), key = contextKey(snapshot), token;
+        show(kind === "routes" ? "Rutas actuales" : "Diagnóstico", "Consultando", kind === "diagnostic" ?
+            "Contexto · Consultando\nEdición · Consultando\nFotografía · Consultando\nPhotoshop · Consultando\nHelper · Consultando\nQuitar fondo · Consultando\nPDF · Consultando\nMotor · Consultando" : "Resolviendo contexto actual…", kind);
+        token = generation;
+        global.OasisBridge.toolsQuery(kind, snapshot, function (r) {
+            if (!isView(kind, token)) return;
+            if (contextKey(global.OasisState.get()) !== key) { queryView(kind); return; }
+            if (!r || r.medium !== snapshot.medium || r.date !== snapshot.workingDate || r.level === "error") {
+                text(el("result-detail-summary"), "Error de consulta");

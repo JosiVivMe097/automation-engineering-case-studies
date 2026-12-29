@@ -1,0 +1,30 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/app.js · líneas 1016–1042
+// Extracto de lectura (no módulo autónomo).
+    }
+
+    function applyDestinationContext(context, preferredDestination, expectedDate, expectedMedium, requestGeneration, preservedStatusMain) {
+        if (!contextResponseIsCurrent(context, expectedDate, expectedMedium, requestGeneration)) return false;
+        var selectedDestination = destinationExists(context, preferredDestination) ? preferredDestination : "Edición";
+
+        global.OasisState.set({
+            context: context,
+            editionCreated: context.editionCreated === true,
+            photosStatus: context.photosExists ? "Fotos encontradas" : "Fotos no encontradas",
+            editionStatus: context.editionCreated === true ? "Edición creada" : "Edición sin crear",
+            categories: context.categories instanceof Array ? context.categories : [],
+            selectedDestination: selectedDestination,
+            statusMain: preservedStatusMain || "Listo",
+            activeEditionPage: context.activeEditionPage
+        });
+        return true;
+    }
+
+    function actualizarDestinos(preferredDestination, preservedFeedback) {
+        var current = global.OasisState.get();
+        var destination = typeof preferredDestination === "string" ? preferredDestination : (current.selectedDestination || "Edición");
+        var expectedDate = current.workingDate;
+        var expectedMedium = current.medium;
+        var requestGeneration = contextGeneration;
+
+        if (!preservedFeedback) global.OasisState.set({statusMain: "Consultando", lastAction: "Actualizando carpetas"});

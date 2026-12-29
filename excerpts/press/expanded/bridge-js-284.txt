@@ -1,0 +1,24 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/bridge.js · líneas 284–304
+// Extracto de lectura (no módulo autónomo).
+    }
+
+    function toolsQuery(kind, snapshot, callback, ticket) {
+        snapshot = snapshot || {};
+        var args = [kind, snapshot.workingDate || "", snapshot.medium || "", snapshot.selectedDestination || "Edición", ticket || ""];
+        var i, quoted = [];
+        for (i = 0; i < args.length; i += 1) quoted.push("'" + quoteScriptString(args[i]) + "'");
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.toolsQuery ? $.global.OasisPressToolsAPI.toolsQuery(" + quoted.join(",") + ") : '{}'", function (raw) {
+            // Este contrato devuelve JSON literal; no decodificar '%' en rutas/nombres.
+            var result = null;
+            if (/^OASIS_/.test(raw)) { callback({ok: false, error: raw}); return; }
+            try { result = JSON.parse(raw); } catch (errorToolsJSON) {}
+            callback(result);
+        });
+    }
+
+    function ping(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.ping ? $.global.OasisPressToolsAPI.ping() : 'OASIS_API_MISSING'", callback);
+    }
+    function getStatus(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getStatus ? $.global.OasisPressToolsAPI.getStatus() : 'OASIS_API_MISSING'", callback);

@@ -1,0 +1,50 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/app.js · líneas 649–695
+// Extracto de lectura (no módulo autónomo).
+    }
+
+    function prepararAjustarEdicion() {
+        var current = global.OasisState.get();
+        if (current.contextRefreshing || !current.context || current.context.date !== current.workingDate || current.context.medium !== current.medium) {
+            refreshContext(function () { prepararAjustarEdicion(); });
+            return;
+        }
+        pendingEditionFlow = {kind: "ajustarEdicion", action: ""};
+        global.OasisUI.openEditionChoice(current.context.editionPageCount || 0);
+    }
+
+    function cancelarModalEdicion() {
+        createDiagnostic("modalCancel", "pendingEditionIntent=" + String(!!pendingEditionFlow) + " pendingCreateOpen=" + String(pendingCreateOpen));
+        pendingEditionFlow = null;
+        pendingCreateOpen = false;
+        global.OasisUI.closeModal();
+        global.OasisState.set({contextRefreshing: false, contextStatus: "idle"});
+    }
+
+    function elegirAccionEdicion(action) {
+        if (!pendingEditionFlow) return;
+        abrirTotalEdicionDesdeCEP(action);
+    }
+
+    function validarTotalEdicion(value) {
+        var clean = String(value || "").replace(/^\s+|\s+$/g, "");
+        var total = Number(clean);
+        if (!clean || isNaN(total) || total < 1 || total !== Math.floor(total)) {
+            global.OasisUI.setModalError("Indica un n\u00FAmero entero mayor que cero.");
+            return null;
+        }
+        return total;
+    }
+
+    function normalizarInicialesEdicion(value) {
+        var clean = String(value === undefined || value === null ? "" : value).replace(/^\s+|\s+$/g, "");
+        clean = clean.replace(/[\\\/:\*\?"<>\|]/g, "-");
+        return clean.replace(/\s+/g, " ");
+    }
+
+    function continuarCrearEdicion(totalValue, initialsValue) {
+        var total = validarTotalEdicion(totalValue);
+        var initials = normalizarInicialesEdicion(initialsValue);
+        if (total === null) {
+            global.OasisUI.setCreateError("Indica un n\u00FAmero entero mayor que cero.");
+            return;

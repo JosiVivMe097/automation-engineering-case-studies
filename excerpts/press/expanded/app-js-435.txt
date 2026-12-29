@@ -1,0 +1,38 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/app.js · líneas 435–469
+// Extracto de lectura (no módulo autónomo).
+        }
+
+        if (action === "requestCancelOperation") {
+            global.OasisBridge.requestCancelOperation(function (result) {
+                var current = global.OasisState.get();
+                var currentOperation = current.operation || {};
+                var cancelledOperation = {};
+                var key;
+                for (key in currentOperation) {
+                    if (currentOperation.hasOwnProperty(key)) cancelledOperation[key] = currentOperation[key];
+                }
+                if (result && result.ok) {
+                    cancelledOperation.status = result.status || "cancelling";
+                    cancelledOperation.cancelRequested = true;
+                    global.OasisState.set({statusMain: result.status === "cancelled" ? "Cancelado" : "Cancelando", queue: result.status || "cancelling", lastAction: result.status === "cancelled" ? "Operación cancelada por el usuario" : "Cancelación solicitada", operation: cancelledOperation});
+                    vigilarCrearEdicion();
+                } else {
+                    global.OasisState.set({statusMain: "Error", lastAction: result && result.reason ? result.reason : "No se pudo cancelar"});
+                }
+            });
+            return;
+        }
+
+        if (action === "releaseOperationState") {
+            global.OasisBridge.releaseOperationState(function (result) {
+                global.OasisState.set({statusMain: result && result.ok ? "Listo" : "Error", queue: "-", lastAction: result && result.ok ? "Estado liberado" : (result && result.reason ? result.reason : "No se pudo liberar")});
+                refreshContext();
+            });
+            return;
+        }
+
+        if (action === "colocarFoto") {
+            colocarFoto();
+            return;
+        }

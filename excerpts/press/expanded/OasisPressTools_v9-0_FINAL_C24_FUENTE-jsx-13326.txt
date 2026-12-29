@@ -1,0 +1,120 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx · líneas 13326–13442
+// Extracto de lectura (no módulo autónomo).
+    }
+
+    function jvCrearCodigoPhotoshopGrises(
+        rutaArchivoURI
+    ) {
+
+        var codigo = "";
+
+        codigo +=
+            "(function () {\n";
+
+        codigo +=
+            "var dialogos = app.displayDialogs;\n";
+
+        codigo +=
+            "var doc = null;\n";
+
+        codigo +=
+            "app.displayDialogs = DialogModes.NO;\n";
+
+        codigo +=
+            "try {\n";
+
+        codigo +=
+            "var archivo = new File(" +
+            rutaArchivoURI.toSource() +
+            ");\n";
+
+        codigo +=
+            "if (!archivo.exists) throw new Error('No se encontró el archivo.');\n";
+
+        codigo +=
+            "doc = app.open(archivo);\n";
+
+        codigo +=
+            "if (doc.mode == DocumentMode.GRAYSCALE) {\n";
+
+        codigo +=
+            "doc.close(SaveOptions.DONOTSAVECHANGES);\n";
+
+        codigo +=
+            "doc = null;\n";
+
+        codigo +=
+            "app.displayDialogs = dialogos;\n";
+
+        codigo +=
+            "return 'YA_GRIS';\n";
+
+        codigo +=
+            "}\n";
+
+        codigo +=
+            "doc.changeMode(ChangeMode.GRAYSCALE);\n";
+
+        codigo +=
+            "try { if (doc.activeLayer && doc.activeLayer.adjustLevels) doc.activeLayer.adjustLevels(0,255,1.0,5,255); } catch (eNiveles) {}\n";
+
+        codigo +=
+            "doc.save();\n";
+
+        codigo +=
+            "doc.close(SaveOptions.DONOTSAVECHANGES);\n";
+
+        codigo +=
+            "doc = null;\n";
+
+        codigo +=
+            "app.displayDialogs = dialogos;\n";
+
+        codigo +=
+            "return 'OK';\n";
+
+        codigo +=
+            "} catch (e) {\n";
+
+        codigo +=
+            "try { if (doc !== null) doc.close(SaveOptions.DONOTSAVECHANGES); } catch (c) {}\n";
+
+        codigo +=
+            "app.displayDialogs = dialogos;\n";
+
+        codigo +=
+            "return 'ERROR\\t' + e.message;\n";
+
+        codigo +=
+            "}\n";
+
+        codigo +=
+            "}());";
+
+        return codigo;
+    }
+
+    function jvMostrarResumenImagen(
+        titulo,
+        recopilacion,
+        correctas,
+        erroresPS,
+        erroresActualizar,
+        detalles
+    ) {
+
+        var texto =
+            titulo +
+            " finalizada.\r\r";
+
+        texto +=
+            "Imágenes encontradas: " +
+            recopilacion.total +
+            "\r";
+
+        texto +=
+            "Archivos únicos procesables: " +
+            recopilacion
+                .trabajos
+                .length +

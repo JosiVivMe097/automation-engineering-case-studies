@@ -1,0 +1,52 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/tools.js · líneas 56–104
+// Extracto de lectura (no módulo autónomo).
+        if (result.detail) show("Exportar PDF por páginas", result.message, result.detail, "pdf-result");
+    }
+    function preferences() {
+        profile = readProfile();
+        show("Preferencias", "Nombre del usuario / operador", "", "preferences");
+        var body = el("result-detail-body"), label = document.createElement("label"), input = document.createElement("input");
+        var save = document.createElement("button"), status = document.createElement("p");
+        label.className = "tools-modal-field";
+        text(label, "Nombre");
+        input.id = "tools-user-name";
+        input.type = "text";
+        input.maxLength = 100;
+        input.value = profile.name || "";
+        label.setAttribute("for", input.id);
+        label.appendChild(input);
+        body.appendChild(label);
+        save.type = "button";
+        save.className = "button tools-modal-action";
+        text(save, "Guardar");
+        status.setAttribute("role", "status");
+        status.setAttribute("aria-live", "polite");
+        body.appendChild(save);
+        body.appendChild(status);
+        save.onclick = function () {
+            var next = readProfile(), name = normalizeName(input.value), serialized;
+            next.name = name;
+            try {
+                serialized = JSON.stringify(next);
+                global.localStorage.setItem(KEY, serialized);
+                if (global.localStorage.getItem(KEY) !== serialized) throw new Error("Persistencia no confirmada");
+                profile = next;
+                input.value = name;
+                renderOperator();
+                text(status, "Preferencias guardadas");
+            } catch (errorSave) { text(status, "No se pudo guardar el nombre en este equipo."); }
+        };
+        if (input.focus) input.focus();
+    }
+    function routesDetail(r) {
+        return "Medio: " + r.medium + "\nFecha: " + r.date +
+            "\n\nEdición\n" + (r.editionPath || "Ruta no resuelta") + "\n" + (r.editionAvailable ? "Disponible" : "No disponible") +
+            "\n\nFotografía\n" + (r.photosPath || "Ruta no resuelta") + "\nResolución: " + (r.resolution || "No verificada") +
+            "\n" + (r.photosAvailable ? "Disponible" : "No disponible") +
+            (r.medium === "LM" ? "\nTRATADAS: " + (r.treated ? "Resuelta" : "No resuelta") : "") +
+            (r.candidates && r.candidates.length ? "\nCandidatas: " + r.candidates.join("\n") : "") +
+            "\n\nDestino: " + (r.destination || "Edición") + "\n" + (r.destinationPath || "No resuelto") +
+            "\n" + (r.destinationAvailable ? "Disponible" : "No disponible") + (r.destinationError ? "\n" + r.destinationError : "");
+    }
+    function queryView(kind) {

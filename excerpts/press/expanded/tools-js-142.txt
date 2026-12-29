@@ -1,0 +1,53 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/tools.js · líneas 142–191
+// Extracto de lectura (no módulo autónomo).
+        });
+    }
+    function recoveryView() {
+        show("Recuperación", "Consultando estado recuperable", "", "recovery");
+        var token = generation;
+        // Reutilizar la consulta en vuelo; ofrecer acciones solo con su respuesta.
+        refreshRecovery(function (r) {
+            if (!isView("recovery", token)) return;
+            text(el("result-detail-summary"), r && (r.motor || r.ticket) ? "Acciones separadas; cada una conserva sus comprobaciones." : "No hay anomalías recuperables verificadas.");
+            var body = el("result-detail-body");
+            function add(kind, label, explanation) {
+                var p = document.createElement("p"), button = document.createElement("button");
+                text(p, explanation);
+                body.appendChild(p);
+                button.type = "button";
+                button.className = "button tools-modal-action";
+                button.setAttribute("data-action", kind === "motor" ? "desbloquearProceso" : "releaseOperationState");
+                text(button, label);
+                body.appendChild(button);
+                button.onclick = function () {
+                    var buttons = body.querySelectorAll("button"), i;
+                    for (i = 0; i < buttons.length; i += 1) buttons[i].disabled = true;
+                    global.OasisBridge.toolsQuery(kind, {}, function (result) {
+                        feedback(result);
+                        if (isView("recovery", token)) {
+                            text(el("result-detail-summary"), result && result.message || "No se pudo confirmar la recuperación");
+                            text(body, "Cierra esta vista y vuelve a consultar el estado antes de otra acción.");
+                        }
+                        refreshRecovery();
+                    }, r.ticketId);
+                };
+            }
+            if (r && r.motor) add("motor", "Desbloquear motor", "Bloqueo clásico sospechoso por más de 120 s. No libera el ticket CEP.");
+            if (r && r.ticket) add("ticket", "Liberar estado", "Ticket CEP inactivo sin heartbeat por más de 30 s. No desbloquea el motor.");
+        });
+    }
+    function readProductVersion(callback) {
+        var request;
+        if (manifestState === "done") { callback(manifestVersion); return; }
+        manifestWaiters.push(callback);
+        if (manifestState === "loading") return;
+        manifestState = "loading";
+        function finish(version) {
+            var waiters, i;
+            if (manifestState !== "loading") return;
+            manifestVersion = version || "";
+            manifestState = "done";
+            waiters = manifestWaiters;
+            manifestWaiters = [];
+            for (i = 0; i < waiters.length; i += 1) waiters[i](manifestVersion);

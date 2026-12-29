@@ -1,0 +1,37 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/app.js · líneas 951–984
+// Extracto de lectura (no módulo autónomo).
+    }
+
+    function abrirCarpeta() {
+        global.OasisBridge.openEditionFolder(function (result) {
+            var response = result;
+            global.OasisState.set({
+                statusMain: response && response.ok ? "Listo" : "No disponible",
+                lastAction: response && response.message ? response.message : result
+            });
+        });
+    }
+
+    function diagnosticarPlantilla() {
+        var current = global.OasisState.get();
+        global.OasisBridge.resolveEditionTemplate(current.workingDate, function (result) {
+            var response = result || {};
+            global.OasisState.set({
+                statusMain: response.ok ? "Plantilla localizada" : "Plantilla no resuelta",
+                lastAction: response.ok ? response.source + ": " + response.path : response.reason || "Sin diagnóstico"
+            });
+        });
+    }
+
+    function applyContext(result, preserveStatus, requestGeneration) {
+        var context = result;
+        var current = global.OasisState.get();
+        if (requestGeneration !== undefined && requestGeneration !== null && requestGeneration !== contextGeneration) {
+            createDiagnostic("contextApplied", "stale");
+            return false;
+        }
+        if (!context || !context.date) {
+            global.OasisState.set({statusMain: "Error de contexto"});
+            createDiagnostic("contextApplied", "invalid");
+            return false;

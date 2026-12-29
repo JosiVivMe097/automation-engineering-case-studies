@@ -1,0 +1,69 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx · líneas 10311–10376
+// Extracto de lectura (no módulo autónomo).
+    }
+
+    function jvGrisesContextual() {
+
+        if (!jvIniciarProceso("Blanco y negro")) {
+            return false;
+        }
+
+        var tokenProceso =
+            jvObtenerTokenProceso();
+
+        var grisesFinalizadoPorError = false;
+
+        function terminarGrises() {
+            var session = $.global.JVPressToolsSession;
+            if (session.cancelImageOperationToken === tokenProceso) {
+                session.cancelImageOperation = null;
+                session.cancelImageOperationToken = null;
+                session.cancelRequested = false;
+            }
+            jvTerminarProceso(tokenProceso);
+        }
+
+        try {
+
+        if (app.documents.length === 0) {
+            alert("No hay ningún documento abierto.");
+            terminarGrises();
+            return;
+        }
+
+        var documento = app.activeDocument;
+        var graficos = jvObtenerGraficosContextuales(
+            documento
+        );
+
+        var recopilacion =
+            jvConstruirTrabajosDesdeGraficos(
+                documento,
+                graficos,
+                false
+            );
+
+        if (recopilacion.trabajos.length === 0) {
+            terminarGrises();
+            jvMostrarResumenImagen(
+                "Blanco y negro",
+                recopilacion,
+                0,
+                0,
+                0,
+                []
+            );
+            return;
+        }
+
+        var confirmar = confirm(
+            "Se convertirán a escala de grises " +
+            recopilacion.trabajos.length +
+            " archivo(s) único(s).\r\r¿Continuar?"
+        );
+
+        if (!confirmar) {
+            terminarGrises();
+            return;
+        }

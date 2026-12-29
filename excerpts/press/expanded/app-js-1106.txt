@@ -1,0 +1,35 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/app.js · líneas 1106–1137
+// Extracto de lectura (no módulo autónomo).
+    }
+
+    function abrirDestinoFotografico() {
+        var current = global.OasisState.get();
+        var relativePath = current.selectedDestination || "Edición";
+        var context = current.context || {};
+
+        if (!current.workingDate || !/^\d{4}-\d{2}-\d{2}$/.test(current.workingDate)) {
+            global.OasisState.set({statusMain: "No disponible", lastAction: "Fecha de trabajo no válida"});
+            return;
+        }
+        if (context.photosExists !== true || !relativePathIsValid(relativePath) || !destinationExists(context, relativePath)) {
+            var unavailableFeedback = {statusMain: "No disponible", lastAction: "Carpeta seleccionada no disponible"};
+            global.OasisState.set(unavailableFeedback);
+            actualizarDestinos(relativePath, unavailableFeedback);
+            return;
+        }
+        global.OasisBridge.openPhotoDestination(current.workingDate, current.medium, relativePath, function (result) {
+            if (result && result.ok) {
+                global.OasisState.set({statusMain: "Listo", lastAction: "Carpeta seleccionada abierta"});
+                return;
+            }
+            var openErrorFeedback = {statusMain: "No disponible", lastAction: result && result.error ? result.error : "Carpeta seleccionada no disponible"};
+            global.OasisState.set(openErrorFeedback);
+            actualizarDestinos(relativePath, openErrorFeedback);
+        });
+    }
+
+    function applyImageCancellationState(result) {
+        if (!result || result.ok !== true || !result.imageCancellation) return;
+        var patch = {imageCancellation: result.imageCancellation, assignmentsMotorBusy: result.imageCancellation.busy === true};
+        if (result.qf) {

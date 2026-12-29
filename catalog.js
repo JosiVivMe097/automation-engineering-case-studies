@@ -86,7 +86,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/Code-gs-175.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Inicio"
       },
       {
         "key": "btnUpdateNote",
@@ -122,7 +123,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-1796.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Inicio"
       },
       {
         "key": "btnReadNotices",
@@ -167,7 +169,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-9101.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Preparación"
       },
       {
         "key": "btnPrevalidationContinue",
@@ -203,7 +206,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-931.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Preparación"
       },
       {
         "key": "arcade",
@@ -230,7 +234,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/arcade-controller-js-184.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Carga y Arcade"
       },
       {
         "key": "mascot",
@@ -257,7 +262,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/glasses-js-71.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Inicio"
       },
       {
         "key": "btnApply",
@@ -311,7 +317,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-12949.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Resultados"
       },
       {
         "key": "btnGoto",
@@ -347,7 +354,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-12741.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Resultados"
       },
       {
         "key": "btnManual",
@@ -374,7 +382,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/RevisorCEPHost-jsx-1704.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Resultados"
       },
       {
         "key": "btnReviewHelp",
@@ -428,7 +437,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/RewriteSafety-gs-1.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Redacción"
       },
       {
         "key": "btnApplyRewrite",
@@ -464,7 +474,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-13530.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Redacción"
       },
       {
         "key": "btnFactSearch",
@@ -500,7 +511,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-13578.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Verificación factual"
       },
       {
         "key": "btnVerified",
@@ -527,7 +539,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-13223.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Verificación factual"
       },
       {
         "key": "btnCorrected",
@@ -554,7 +567,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-13282.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Verificación factual"
       },
       {
         "key": "btnIgnore",
@@ -572,7 +586,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/main-js-3548.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Resultados"
       },
       {
         "key": "btnNext",
@@ -599,7 +614,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/main-js-2151.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Resultados"
       },
       {
         "key": "btnFinish",
@@ -644,7 +660,8 @@ export const projects = [
             "link": "excerpts/revisor/beta-glasses/RevisorBackendCore-jsx-11993.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Resultados"
       }
     ]
   },
@@ -698,6 +715,163 @@ export const projects = [
             "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-17757.txt",
             "removed": 0
           }
+        ],
+        "group": "Edición"
+      },
+      {
+        "key": "compartirPagina",
+        "title": "Compartir página",
+        "flow": "CEP → motor de intercambio de páginas.",
+        "steps": [
+          {
+            "label": "Preparación",
+            "path": "OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx",
+            "start": 8341,
+            "end": 8382,
+            "code": "    // ============================================================\n\n    function prepararCompartirPagina() {\n\n        if (app.documents.length === 0) {\n            alert(\n                \"Abre la página que deseas compartir.\"\n            );\n            return;\n        }\n\n        var documento = app.activeDocument;\n\n        if (!documento.saved) {\n            alert(\n                \"Primero guarda el documento actual.\"\n            );\n            return;\n        }\n\n        var config = obtenerCarpetasConfiguradas();\n\n        if (!carpetasCompletas(config)) {\n\n            var configurar = confirm(\n                \"Faltan las carpetas ED, CN o LM.\\r\\r\" +\n                \"¿Configurarlas ahora?\"\n            );\n\n            if (!configurar) {\n                return;\n            }\n\n            if (!configurarCarpetasEdiciones()) {\n                return;\n            }\n\n            config = obtenerCarpetasConfiguradas();\n        }\n\n        var datosOrigen = analizarNombrePagina(\n            documento.name",
+            "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-8341.txt",
+            "removed": 0
+          },
+          {
+            "label": "Ejecución",
+            "path": "OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx",
+            "start": 8415,
+            "end": 8466,
+            "code": "    }\n\n    function compartirPaginaEnDestinos(\n        documentoOrigen,\n        datosOrigen,\n        destinos,\n        configuracion\n    ) {\n\n        var paginaOrigen =\n            obtenerPaginaActivaDocumento(\n                documentoOrigen,\n                datosOrigen.pagina\n            );\n\n        if (\n            paginaOrigen === null ||\n            !paginaOrigen.isValid\n        ) {\n            alert(\n                \"No se pudo determinar la página activa del documento origen.\"\n            );\n            return;\n        }\n\n        var capaOrigen =\n            obtenerCapaTrabajo(\n                documentoOrigen\n            );\n\n        if (\n            capaOrigen === null ||\n            !capaOrigen.isValid\n        ) {\n            alert(\n                \"No se encontró una capa editable para copiar.\\\\r\\\\r\" +\n                \"OasisPressTools busca primero Capa 1 y evita capas de avisos.\"\n            );\n            return;\n        }\n\n        var objetosOrigen =\n            obtenerObjetosDentroPagina(\n                paginaOrigen,\n                capaOrigen\n            );\n\n        var posicionRelativaOrigen =\n            obtenerPosicionRelativaContenido(\n                objetosOrigen,\n                paginaOrigen\n            );",
+            "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-8415.txt",
+            "removed": 0
+          }
+        ],
+        "group": "Edición"
+      },
+      {
+        "key": "traerPagina",
+        "title": "Traer página",
+        "flow": "Motor de recuperación entre ediciones.",
+        "steps": [
+          {
+            "label": "Motor",
+            "path": "OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx",
+            "start": 16211,
+            "end": 16282,
+            "code": "    }\n\n    function jvTraerPaginaAvanzado(configOpcional, feedback) {\n        if (app.documents.length === 0) {\n            jvTransferNotificar(feedback, \"No hay documento destino abierto.\", \"No hay documento abierto\", \"error\");\n            return;\n        }\n\n        var destinoDoc = app.activeDocument;\n        if (!destinoDoc.saved) {\n            jvTransferNotificar(feedback, \"Primero guarda el documento destino.\", \"Guarda el documento destino\", \"warning\");\n            return;\n        }\n\n        var config = configOpcional || obtenerCarpetasConfiguradas();\n        var mediosFuente = [\"ED\",\"CN\",\"LM\"];\n        if (configOpcional) {\n            mediosFuente = [];\n            if (config.ED && config.ED.exists) mediosFuente.push(\"ED\");\n            if (config.CN && config.CN.exists) mediosFuente.push(\"CN\");\n            if (config.LM && config.LM.exists) mediosFuente.push(\"LM\");\n            if (mediosFuente.length === 0) {\n                jvTransferNotificar(feedback, \"No hay carpetas de edición disponibles para la fecha CEP seleccionada.\", \"Origen no disponible\", \"error\");\n                return;\n            }\n        } else if (!carpetasCompletas(config)) {\n            jvTransferNotificar(feedback, \"Configura primero las carpetas ED, CN y LM.\", \"Carpetas no configuradas\", \"warning\");\n            return;\n        }\n\n        var medioFuente = jvElegirMedioUno(\n            mediosFuente,\n            \"Traer desde\"\n        );\n        if (medioFuente === null) {\n            return;\n        }\n\n        var paginaFuenteInfo = jvElegirPaginaMedio(\n            medioFuente,\n            config[medioFuente],\n            \"Página que deseas traer\",\n            feedback\n        );\n        if (paginaFuenteInfo === null) {\n            return;\n        }\n\n        var fuenteDoc = buscarDocumentoAbierto(\n            paginaFuenteInfo.archivo\n        );\n        var abiertoFuente = false;\n\n        if (fuenteDoc === null) {\n            fuenteDoc = app.open(\n                paginaFuenteInfo.archivo\n            );\n            abiertoFuente = true;\n        }\n\n        var paginaFuente = obtenerPaginaPorNumero(\n            fuenteDoc,\n            paginaFuenteInfo.pagina\n        );\n\n        if (!paginaFuente) {\n            if (abiertoFuente) {\n                fuenteDoc.close(SaveOptions.NO);\n            }\n            jvTransferNotificar(feedback, \"No se encontró la página dentro del archivo origen.\", \"Página no encontrada\", \"error\");\n            return;\n        }",
+            "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-16211.txt",
+            "removed": 0
+          }
+        ],
+        "group": "Edición"
+      },
+      {
+        "key": "ajustarEdicion",
+        "title": "Ajustar páginas",
+        "group": "Edición",
+        "flow": "Preparación y validación de la edición → ajuste contextual del número de páginas.",
+        "steps": [
+          {
+            "label": "Preparación CEP",
+            "path": "cep/client/js/app.js",
+            "start": 649,
+            "end": 695,
+            "code": "    }\n\n    function prepararAjustarEdicion() {\n        var current = global.OasisState.get();\n        if (current.contextRefreshing || !current.context || current.context.date !== current.workingDate || current.context.medium !== current.medium) {\n            refreshContext(function () { prepararAjustarEdicion(); });\n            return;\n        }\n        pendingEditionFlow = {kind: \"ajustarEdicion\", action: \"\"};\n        global.OasisUI.openEditionChoice(current.context.editionPageCount || 0);\n    }\n\n    function cancelarModalEdicion() {\n        createDiagnostic(\"modalCancel\", \"pendingEditionIntent=\" + String(!!pendingEditionFlow) + \" pendingCreateOpen=\" + String(pendingCreateOpen));\n        pendingEditionFlow = null;\n        pendingCreateOpen = false;\n        global.OasisUI.closeModal();\n        global.OasisState.set({contextRefreshing: false, contextStatus: \"idle\"});\n    }\n\n    function elegirAccionEdicion(action) {\n        if (!pendingEditionFlow) return;\n        abrirTotalEdicionDesdeCEP(action);\n    }\n\n    function validarTotalEdicion(value) {\n        var clean = String(value || \"\").replace(/^\\s+|\\s+$/g, \"\");\n        var total = Number(clean);\n        if (!clean || isNaN(total) || total < 1 || total !== Math.floor(total)) {\n            global.OasisUI.setModalError(\"Indica un n\\u00FAmero entero mayor que cero.\");\n            return null;\n        }\n        return total;\n    }\n\n    function normalizarInicialesEdicion(value) {\n        var clean = String(value === undefined || value === null ? \"\" : value).replace(/^\\s+|\\s+$/g, \"\");\n        clean = clean.replace(/[\\\\\\/:\\*\\?\"<>\\|]/g, \"-\");\n        return clean.replace(/\\s+/g, \" \");\n    }\n\n    function continuarCrearEdicion(totalValue, initialsValue) {\n        var total = validarTotalEdicion(totalValue);\n        var initials = normalizarInicialesEdicion(initialsValue);\n        if (total === null) {\n            global.OasisUI.setCreateError(\"Indica un n\\u00FAmero entero mayor que cero.\");\n            return;",
+            "link": "excerpts/press/expanded/app-js-649.txt",
+            "removed": 0
+          },
+          {
+            "label": "Puente",
+            "path": "cep/client/js/bridge.js",
+            "start": 320,
+            "end": 337,
+            "code": "        startEdition(\"crearEdicion\", action, total, initials, callback);\n    }\n    function startAdjustEdition(action, total, initials, callback) {\n        if (typeof action === \"function\") { callback = action; action = \"\"; total = 0; initials = \"\"; }\n        startEdition(\"ajustarEdicion\", action, total, initials, callback);\n    }\n    function getEditionDialogDefaults(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getEditionDialogDefaults ? $.global.OasisPressToolsAPI.getEditionDialogDefaults() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function startDispatchProbe(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.startDispatchProbe ? $.global.OasisPressToolsAPI.startDispatchProbe() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function getEditionTask(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getEditionTask ? $.global.OasisPressToolsAPI.getEditionTask() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function requestCancelOperation(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.requestCancelOperation ? $.global.OasisPressToolsAPI.requestCancelOperation() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }",
+            "link": "excerpts/press/expanded/bridge-js-320.txt",
+            "removed": 0
+          },
+          {
+            "label": "Motor de ajuste",
+            "path": "OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx",
+            "start": 5086,
+            "end": 5111,
+            "code": "    }\n\n    function jvCEPAjustarEdicion(job) {\n        var dateText = jvCEPCurrentDate();\n        var medium = jvCEPCurrentMedium();\n        var context = jvCEPFolderContext(dateText, medium);\n        if (context.editionSeries && context.editionSeriesMatchesContext === false) {\n            var mismatchMessage = \"No se puede ajustar la edición.\\r\\rLa serie encontrada \" +\n                context.editionSeries +\n                \" no corresponde a la fecha seleccionada.\\r\\rSe esperaba una serie \" +\n                context.editionExpectedSeriesPrefix + \"*.\";\n            return '{\"ok\":false,\"editionCreated\":true,\"reason\":\"' +\n                jvCEPJsonString(mismatchMessage) + '\"}';\n        }\n        jvCEPCheckpoint(job, \"Preparando edición...\");\n        if (!context.editionCreated) return '{\"ok\":false,\"editionCreated\":false,\"reason\":\"La edición aún no está creada\"}';\n        jvCEPCheckpoint(job, \"Ajustando páginas...\", 0, context.editionPageCount);\n        return jvCEPEjecutarAjusteContextual(job, context, medium, $.global.JVPressToolsSession.cepEditionPreselection || null);\n    }\n\n    function jvCEPCrearEdicion(job) {\n        var dateText = jvCEPCurrentDate();\n        var medium = jvCEPCurrentMedium();\n        var context = jvCEPFolderContext(dateText, medium);\n        var editionCreatedBefore = context.editionCreated === true;\n        var resolved;",
+            "link": "excerpts/press/expanded/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-5086.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "abrirCarpeta",
+        "title": "Abrir carpeta de edición",
+        "group": "Edición",
+        "flow": "Consulta de contexto y solicitud al host para abrir la carpeta de edición.",
+        "steps": [
+          {
+            "label": "Disparador y validación",
+            "path": "cep/client/js/app.js",
+            "start": 951,
+            "end": 984,
+            "code": "    }\n\n    function abrirCarpeta() {\n        global.OasisBridge.openEditionFolder(function (result) {\n            var response = result;\n            global.OasisState.set({\n                statusMain: response && response.ok ? \"Listo\" : \"No disponible\",\n                lastAction: response && response.message ? response.message : result\n            });\n        });\n    }\n\n    function diagnosticarPlantilla() {\n        var current = global.OasisState.get();\n        global.OasisBridge.resolveEditionTemplate(current.workingDate, function (result) {\n            var response = result || {};\n            global.OasisState.set({\n                statusMain: response.ok ? \"Plantilla localizada\" : \"Plantilla no resuelta\",\n                lastAction: response.ok ? response.source + \": \" + response.path : response.reason || \"Sin diagnóstico\"\n            });\n        });\n    }\n\n    function applyContext(result, preserveStatus, requestGeneration) {\n        var context = result;\n        var current = global.OasisState.get();\n        if (requestGeneration !== undefined && requestGeneration !== null && requestGeneration !== contextGeneration) {\n            createDiagnostic(\"contextApplied\", \"stale\");\n            return false;\n        }\n        if (!context || !context.date) {\n            global.OasisState.set({statusMain: \"Error de contexto\"});\n            createDiagnostic(\"contextApplied\", \"invalid\");\n            return false;",
+            "link": "excerpts/press/expanded/app-js-951.txt",
+            "removed": 0
+          },
+          {
+            "label": "Puente",
+            "path": "cep/client/js/bridge.js",
+            "start": 387,
+            "end": 399,
+            "code": "        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.resolveEditionTemplate ? $.global.OasisPressToolsAPI.resolveEditionTemplate('\" + quoteScriptString(date) + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function openEditionFolder(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.openEditionFolder ? $.global.OasisPressToolsAPI.openEditionFolder() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", callback);\n    }\n    function openPhotoDestination(workingDate, medium, relativePath, callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.openPhotoDestination ? $.global.OasisPressToolsAPI.openPhotoDestination('\" + quoteScriptString(workingDate) + \"','\" + quoteScriptString(medium) + \"','\" + quoteScriptString(relativePath || \"Edición\") + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    global.OasisBridge = {ping: ping, getStatus: getStatus, startReview: startReview, startCommand: startCommand, startCreateEdition: startCreateEdition, startAdjustEdition: startAdjustEdition, getEditionDialogDefaults: getEditionDialogDefaults, startDispatchProbe: startDispatchProbe, getEditionTask: getEditionTask, requestCancelOperation: requestCancelOperation, releaseOperationState: releaseOperationState, openPhotoAction: openPhotoAction, getImageJobsState: getImageJobsState, recoverPhoto: recoverPhoto, getContext: getContext, getActiveEditionPage: getActiveEditionPage, setContext: setContext, getPhotoDestinations: getPhotoDestinations, createPhotoCategory: createPhotoCategory, resolveEditionTemplate: resolveEditionTemplate, openEditionFolder: openEditionFolder, openPhotoDestination: openPhotoDestination};\n    global.OasisBridge.getIdleSnapshot = getIdleSnapshot;\n    global.OasisBridge.toolsQuery = toolsQuery;\n}(window));\n",
+            "link": "excerpts/press/expanded/bridge-js-387.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "requestCancelOperation",
+        "title": "Cancelar operación",
+        "group": "Edición",
+        "flow": "Solicitud de cancelación y seguimiento del estado de la edición.",
+        "steps": [
+          {
+            "label": "Control de cancelación",
+            "path": "cep/client/js/app.js",
+            "start": 435,
+            "end": 469,
+            "code": "        }\n\n        if (action === \"requestCancelOperation\") {\n            global.OasisBridge.requestCancelOperation(function (result) {\n                var current = global.OasisState.get();\n                var currentOperation = current.operation || {};\n                var cancelledOperation = {};\n                var key;\n                for (key in currentOperation) {\n                    if (currentOperation.hasOwnProperty(key)) cancelledOperation[key] = currentOperation[key];\n                }\n                if (result && result.ok) {\n                    cancelledOperation.status = result.status || \"cancelling\";\n                    cancelledOperation.cancelRequested = true;\n                    global.OasisState.set({statusMain: result.status === \"cancelled\" ? \"Cancelado\" : \"Cancelando\", queue: result.status || \"cancelling\", lastAction: result.status === \"cancelled\" ? \"Operación cancelada por el usuario\" : \"Cancelación solicitada\", operation: cancelledOperation});\n                    vigilarCrearEdicion();\n                } else {\n                    global.OasisState.set({statusMain: \"Error\", lastAction: result && result.reason ? result.reason : \"No se pudo cancelar\"});\n                }\n            });\n            return;\n        }\n\n        if (action === \"releaseOperationState\") {\n            global.OasisBridge.releaseOperationState(function (result) {\n                global.OasisState.set({statusMain: result && result.ok ? \"Listo\" : \"Error\", queue: \"-\", lastAction: result && result.ok ? \"Estado liberado\" : (result && result.reason ? result.reason : \"No se pudo liberar\")});\n                refreshContext();\n            });\n            return;\n        }\n\n        if (action === \"colocarFoto\") {\n            colocarFoto();\n            return;\n        }",
+            "link": "excerpts/press/expanded/app-js-435.txt",
+            "removed": 0
+          },
+          {
+            "label": "Puente",
+            "path": "cep/client/js/bridge.js",
+            "start": 333,
+            "end": 347,
+            "code": "        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getEditionTask ? $.global.OasisPressToolsAPI.getEditionTask() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function requestCancelOperation(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.requestCancelOperation ? $.global.OasisPressToolsAPI.requestCancelOperation() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function releaseOperationState(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.releaseOperationState ? $.global.OasisPressToolsAPI.releaseOperationState() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function openPhotoAction(destination, medium, callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.openPhotoAction ? $.global.OasisPressToolsAPI.openPhotoAction('\" + quoteScriptString(destination || \"Edición\") + \"','\" + quoteScriptString(medium || \"ED\") + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function getIdleSnapshot(series, medium, callback) {\n        // Un cruce por ciclo. Separar también los errores de cada lectura.\n        var script = \"(function(api){var a='',b='',c='';\" +\n            \"try{a=encodeURIComponent(api.toolsQuery('recovery','','','Edici\\\\u00f3n',''));}catch(e1){}\" +",
+            "link": "excerpts/press/expanded/bridge-js-333.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "releaseOperationState",
+        "title": "Liberar estado",
+        "group": "Edición",
+        "flow": "Solicitud de liberación y actualización del contexto de edición.",
+        "steps": [
+          {
+            "label": "Liberación de estado",
+            "path": "cep/client/js/app.js",
+            "start": 456,
+            "end": 474,
+            "code": "        }\n\n        if (action === \"releaseOperationState\") {\n            global.OasisBridge.releaseOperationState(function (result) {\n                global.OasisState.set({statusMain: result && result.ok ? \"Listo\" : \"Error\", queue: \"-\", lastAction: result && result.ok ? \"Estado liberado\" : (result && result.reason ? result.reason : \"No se pudo liberar\")});\n                refreshContext();\n            });\n            return;\n        }\n\n        if (action === \"colocarFoto\") {\n            colocarFoto();\n            return;\n        }\n\n        if (action === \"recuperarFoto\") {\n            global.OasisState.set({statusMain: \"Recuperación\", lastAction: \"Selecciona una foto fallida\"});\n            global.OasisBridge.recoverPhoto(function (result) {\n                global.OasisState.set({",
+            "link": "excerpts/press/expanded/app-js-456.txt",
+            "removed": 0
+          },
+          {
+            "label": "Puente",
+            "path": "cep/client/js/bridge.js",
+            "start": 336,
+            "end": 350,
+            "code": "        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.requestCancelOperation ? $.global.OasisPressToolsAPI.requestCancelOperation() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function releaseOperationState(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.releaseOperationState ? $.global.OasisPressToolsAPI.releaseOperationState() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function openPhotoAction(destination, medium, callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.openPhotoAction ? $.global.OasisPressToolsAPI.openPhotoAction('\" + quoteScriptString(destination || \"Edición\") + \"','\" + quoteScriptString(medium || \"ED\") + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function getIdleSnapshot(series, medium, callback) {\n        // Un cruce por ciclo. Separar también los errores de cada lectura.\n        var script = \"(function(api){var a='',b='',c='';\" +\n            \"try{a=encodeURIComponent(api.toolsQuery('recovery','','','Edici\\\\u00f3n',''));}catch(e1){}\" +\n            \"try{b=encodeURIComponent(api.getImageJobsState());}catch(e2){}\" +\n            \"try{c=encodeURIComponent(api.getActiveEditionPage('\" + quoteScriptString(series || \"\") + \"','\" + quoteScriptString(medium || \"ED\") + \"'));}catch(e3){}\" +\n            \"return [a,b,c].join('|');}($.global.OasisPressToolsAPI))\";",
+            "link": "excerpts/press/expanded/bridge-js-336.txt",
+            "removed": 0
+          }
         ]
       },
       {
@@ -730,6 +904,85 @@ export const projects = [
             "end": 19972,
             "code": "    // ============================================================\n\n    function ejecutarAsignaciones(feedback, medioCEP) {\n\n        var redibujadoOriginal =\n            app.scriptPreferences.enableRedraw;\n\n        app.scriptPreferences.enableRedraw =\n            false;\n\n        if (app.documents.length === 0) {\n            app.scriptPreferences.enableRedraw =\n                redibujadoOriginal;\n            jvAssignmentsNotificar(feedback, \"error\", \"No hay documento abierto\", \"No hay documentos abiertos en InDesign.\");\n            app.scriptPreferences.enableRedraw =\n                redibujadoOriginal;\n            return;\n        }\n\n        var configuracion = null;\n        var medio = medioCEP === \"ED\" ? \"EDIASA\" : medioCEP;\n        // El flujo clásico conoce el medio al cerrar su selector histórico.\n        if (medioCEP === undefined) {\n            configuracion = seleccionarConfiguracionAsignacion(medioCEP);\n            if (configuracion === null) {\n                if (feedback) jvAssignmentsNotificar(feedback, \"cancelled\", \"Operación cancelada\");\n                app.scriptPreferences.enableRedraw = redibujadoOriginal;\n                return false;\n            }\n            medio = configuracion.medio;\n        }\n\n        var crearCarpetasAutorizado = false;\n        var documentoActivo = app.activeDocument;\n        var rutasPrevias;\n        var rutasCreadas;\n        // En CEP, comprobar el activo antes de pedir contenido o nombre.\n        if (documentoActivo.saved) {\n            rutasPrevias = obtenerRutas(documentoActivo, medio, true);\n            if (rutasPrevias.correcto && (!rutasPrevias.carpetaICMA.exists || !rutasPrevias.carpetaICML.exists)) {\n                crearCarpetasAutorizado = confirmarCarpetasAsignaciones(medio);\n                if (!crearCarpetasAutorizado) {\n                    app.scriptPreferences.enableRedraw = redibujadoOriginal;\n                    if (feedback) jvAssignmentsNotificar(feedback, \"cancelled\", \"Operación cancelada\");\n                    return false;\n                }\n                rutasCreadas = obtenerRutas(documentoActivo, medio);\n                if (!rutasCreadas.correcto) {\n                    app.scriptPreferences.enableRedraw = redibujadoOriginal;\n                    jvAssignmentsNotificar(feedback, \"error\", rutasCreadas.mensaje);\n                    return;\n                }\n            }\n        }\n\n        if (configuracion === null) {\n            configuracion = seleccionarConfiguracionAsignacion(medioCEP);\n            if (configuracion === null) {\n                if (feedback) jvAssignmentsNotificar(feedback, \"cancelled\", \"Operación cancelada\");\n                app.scriptPreferences.enableRedraw = redibujadoOriginal;\n                return false;\n            }\n        }\n\n        var modo =\n            configuracion.modo;\n\n        var documentos = [];",
             "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-19905.txt",
+            "removed": 0
+          }
+        ],
+        "group": "Asignaciones"
+      },
+      {
+        "key": "revisarPagina",
+        "title": "Revisar página",
+        "flow": "CEP → revisión de página en el documento activo.",
+        "steps": [
+          {
+            "label": "Puente",
+            "path": "cep/client/js/bridge.js",
+            "start": 304,
+            "end": 330,
+            "code": "        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getStatus ? $.global.OasisPressToolsAPI.getStatus() : 'OASIS_API_MISSING'\", callback);\n    }\n    function startReview(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.start ? $.global.OasisPressToolsAPI.start('revisarPagina') : 'OASIS_API_MISSING'\", callback);\n    }\n    function startCommand(command, callback, assignmentMedium) {\n        if (command === \"optimizar\") { startOptimizar(callback); return; }\n        var mediumArgument = command === \"asignaciones\" && assignmentMedium !== undefined ? \",'\" + quoteScriptString(assignmentMedium) + \"'\" : \"\";\n        var resultCallback = callback;\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.start ? $.global.OasisPressToolsAPI.start('\" + quoteScriptString(command) + \"'\" + mediumArgument + \") : 'OASIS_API_MISSING'\", resultCallback);\n    }\n    function startEdition(command, action, total, initials, callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.start ? $.global.OasisPressToolsAPI.start('\" + command + \"','\" + quoteScriptString(action || \"\") + \"',\" + Number(total || 0) + \",'\" + quoteScriptString(initials || \"\") + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function startCreateEdition(action, total, initials, callback) {\n        if (typeof action === \"function\") { callback = action; action = \"\"; total = 0; initials = \"\"; }\n        startEdition(\"crearEdicion\", action, total, initials, callback);\n    }\n    function startAdjustEdition(action, total, initials, callback) {\n        if (typeof action === \"function\") { callback = action; action = \"\"; total = 0; initials = \"\"; }\n        startEdition(\"ajustarEdicion\", action, total, initials, callback);\n    }\n    function getEditionDialogDefaults(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getEditionDialogDefaults ? $.global.OasisPressToolsAPI.getEditionDialogDefaults() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function startDispatchProbe(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.startDispatchProbe ? $.global.OasisPressToolsAPI.startDispatchProbe() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));",
+            "link": "excerpts/press/bridge-js-304.txt",
+            "removed": 0
+          },
+          {
+            "label": "Motor de revisión",
+            "path": "OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx",
+            "start": 14204,
+            "end": 14275,
+            "code": "    // ============================================================\n\n    function jvRevisarPaginaActiva(feedback) {\n        var resultado = jvAnalizarPaginaActiva();\n        jvMostrarResultadoRevision(resultado, feedback);\n        return resultado;\n    }\n\n    function jvAnalizarPaginaActiva() {\n        var resultado = {\n            criticos: [],\n            advertencias: [],\n            informacion: []\n        };\n\n        if (app.documents.length === 0) {\n            resultado.criticos.push(\"No hay documento abierto.\");\n            return resultado;\n        }\n\n        var doc = app.activeDocument;\n        var paginas = jvPaginasPliegoActivo(doc);\n        if (paginas.length === 0) {\n            resultado.criticos.push(\"No se pudo determinar la página o pliego activo.\");\n            return resultado;\n        }\n\n        resultado.informacion.push(\n            paginas.length === 1\n                ? (\"Página revisada: \" + paginas[0].name)\n                : (\"Páginas revisadas: \" + paginas[0].name + \"–\" + paginas[paginas.length - 1].name)\n        );\n\n        var fuentesVistas = {};\n        var p;\n        for (p = 0; p < paginas.length; p++) {\n            var pagina = paginas[p];\n            var etiquetaPagina = \"pág. \" + pagina.name;\n\n            var graficos = [];\n            try { graficos = pagina.allGraphics; } catch (eGraphics) {}\n            var i;\n            for (i = 0; i < graficos.length; i++) {\n                var g = graficos[i];\n                var nombre = \"Imagen\";\n                try { nombre = g.itemLink.name; } catch (eName) {}\n                try {\n                    if (g.itemLink.status === LinkStatus.LINK_MISSING) {\n                        resultado.criticos.push(\"Vínculo faltante (\" + etiquetaPagina + \"): \" + nombre);\n                    } else if (g.itemLink.status === LinkStatus.LINK_OUT_OF_DATE) {\n                        resultado.advertencias.push(\"Vínculo modificado (\" + etiquetaPagina + \"): \" + nombre);\n                    }\n                } catch (eStatus) {}\n\n                try {\n                    var ppi = g.effectivePpi;\n                    var minimo = Math.min(Number(ppi[0]),Number(ppi[1]));\n                    var maximo = Math.max(Number(ppi[0]),Number(ppi[1]));\n                    if (minimo < 100) {\n                        resultado.criticos.push(\n                            \"Resolución baja \" + minimo.toFixed(0) + \" ppp (\" + etiquetaPagina + \"): \" + nombre\n                        );\n                    } else if (maximo > 220) {\n                        resultado.advertencias.push(\n                            \"Resolución superior a 220 ppp (\" + maximo.toFixed(0) + \", \" + etiquetaPagina + \"): \" + nombre\n                        );\n                    }\n                } catch (ePPI) {}\n            }\n\n            var marcosTexto = [];\n            try { marcosTexto = pagina.textFrames; } catch (eFrames) {}",
+            "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-14204.txt",
+            "removed": 0
+          }
+        ],
+        "group": "Asignaciones"
+      },
+      {
+        "key": "eliminarAsignaciones",
+        "title": "Eliminar asignaciones",
+        "flow": "Validación y retirada de asignaciones del documento.",
+        "steps": [
+          {
+            "label": "Motor",
+            "path": "OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx",
+            "start": 13667,
+            "end": 13733,
+            "code": "    }\n\n    function jvEliminarAsignacionesDocumento(feedback) {\n\n        if (app.documents.length === 0) {\n            jvAssignmentsNotificar(feedback, \"error\", \"No hay documento abierto\", \"No hay ningún documento abierto.\");\n            return;\n        }\n\n        var doc = app.activeDocument;\n\n        var confirmar = confirm(\n            \"Se eliminarán las asignaciones y todos los vínculos \" +\n            \"de InCopy del documento activo.\\r\\r\" +\n            \"Los archivos ICMA de la carpeta se eliminarán.\\r\" +\n            \"Los archivos ICML se conservarán físicamente como respaldo, \" +\n            \"pero quedarán desvinculados de InDesign.\\r\\r\" +\n            \"El contenido visual del diseño se conservará.\\r\\r\" +\n            \"¿Continuar?\"\n        );\n\n        if (!confirmar) {\n            if (feedback) jvAssignmentsNotificar(feedback, \"cancelled\", \"Operación cancelada\");\n            return;\n        }\n\n        var archivosICMA = [];\n        var archivosICML = [];\n        var i;\n        var s;\n\n        /*\n            PASO 1\n            Registrar las rutas ANTES de modificar el documento.\n\n            - ICMA: se eliminarán físicamente después de que el\n              documento haya quedado limpio y se haya guardado.\n            - ICML: se conservarán físicamente como respaldo.\n        */\n\n        for (\n            i = 0;\n            i < doc.assignments.length;\n            i++\n        ) {\n\n            try {\n                var asignacion =\n                    doc.assignments[i];\n\n                try {\n                    if (\n                        asignacion.filePath\n                    ) {\n                        var archivoAsignacion = new File(\n                            asignacion.filePath\n                        );\n\n                        if (/\\.icma$/i.test(String(archivoAsignacion.name))) {\n                            archivosICMA.push(\n                                archivoAsignacion\n                            );\n                        }\n                    }\n                } catch (errorRutaAsignacion) {\n                }\n",
+            "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-13667.txt",
+            "removed": 0
+          }
+        ],
+        "group": "Asignaciones"
+      },
+      {
+        "key": "actualizarLinks",
+        "title": "Links · Actualizar vínculos",
+        "group": "Asignaciones",
+        "flow": "CEP → comando de asignaciones → comprobación de vínculos de InDesign, actualización de los desactualizados y conteo de faltantes. No guarda el documento.",
+        "steps": [
+          {
+            "label": "Disparador CEP",
+            "path": "cep/client/js/app.js",
+            "start": 341,
+            "end": 359,
+            "code": "        }\n\n        if (action === \"actualizarLinks\") {\n            startAssignmentsAction(action);\n            return;\n        }\n\n        if (action === \"asignaciones\" || action === \"eliminarAsignaciones\") {\n            startAssignmentsAction(action);\n            return;\n        }\n\n        if (action === \"optimizar\") {\n            global.OasisBridge.startCommand(\"optimizar\", function (result) {\n                if (result === \"OASIS_DISPATCHED|optimizar\") {\n                    global.OasisState.set({statusMain: \"Procesando\", queue: \"-\", lastAction: result});\n                    return;\n                }\n                global.OasisState.set({",
+            "link": "excerpts/press/expanded/app-js-341.txt",
+            "removed": 0
+          },
+          {
+            "label": "Gestión de estado",
+            "path": "cep/client/js/app.js",
+            "start": 256,
+            "end": 290,
+            "code": "    }\n\n    function startAssignmentsAction(action) {\n        var assignmentMedium = action === \"asignaciones\" ? global.OasisState.get().medium : undefined;\n        global.OasisState.set({statusMain: \"Enviando\", queue: \"-\", lastAction: actionLabel(action), assignmentsInFlight: true, assignmentsFeedback: null});\n        global.OasisBridge.startCommand(action, function (result) {\n            var feedback = null;\n            try { feedback = JSON.parse(String(result || \"\")); } catch (errorAssignmentsFeedback) {}\n            if (feedback && feedback.level && feedback.message) {\n                global.OasisState.set({statusMain: {success: \"Listo\", warning: \"Advertencia\", error: \"Error\", rejected: \"Rechazado\", cancelled: \"Cancelado\"}[feedback.level] || \"Respuesta recibida\",\n                    queue: \"-\", lastAction: feedback.message, lastRawResult: result, assignmentsInFlight: false, assignmentsFeedback: feedback});\n            } else {\n                var rejected = String(result || \"\").indexOf(\"OASIS_REJECTED|BUSY|\") === 0;\n                global.OasisState.set({statusMain: rejected ? \"Rechazado\" : \"Error\", queue: \"-\",\n                    lastAction: rejected ? \"OasisPressTools está ocupado\" : \"No se pudo confirmar el resultado\",\n                    lastRawResult: result, assignmentsInFlight: false});\n            }\n        }, assignmentMedium);\n    }\n\n    function onAction(action) {\n        captureVisualDiagnostic(\"command-start\", action);\n        var current = global.OasisState.get();\n        global.OasisState.set({qfFeedbackActive: action === \"quitarFondo\"});\n        if (global.OasisTools && global.OasisTools.handle(action)) return;\n        if (action === \"cancelarTrabajosImagen\") {\n            cancelImageJobs();\n            return;\n        }\n\n        if (action === \"verCarpetas\" || action === \"acercaDe\") {\n            global.OasisBridge.startCommand(action, function (result) {\n                global.OasisState.set({\n                    statusMain: commandResultStatus(result),\n                    queue: \"-\",",
+            "link": "excerpts/press/expanded/app-js-256.txt",
+            "removed": 0
+          },
+          {
+            "label": "Motor de actualización",
+            "path": "OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx",
+            "start": 13628,
+            "end": 13663,
+            "code": "    }\n\n    function jvActualizarTodosLosVinculos(feedback) {\n        if (app.documents.length === 0) {\n            jvAssignmentsNotificar(feedback, \"error\", \"No hay documento abierto\", \"No hay ningún documento abierto.\");\n            return;\n        }\n        var doc = app.activeDocument;\n        var actualizados = 0;\n        var faltantes = 0;\n        var errores = 0;\n        var i;\n        for (i = 0; i < doc.links.length; i++) {\n            var link = doc.links[i];\n            try {\n                if (link.status === LinkStatus.LINK_MISSING) {\n                    faltantes++;\n                } else if (\n                    link.status === LinkStatus.LINK_OUT_OF_DATE ||\n                    link.status === LinkStatus.LINK_EMBEDDED\n                ) {\n                    if (link.status === LinkStatus.LINK_OUT_OF_DATE) {\n                        link.update();\n                        actualizados++;\n                    }\n                }\n            } catch (errorLink) {\n                errores++;\n            }\n        }\n        /*\n            Actualizar vínculos NO debe guardar el documento.\n        */\n        jvAssignmentsNotificar(feedback, errores > 0 ? \"error\" : (faltantes > 0 ? \"warning\" : \"success\"),\n            errores > 0 ? \"Links con errores\" : (faltantes > 0 ? \"Links con faltantes\" : \"Links actualizados\"),\n            \"Vínculos actualizados: \" + actualizados + \"\\r\" +",
+            "link": "excerpts/press/expanded/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-13628.txt",
             "removed": 0
           }
         ]
@@ -766,7 +1019,8 @@ export const projects = [
             "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-6134.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Fotografía"
       },
       {
         "key": "quitarFondo",
@@ -791,32 +1045,8 @@ export const projects = [
             "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-11201.txt",
             "removed": 0
           }
-        ]
-      },
-      {
-        "key": "revisarPagina",
-        "title": "Revisar página",
-        "flow": "CEP → revisión de página en el documento activo.",
-        "steps": [
-          {
-            "label": "Puente",
-            "path": "cep/client/js/bridge.js",
-            "start": 304,
-            "end": 330,
-            "code": "        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getStatus ? $.global.OasisPressToolsAPI.getStatus() : 'OASIS_API_MISSING'\", callback);\n    }\n    function startReview(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.start ? $.global.OasisPressToolsAPI.start('revisarPagina') : 'OASIS_API_MISSING'\", callback);\n    }\n    function startCommand(command, callback, assignmentMedium) {\n        if (command === \"optimizar\") { startOptimizar(callback); return; }\n        var mediumArgument = command === \"asignaciones\" && assignmentMedium !== undefined ? \",'\" + quoteScriptString(assignmentMedium) + \"'\" : \"\";\n        var resultCallback = callback;\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.start ? $.global.OasisPressToolsAPI.start('\" + quoteScriptString(command) + \"'\" + mediumArgument + \") : 'OASIS_API_MISSING'\", resultCallback);\n    }\n    function startEdition(command, action, total, initials, callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.start ? $.global.OasisPressToolsAPI.start('\" + command + \"','\" + quoteScriptString(action || \"\") + \"',\" + Number(total || 0) + \",'\" + quoteScriptString(initials || \"\") + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function startCreateEdition(action, total, initials, callback) {\n        if (typeof action === \"function\") { callback = action; action = \"\"; total = 0; initials = \"\"; }\n        startEdition(\"crearEdicion\", action, total, initials, callback);\n    }\n    function startAdjustEdition(action, total, initials, callback) {\n        if (typeof action === \"function\") { callback = action; action = \"\"; total = 0; initials = \"\"; }\n        startEdition(\"ajustarEdicion\", action, total, initials, callback);\n    }\n    function getEditionDialogDefaults(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getEditionDialogDefaults ? $.global.OasisPressToolsAPI.getEditionDialogDefaults() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function startDispatchProbe(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.startDispatchProbe ? $.global.OasisPressToolsAPI.startDispatchProbe() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));",
-            "link": "excerpts/press/bridge-js-304.txt",
-            "removed": 0
-          },
-          {
-            "label": "Motor de revisión",
-            "path": "OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx",
-            "start": 14204,
-            "end": 14275,
-            "code": "    // ============================================================\n\n    function jvRevisarPaginaActiva(feedback) {\n        var resultado = jvAnalizarPaginaActiva();\n        jvMostrarResultadoRevision(resultado, feedback);\n        return resultado;\n    }\n\n    function jvAnalizarPaginaActiva() {\n        var resultado = {\n            criticos: [],\n            advertencias: [],\n            informacion: []\n        };\n\n        if (app.documents.length === 0) {\n            resultado.criticos.push(\"No hay documento abierto.\");\n            return resultado;\n        }\n\n        var doc = app.activeDocument;\n        var paginas = jvPaginasPliegoActivo(doc);\n        if (paginas.length === 0) {\n            resultado.criticos.push(\"No se pudo determinar la página o pliego activo.\");\n            return resultado;\n        }\n\n        resultado.informacion.push(\n            paginas.length === 1\n                ? (\"Página revisada: \" + paginas[0].name)\n                : (\"Páginas revisadas: \" + paginas[0].name + \"–\" + paginas[paginas.length - 1].name)\n        );\n\n        var fuentesVistas = {};\n        var p;\n        for (p = 0; p < paginas.length; p++) {\n            var pagina = paginas[p];\n            var etiquetaPagina = \"pág. \" + pagina.name;\n\n            var graficos = [];\n            try { graficos = pagina.allGraphics; } catch (eGraphics) {}\n            var i;\n            for (i = 0; i < graficos.length; i++) {\n                var g = graficos[i];\n                var nombre = \"Imagen\";\n                try { nombre = g.itemLink.name; } catch (eName) {}\n                try {\n                    if (g.itemLink.status === LinkStatus.LINK_MISSING) {\n                        resultado.criticos.push(\"Vínculo faltante (\" + etiquetaPagina + \"): \" + nombre);\n                    } else if (g.itemLink.status === LinkStatus.LINK_OUT_OF_DATE) {\n                        resultado.advertencias.push(\"Vínculo modificado (\" + etiquetaPagina + \"): \" + nombre);\n                    }\n                } catch (eStatus) {}\n\n                try {\n                    var ppi = g.effectivePpi;\n                    var minimo = Math.min(Number(ppi[0]),Number(ppi[1]));\n                    var maximo = Math.max(Number(ppi[0]),Number(ppi[1]));\n                    if (minimo < 100) {\n                        resultado.criticos.push(\n                            \"Resolución baja \" + minimo.toFixed(0) + \" ppp (\" + etiquetaPagina + \"): \" + nombre\n                        );\n                    } else if (maximo > 220) {\n                        resultado.advertencias.push(\n                            \"Resolución superior a 220 ppp (\" + maximo.toFixed(0) + \", \" + etiquetaPagina + \"): \" + nombre\n                        );\n                    }\n                } catch (ePPI) {}\n            }\n\n            var marcosTexto = [];\n            try { marcosTexto = pagina.textFrames; } catch (eFrames) {}",
-            "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-14204.txt",
-            "removed": 0
-          }
-        ]
+        ],
+        "group": "Fotografía"
       },
       {
         "key": "colocarFoto",
@@ -840,6 +1070,181 @@ export const projects = [
             "code": "    // COLOCAR FOTO - FIX5 ESTABLE INTEGRADO\n    // ============================================================\n    function jvCrearModuloColocarFotoFIX5() {\n// [línea omitida: revisión de seguridad]\n\n    function writeSessionLease(fileObj, value) {\n        try {\n            fileObj.encoding = \"UTF-8\";\n            if (!fileObj.open(\"w\")) return false;\n            fileObj.write(String(value));\n            fileObj.close();\n            return true;\n        } catch (_) {\n            try { if (fileObj.opened) fileObj.close(); } catch (__) {}\n            return false;\n        }\n    }\n\n    function createSessionShort() {\n        var value = Math.floor(Math.random() * 4294967296);\n        var hex = value.toString(16).toUpperCase();\n        while (hex.length < 8) hex = \"0\" + hex;\n        return hex;\n    }\n\n    /*\n        Al recargar una build durante pruebas, cancelar los monitores\n        pertenecientes al módulo anterior antes de reemplazar el objeto global.\n        Sin esto un scheduleTask antiguo podía quedar huérfano en la sesión.\n    */\n    try {\n        var APP_ANTERIOR = $.global[GLOBAL_KEY];\n\n        if (APP_ANTERIOR) {\n            if (APP_ANTERIOR.sessionLease) {\n                writeSessionLease(File(APP_ANTERIOR.sessionLease.fsName), \"SESSION_ENDED|\" + nowMs());\n            }\n            try {\n                if (\n                    APP_ANTERIOR.idleTask &&\n                    APP_ANTERIOR.idleTask.isValid\n                ) {\n                    APP_ANTERIOR.idleTask.remove();\n                }\n            } catch (eIdleAnterior) {\n            }\n\n            try {\n                if (APP_ANTERIOR.watchdogTaskId) {\n                    app.cancelTask(\n                        APP_ANTERIOR.watchdogTaskId\n                    );\n                }\n            } catch (eWatchdogAnterior) {\n            }\n\n            try {",
             "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-172.txt",
             "removed": 1
+          }
+        ],
+        "group": "Fotografía"
+      },
+      {
+        "key": "blancoNegro",
+        "title": "B/N · Blanco y negro",
+        "group": "Fotografía",
+        "flow": "CEP → selección contextual de gráficos → trabajos de imagen → código generado para Photoshop → actualización y resumen.",
+        "steps": [
+          {
+            "label": "Disparador y estado",
+            "path": "cep/client/js/app.js",
+            "start": 397,
+            "end": 430,
+            "code": "        }\n\n        if (action === \"blancoNegro\" || action === \"configuracion\" || action === \"masHerramientas\") {\n            global.OasisBridge.startCommand(action, function (result) {\n                global.OasisState.set({\n                    statusMain: commandResultStatus(result),\n                    queue: \"-\",\n                    lastAction: result\n                });\n                if (action === \"blancoNegro\") {\n                    refreshImageCancellationState(function (jobsResult) {\n                        if (jobsResult && jobsResult.imageCancellation && jobsResult.imageCancellation.bnActive === true) {\n                            global.OasisState.set({statusMain: \"Procesando\", lastAction: \"B/N en curso\"});\n                            startImageJobsWatch();\n                        } else if (commandResultCanRefresh(result)) {\n                            refreshStatus();\n                        }\n                    });\n                    return;\n                }\n                if (commandResultCanRefresh(result)) refreshStatus();\n            });\n            return;\n        }\n\n        if (action === \"crearEdicion\") {\n            prepararCrearEdicion();\n            return;\n        }\n\n        if (action === \"ajustarEdicion\") {\n            prepararAjustarEdicion();\n            return;\n        }",
+            "link": "excerpts/press/expanded/app-js-397.txt",
+            "removed": 0
+          },
+          {
+            "label": "Procesamiento contextual",
+            "path": "OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx",
+            "start": 10311,
+            "end": 10376,
+            "code": "    }\n\n    function jvGrisesContextual() {\n\n        if (!jvIniciarProceso(\"Blanco y negro\")) {\n            return false;\n        }\n\n        var tokenProceso =\n            jvObtenerTokenProceso();\n\n        var grisesFinalizadoPorError = false;\n\n        function terminarGrises() {\n            var session = $.global.JVPressToolsSession;\n            if (session.cancelImageOperationToken === tokenProceso) {\n                session.cancelImageOperation = null;\n                session.cancelImageOperationToken = null;\n                session.cancelRequested = false;\n            }\n            jvTerminarProceso(tokenProceso);\n        }\n\n        try {\n\n        if (app.documents.length === 0) {\n            alert(\"No hay ningún documento abierto.\");\n            terminarGrises();\n            return;\n        }\n\n        var documento = app.activeDocument;\n        var graficos = jvObtenerGraficosContextuales(\n            documento\n        );\n\n        var recopilacion =\n            jvConstruirTrabajosDesdeGraficos(\n                documento,\n                graficos,\n                false\n            );\n\n        if (recopilacion.trabajos.length === 0) {\n            terminarGrises();\n            jvMostrarResumenImagen(\n                \"Blanco y negro\",\n                recopilacion,\n                0,\n                0,\n                0,\n                []\n            );\n            return;\n        }\n\n        var confirmar = confirm(\n            \"Se convertirán a escala de grises \" +\n            recopilacion.trabajos.length +\n            \" archivo(s) único(s).\\r\\r¿Continuar?\"\n        );\n\n        if (!confirmar) {\n            terminarGrises();\n            return;\n        }",
+            "link": "excerpts/press/expanded/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-10311.txt",
+            "removed": 0
+          },
+          {
+            "label": "Automatización Photoshop",
+            "path": "OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx",
+            "start": 13326,
+            "end": 13442,
+            "code": "    }\n\n    function jvCrearCodigoPhotoshopGrises(\n        rutaArchivoURI\n    ) {\n\n        var codigo = \"\";\n\n        codigo +=\n            \"(function () {\\n\";\n\n        codigo +=\n            \"var dialogos = app.displayDialogs;\\n\";\n\n        codigo +=\n            \"var doc = null;\\n\";\n\n        codigo +=\n            \"app.displayDialogs = DialogModes.NO;\\n\";\n\n        codigo +=\n            \"try {\\n\";\n\n        codigo +=\n            \"var archivo = new File(\" +\n            rutaArchivoURI.toSource() +\n            \");\\n\";\n\n        codigo +=\n            \"if (!archivo.exists) throw new Error('No se encontró el archivo.');\\n\";\n\n        codigo +=\n            \"doc = app.open(archivo);\\n\";\n\n        codigo +=\n            \"if (doc.mode == DocumentMode.GRAYSCALE) {\\n\";\n\n        codigo +=\n            \"doc.close(SaveOptions.DONOTSAVECHANGES);\\n\";\n\n        codigo +=\n            \"doc = null;\\n\";\n\n        codigo +=\n            \"app.displayDialogs = dialogos;\\n\";\n\n        codigo +=\n            \"return 'YA_GRIS';\\n\";\n\n        codigo +=\n            \"}\\n\";\n\n        codigo +=\n            \"doc.changeMode(ChangeMode.GRAYSCALE);\\n\";\n\n        codigo +=\n            \"try { if (doc.activeLayer && doc.activeLayer.adjustLevels) doc.activeLayer.adjustLevels(0,255,1.0,5,255); } catch (eNiveles) {}\\n\";\n\n        codigo +=\n            \"doc.save();\\n\";\n\n        codigo +=\n            \"doc.close(SaveOptions.DONOTSAVECHANGES);\\n\";\n\n        codigo +=\n            \"doc = null;\\n\";\n\n        codigo +=\n            \"app.displayDialogs = dialogos;\\n\";\n\n        codigo +=\n            \"return 'OK';\\n\";\n\n        codigo +=\n            \"} catch (e) {\\n\";\n\n        codigo +=\n            \"try { if (doc !== null) doc.close(SaveOptions.DONOTSAVECHANGES); } catch (c) {}\\n\";\n\n        codigo +=\n            \"app.displayDialogs = dialogos;\\n\";\n\n        codigo +=\n            \"return 'ERROR\\\\t' + e.message;\\n\";\n\n        codigo +=\n            \"}\\n\";\n\n        codigo +=\n            \"}());\";\n\n        return codigo;\n    }\n\n    function jvMostrarResumenImagen(\n        titulo,\n        recopilacion,\n        correctas,\n        erroresPS,\n        erroresActualizar,\n        detalles\n    ) {\n\n        var texto =\n            titulo +\n            \" finalizada.\\r\\r\";\n\n        texto +=\n            \"Imágenes encontradas: \" +\n            recopilacion.total +\n            \"\\r\";\n\n        texto +=\n            \"Archivos únicos procesables: \" +\n            recopilacion\n                .trabajos\n                .length +",
+            "link": "excerpts/press/expanded/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-13326.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "recuperarFoto",
+        "title": "Recuperar foto fallida",
+        "group": "Fotografía",
+        "flow": "Solicitud de recuperación de un trabajo de fotografía con confirmación de estado.",
+        "steps": [
+          {
+            "label": "Estado del reintento",
+            "path": "cep/client/js/app.js",
+            "start": 469,
+            "end": 488,
+            "code": "        }\n\n        if (action === \"recuperarFoto\") {\n            global.OasisState.set({statusMain: \"Recuperación\", lastAction: \"Selecciona una foto fallida\"});\n            global.OasisBridge.recoverPhoto(function (result) {\n                global.OasisState.set({\n                    statusMain: result && result.ok ? \"Solicitud enviada\" : \"No disponible\",\n                    queue: \"-\",\n                    lastAction: result && result.ok ? \"Reintento de traslado enviado\" : \"No se inició una recuperación\"\n                });\n            });\n            return;\n        }\n\n        if (action === \"nuevaCategoria\") {\n            nuevaCategoria();\n            return;\n        }\n\n        if (action === \"actualizarDestinos\") {",
+            "link": "excerpts/press/expanded/app-js-469.txt",
+            "removed": 0
+          },
+          {
+            "label": "Puente de recuperación",
+            "path": "cep/client/js/bridge.js",
+            "start": 363,
+            "end": 384,
+            "code": "        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getImageJobsState ? $.global.OasisPressToolsAPI.getImageJobsState() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function recoverPhoto(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.recoverPhoto ? $.global.OasisPressToolsAPI.recoverPhoto() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function quoteScriptString(value) {\n        return String(value).replace(/\\\\/g, \"\\\\\\\\\").replace(/'/g, \"\\\\'\");\n    }\n    function getContext(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getContext ? $.global.OasisPressToolsAPI.getContext() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function getActiveEditionPage(series, medium, callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getActiveEditionPage ? $.global.OasisPressToolsAPI.getActiveEditionPage('\" + quoteScriptString(series || \"\") + \"','\" + quoteScriptString(medium || \"ED\") + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function setContext(date, medium, callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.setContext ? $.global.OasisPressToolsAPI.setContext('\" + quoteScriptString(date) + \"','\" + quoteScriptString(medium || \"ED\") + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function getPhotoDestinations(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getPhotoDestinations ? $.global.OasisPressToolsAPI.getPhotoDestinations() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function createPhotoCategory(name, parentRelativePath, callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.createPhotoCategory ? $.global.OasisPressToolsAPI.createPhotoCategory('\" + quoteScriptString(name) + \"','\" + quoteScriptString(parentRelativePath || \"Edición\") + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));",
+            "link": "excerpts/press/expanded/bridge-js-363.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "abrirDestinoFotografico",
+        "title": "Abrir destino de fotografía",
+        "group": "Fotografía",
+        "flow": "Resuelve el destino seleccionado y solicita su apertura por medio del host.",
+        "steps": [
+          {
+            "label": "Contexto",
+            "path": "cep/client/js/app.js",
+            "start": 1106,
+            "end": 1137,
+            "code": "    }\n\n    function abrirDestinoFotografico() {\n        var current = global.OasisState.get();\n        var relativePath = current.selectedDestination || \"Edición\";\n        var context = current.context || {};\n\n        if (!current.workingDate || !/^\\d{4}-\\d{2}-\\d{2}$/.test(current.workingDate)) {\n            global.OasisState.set({statusMain: \"No disponible\", lastAction: \"Fecha de trabajo no válida\"});\n            return;\n        }\n        if (context.photosExists !== true || !relativePathIsValid(relativePath) || !destinationExists(context, relativePath)) {\n            var unavailableFeedback = {statusMain: \"No disponible\", lastAction: \"Carpeta seleccionada no disponible\"};\n            global.OasisState.set(unavailableFeedback);\n            actualizarDestinos(relativePath, unavailableFeedback);\n            return;\n        }\n        global.OasisBridge.openPhotoDestination(current.workingDate, current.medium, relativePath, function (result) {\n            if (result && result.ok) {\n                global.OasisState.set({statusMain: \"Listo\", lastAction: \"Carpeta seleccionada abierta\"});\n                return;\n            }\n            var openErrorFeedback = {statusMain: \"No disponible\", lastAction: result && result.error ? result.error : \"Carpeta seleccionada no disponible\"};\n            global.OasisState.set(openErrorFeedback);\n            actualizarDestinos(relativePath, openErrorFeedback);\n        });\n    }\n\n    function applyImageCancellationState(result) {\n        if (!result || result.ok !== true || !result.imageCancellation) return;\n        var patch = {imageCancellation: result.imageCancellation, assignmentsMotorBusy: result.imageCancellation.busy === true};\n        if (result.qf) {",
+            "link": "excerpts/press/expanded/app-js-1106.txt",
+            "removed": 0
+          },
+          {
+            "label": "Puente",
+            "path": "cep/client/js/bridge.js",
+            "start": 390,
+            "end": 399,
+            "code": "        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.openEditionFolder ? $.global.OasisPressToolsAPI.openEditionFolder() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", callback);\n    }\n    function openPhotoDestination(workingDate, medium, relativePath, callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.openPhotoDestination ? $.global.OasisPressToolsAPI.openPhotoDestination('\" + quoteScriptString(workingDate) + \"','\" + quoteScriptString(medium) + \"','\" + quoteScriptString(relativePath || \"Edición\") + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    global.OasisBridge = {ping: ping, getStatus: getStatus, startReview: startReview, startCommand: startCommand, startCreateEdition: startCreateEdition, startAdjustEdition: startAdjustEdition, getEditionDialogDefaults: getEditionDialogDefaults, startDispatchProbe: startDispatchProbe, getEditionTask: getEditionTask, requestCancelOperation: requestCancelOperation, releaseOperationState: releaseOperationState, openPhotoAction: openPhotoAction, getImageJobsState: getImageJobsState, recoverPhoto: recoverPhoto, getContext: getContext, getActiveEditionPage: getActiveEditionPage, setContext: setContext, getPhotoDestinations: getPhotoDestinations, createPhotoCategory: createPhotoCategory, resolveEditionTemplate: resolveEditionTemplate, openEditionFolder: openEditionFolder, openPhotoDestination: openPhotoDestination};\n    global.OasisBridge.getIdleSnapshot = getIdleSnapshot;\n    global.OasisBridge.toolsQuery = toolsQuery;\n}(window));\n",
+            "link": "excerpts/press/expanded/bridge-js-390.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "actualizarDestinos",
+        "title": "Actualizar carpetas de fotos",
+        "group": "Fotografía",
+        "flow": "Solicita destinos y aplica la respuesta solo al contexto vigente.",
+        "steps": [
+          {
+            "label": "Actualización",
+            "path": "cep/client/js/app.js",
+            "start": 1033,
+            "end": 1061,
+            "code": "    }\n\n    function actualizarDestinos(preferredDestination, preservedFeedback) {\n        var current = global.OasisState.get();\n        var destination = typeof preferredDestination === \"string\" ? preferredDestination : (current.selectedDestination || \"Edición\");\n        var expectedDate = current.workingDate;\n        var expectedMedium = current.medium;\n        var requestGeneration = contextGeneration;\n\n        if (!preservedFeedback) global.OasisState.set({statusMain: \"Consultando\", lastAction: \"Actualizando carpetas\"});\n        global.OasisBridge.getPhotoDestinations(function (context) {\n            var latest = global.OasisState.get();\n            if (requestGeneration !== contextGeneration || latest.workingDate !== expectedDate || latest.medium !== expectedMedium) return;\n            if (preservedFeedback && preservedFeedback.imageJobs &&\n                latest.imageJobs && latest.imageJobs.hasPending === true &&\n                preservedFeedback.imageJobs.hasPending !== true) return;\n            if (!context || !context.date) {\n                global.OasisState.set(preservedFeedback || {statusMain: \"Error de contexto\", lastAction: \"No se pudieron actualizar las carpetas\"});\n                return;\n            }\n            if (!applyDestinationContext(context, destination, expectedDate, expectedMedium, requestGeneration, preservedFeedback && preservedFeedback.statusMain)) return;\n            global.OasisState.set(preservedFeedback || {lastAction: \"Carpetas actualizadas\"});\n        });\n    }\n\n    function nuevaCategoria() {\n        var current;\n        var name;\n        var expectedDate;",
+            "link": "excerpts/press/expanded/app-js-1033.txt",
+            "removed": 0
+          },
+          {
+            "label": "Contexto y selección",
+            "path": "cep/client/js/app.js",
+            "start": 1016,
+            "end": 1042,
+            "code": "    }\n\n    function applyDestinationContext(context, preferredDestination, expectedDate, expectedMedium, requestGeneration, preservedStatusMain) {\n        if (!contextResponseIsCurrent(context, expectedDate, expectedMedium, requestGeneration)) return false;\n        var selectedDestination = destinationExists(context, preferredDestination) ? preferredDestination : \"Edición\";\n\n        global.OasisState.set({\n            context: context,\n            editionCreated: context.editionCreated === true,\n            photosStatus: context.photosExists ? \"Fotos encontradas\" : \"Fotos no encontradas\",\n            editionStatus: context.editionCreated === true ? \"Edición creada\" : \"Edición sin crear\",\n            categories: context.categories instanceof Array ? context.categories : [],\n            selectedDestination: selectedDestination,\n            statusMain: preservedStatusMain || \"Listo\",\n            activeEditionPage: context.activeEditionPage\n        });\n        return true;\n    }\n\n    function actualizarDestinos(preferredDestination, preservedFeedback) {\n        var current = global.OasisState.get();\n        var destination = typeof preferredDestination === \"string\" ? preferredDestination : (current.selectedDestination || \"Edición\");\n        var expectedDate = current.workingDate;\n        var expectedMedium = current.medium;\n        var requestGeneration = contextGeneration;\n\n        if (!preservedFeedback) global.OasisState.set({statusMain: \"Consultando\", lastAction: \"Actualizando carpetas\"});",
+            "link": "excerpts/press/expanded/app-js-1016.txt",
+            "removed": 0
+          },
+          {
+            "label": "Puente",
+            "path": "cep/client/js/bridge.js",
+            "start": 378,
+            "end": 392,
+            "code": "        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.setContext ? $.global.OasisPressToolsAPI.setContext('\" + quoteScriptString(date) + \"','\" + quoteScriptString(medium || \"ED\") + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function getPhotoDestinations(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getPhotoDestinations ? $.global.OasisPressToolsAPI.getPhotoDestinations() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function createPhotoCategory(name, parentRelativePath, callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.createPhotoCategory ? $.global.OasisPressToolsAPI.createPhotoCategory('\" + quoteScriptString(name) + \"','\" + quoteScriptString(parentRelativePath || \"Edición\") + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function resolveEditionTemplate(date, callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.resolveEditionTemplate ? $.global.OasisPressToolsAPI.resolveEditionTemplate('\" + quoteScriptString(date) + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function openEditionFolder(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.openEditionFolder ? $.global.OasisPressToolsAPI.openEditionFolder() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", callback);\n    }\n    function openPhotoDestination(workingDate, medium, relativePath, callback) {",
+            "link": "excerpts/press/expanded/bridge-js-378.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "nuevaCategoria",
+        "title": "Nueva carpeta de fotos",
+        "group": "Fotografía",
+        "flow": "Validación y creación de la categoría fotográfica mediante el host.",
+        "steps": [
+          {
+            "label": "Validación CEP",
+            "path": "cep/client/js/app.js",
+            "start": 1056,
+            "end": 1099,
+            "code": "    }\n\n    function nuevaCategoria() {\n        var current;\n        var name;\n        var expectedDate;\n        var expectedMedium;\n        var requestGeneration;\n        current = global.OasisState.get();\n        expectedDate = current.workingDate;\n        expectedMedium = current.medium;\n        requestGeneration = contextGeneration;\n        name = current.medium === \"LM\" ? \"TRATADAS\" : global.prompt(\"Nombre de la nueva carpeta:\", \"\");\n        if (name === null) return;\n        global.OasisBridge.createPhotoCategory(name, current.selectedDestination, function (result) {\n            var response = result;\n            if (!response || response.ok !== true) {\n                global.OasisState.set({statusMain: \"No creada\", lastAction: response && response.error ? response.error : result});\n                return;\n            }\n            global.OasisBridge.getPhotoDestinations(function (context) {\n                if (!context || !context.date) context = response.context;\n                if (context && context.date) {\n                    if (!applyDestinationContext(context, response.relativePath, expectedDate, expectedMedium, requestGeneration)) return;\n                    global.OasisState.set({lastAction: current.medium === \"LM\" ? (response.alreadyExists ? \"TRATADAS ya existe\" : \"TRATADAS creada\") : \"Categoría creada\"});\n                } else {\n                    global.OasisState.set({statusMain: \"Error de contexto\", lastAction: current.medium === \"LM\" ? \"TRATADAS resuelta, contexto no actualizado\" : \"Categoría creada, destinos no actualizados\"});\n                }\n            });\n        });\n    }\n\n    function onDestinationChange(value) {\n        global.OasisState.set({selectedDestination: value, lastAction: \"Destino \" + value});\n    }\n\n    function relativePathIsValid(relativePath) {\n        var segments;\n        var i;\n        var segment;\n\n        if (relativePath === \"Edición\") return true;\n        if (typeof relativePath !== \"string\" || !relativePath) return false;\n        if (/^[\\\\\\/]/.test(relativePath) || /^[A-Za-z]:/.test(relativePath) || /[\\\\]/.test(relativePath)) return false;",
+            "link": "excerpts/press/expanded/app-js-1056.txt",
+            "removed": 0
+          },
+          {
+            "label": "Puente",
+            "path": "cep/client/js/bridge.js",
+            "start": 381,
+            "end": 397,
+            "code": "        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getPhotoDestinations ? $.global.OasisPressToolsAPI.getPhotoDestinations() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function createPhotoCategory(name, parentRelativePath, callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.createPhotoCategory ? $.global.OasisPressToolsAPI.createPhotoCategory('\" + quoteScriptString(name) + \"','\" + quoteScriptString(parentRelativePath || \"Edición\") + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function resolveEditionTemplate(date, callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.resolveEditionTemplate ? $.global.OasisPressToolsAPI.resolveEditionTemplate('\" + quoteScriptString(date) + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    function openEditionFolder(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.openEditionFolder ? $.global.OasisPressToolsAPI.openEditionFolder() : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", callback);\n    }\n    function openPhotoDestination(workingDate, medium, relativePath, callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.openPhotoDestination ? $.global.OasisPressToolsAPI.openPhotoDestination('\" + quoteScriptString(workingDate) + \"','\" + quoteScriptString(medium) + \"','\" + quoteScriptString(relativePath || \"Edición\") + \"') : '{\\\\\\\"error\\\\\\\":\\\\\\\"OASIS_API_MISSING\\\\\\\"}'\", jsonCallback(callback));\n    }\n    global.OasisBridge = {ping: ping, getStatus: getStatus, startReview: startReview, startCommand: startCommand, startCreateEdition: startCreateEdition, startAdjustEdition: startAdjustEdition, getEditionDialogDefaults: getEditionDialogDefaults, startDispatchProbe: startDispatchProbe, getEditionTask: getEditionTask, requestCancelOperation: requestCancelOperation, releaseOperationState: releaseOperationState, openPhotoAction: openPhotoAction, getImageJobsState: getImageJobsState, recoverPhoto: recoverPhoto, getContext: getContext, getActiveEditionPage: getActiveEditionPage, setContext: setContext, getPhotoDestinations: getPhotoDestinations, createPhotoCategory: createPhotoCategory, resolveEditionTemplate: resolveEditionTemplate, openEditionFolder: openEditionFolder, openPhotoDestination: openPhotoDestination};\n    global.OasisBridge.getIdleSnapshot = getIdleSnapshot;\n    global.OasisBridge.toolsQuery = toolsQuery;",
+            "link": "excerpts/press/expanded/bridge-js-381.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "cancelarTrabajosImagen",
+        "title": "Cancelar trabajos imagen",
+        "group": "Fotografía",
+        "flow": "Control de cancelación y actualización de estados de operaciones de imagen.",
+        "steps": [
+          {
+            "label": "Solicitud de cancelación",
+            "path": "cep/client/js/app.js",
+            "start": 1167,
+            "end": 1210,
+            "code": "    }\n\n    function cancelImageJobs() {\n        var current = global.OasisState.get();\n        if (current.imageCancellationInFlight === true) return;\n        global.OasisState.set({imageCancellationInFlight: true, statusMain: \"Cancelando…\", lastAction: \"Cancelando operación…\"});\n        global.OasisBridge.startCommand(\"cancelarTrabajosImagen\", function (rawResult) {\n            global.OasisState.set({lastRawResult: rawResult});\n            var result = null;\n            try { result = JSON.parse(String(rawResult || \"\")); } catch (errorCancelResult) {}\n            if (result && result.after) global.OasisState.set({imageCancellation: result.after});\n            refreshImageCancellationState(function (jobsResult) {\n                var pending = !!(jobsResult && jobsResult.imageCancellation && Number(jobsResult.imageCancellation.cancelPending || 0) > 0);\n                global.OasisState.set({imageCancellationInFlight: pending});\n                if (jobsResult && jobsResult.ok === true && jobsResult.photos &&\n                    (Number(jobsResult.photos.total || 0) > 0)) {\n                    // Mantener APP.jobs como fuente de verdad tras cancelar.\n                    global.OasisState.set(getImageJobsFeedback(jobsResult.photos, jobsResult.hasPending === true));\n                }\n                if (result && result.ok === true) {\n                    global.OasisState.set(getImageCancellationFeedback(pending ? \"cancelRequested\" : (result.outcome === \"cancelRequested\" ? \"photoCancelled\" : result.outcome)));\n                    if (pending) startImageJobsWatch();\n                    else if (jobsResult && jobsResult.hasPending !== true && !(jobsResult.imageCancellation && jobsResult.imageCancellation.bnActive)) stopImageJobsWatch();\n                } else {\n                    global.OasisState.set({imageCancellationInFlight: false});\n                    global.OasisState.set({statusMain: \"Error\", lastAction: \"No se pudo cancelar el trabajo de imagen\"});\n                }\n            });\n        });\n    }\n\n    function getImageJobsFeedback(photos, hasPending) {\n        var jobs = photos || {};\n        var status = String(jobs.latestStatus || \"IDLE\").toUpperCase();\n        var pending = hasPending === true || jobs.hasPending === true || Number(jobs.pending || 0) > 0;\n        var total = Number(jobs.totalRelevant || jobs.total || 0);\n        var current = Number(jobs.current || 0);\n        var detail = String(jobs.latestMessage || \"\");\n        var counter = \"\";\n        var feedback = {\n            statusMain: \"Listo\",\n            queue: \"-\",\n            lastAction: detail || \"Sin trabajos fotográficos pendientes\",\n            imageJobs: jobs",
+            "link": "excerpts/press/expanded/app-js-1167.txt",
+            "removed": 0
+          },
+          {
+            "label": "Estado de trabajos",
+            "path": "cep/client/js/app.js",
+            "start": 1151,
+            "end": 1172,
+            "code": "    }\n\n    function refreshImageCancellationState(callback) {\n        global.OasisBridge.getImageJobsState(function (result) {\n            applyImageCancellationState(result);\n            if (callback) callback(result);\n        });\n    }\n\n    function getImageCancellationFeedback(outcome) {\n        if (outcome === \"cancelRequested\") return {statusMain: \"Cancelando…\", lastAction: \"Cancelando operación…\"};\n        if (outcome === \"photoCancelled\") return {statusMain: \"Cancelado\", lastAction: \"Operación cancelada.\"};\n        if (outcome === \"qfCancelled\") return {statusMain: \"Cancelado\", lastAction: \"Quitar fondo cancelado\"};\n        if (outcome === \"blockedBusy\") return {statusMain: \"Rechazado\", lastAction: \"OasisPressTools está ocupado\"};\n        if (outcome === \"nothingToCancel\") return {statusMain: \"Listo\", lastAction: \"No hay una operación de fotografía activa.\"};\n        return {statusMain: \"Listo\", lastAction: \"Cancelación omitida\"};\n    }\n\n    function cancelImageJobs() {\n        var current = global.OasisState.get();\n        if (current.imageCancellationInFlight === true) return;\n        global.OasisState.set({imageCancellationInFlight: true, statusMain: \"Cancelando…\", lastAction: \"Cancelando operación…\"});",
+            "link": "excerpts/press/expanded/app-js-1151.txt",
+            "removed": 0
           }
         ]
       },
@@ -866,61 +1271,135 @@ export const projects = [
             "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-14569.txt",
             "removed": 2
           }
-        ]
+        ],
+        "group": "Herramientas"
       },
       {
-        "key": "compartirPagina",
-        "title": "Compartir página",
-        "flow": "CEP → motor de intercambio de páginas.",
+        "key": "rutasCEP",
+        "title": "Rutas actuales",
+        "group": "Herramientas",
+        "flow": "Consulta de configuración de destinos; el portafolio no muestra rutas institucionales.",
         "steps": [
           {
-            "label": "Preparación",
-            "path": "OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx",
-            "start": 8341,
-            "end": 8382,
-            "code": "    // ============================================================\n\n    function prepararCompartirPagina() {\n\n        if (app.documents.length === 0) {\n            alert(\n                \"Abre la página que deseas compartir.\"\n            );\n            return;\n        }\n\n        var documento = app.activeDocument;\n\n        if (!documento.saved) {\n            alert(\n                \"Primero guarda el documento actual.\"\n            );\n            return;\n        }\n\n        var config = obtenerCarpetasConfiguradas();\n\n        if (!carpetasCompletas(config)) {\n\n            var configurar = confirm(\n                \"Faltan las carpetas ED, CN o LM.\\r\\r\" +\n                \"¿Configurarlas ahora?\"\n            );\n\n            if (!configurar) {\n                return;\n            }\n\n            if (!configurarCarpetasEdiciones()) {\n                return;\n            }\n\n            config = obtenerCarpetasConfiguradas();\n        }\n\n        var datosOrigen = analizarNombrePagina(\n            documento.name",
-            "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-8341.txt",
+            "label": "Presentación de rutas",
+            "path": "cep/client/js/tools.js",
+            "start": 92,
+            "end": 113,
+            "code": "        if (input.focus) input.focus();\n    }\n    function routesDetail(r) {\n        return \"Medio: \" + r.medium + \"\\nFecha: \" + r.date +\n            \"\\n\\nEdición\\n\" + (r.editionPath || \"Ruta no resuelta\") + \"\\n\" + (r.editionAvailable ? \"Disponible\" : \"No disponible\") +\n            \"\\n\\nFotografía\\n\" + (r.photosPath || \"Ruta no resuelta\") + \"\\nResolución: \" + (r.resolution || \"No verificada\") +\n            \"\\n\" + (r.photosAvailable ? \"Disponible\" : \"No disponible\") +\n            (r.medium === \"LM\" ? \"\\nTRATADAS: \" + (r.treated ? \"Resuelta\" : \"No resuelta\") : \"\") +\n            (r.candidates && r.candidates.length ? \"\\nCandidatas: \" + r.candidates.join(\"\\n\") : \"\") +\n            \"\\n\\nDestino: \" + (r.destination || \"Edición\") + \"\\n\" + (r.destinationPath || \"No resuelto\") +\n            \"\\n\" + (r.destinationAvailable ? \"Disponible\" : \"No disponible\") + (r.destinationError ? \"\\n\" + r.destinationError : \"\");\n    }\n    function queryView(kind) {\n        var snapshot = global.OasisState.get(), key = contextKey(snapshot), token;\n        show(kind === \"routes\" ? \"Rutas actuales\" : \"Diagnóstico\", \"Consultando\", kind === \"diagnostic\" ?\n            \"Contexto · Consultando\\nEdición · Consultando\\nFotografía · Consultando\\nPhotoshop · Consultando\\nHelper · Consultando\\nQuitar fondo · Consultando\\nPDF · Consultando\\nMotor · Consultando\" : \"Resolviendo contexto actual…\", kind);\n        token = generation;\n        global.OasisBridge.toolsQuery(kind, snapshot, function (r) {\n            if (!isView(kind, token)) return;\n            if (contextKey(global.OasisState.get()) !== key) { queryView(kind); return; }\n            if (!r || r.medium !== snapshot.medium || r.date !== snapshot.workingDate || r.level === \"error\") {\n                text(el(\"result-detail-summary\"), \"Error de consulta\");",
+            "link": "excerpts/press/expanded/tools-js-92.txt",
             "removed": 0
           },
           {
-            "label": "Ejecución",
-            "path": "OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx",
-            "start": 8415,
-            "end": 8466,
-            "code": "    }\n\n    function compartirPaginaEnDestinos(\n        documentoOrigen,\n        datosOrigen,\n        destinos,\n        configuracion\n    ) {\n\n        var paginaOrigen =\n            obtenerPaginaActivaDocumento(\n                documentoOrigen,\n                datosOrigen.pagina\n            );\n\n        if (\n            paginaOrigen === null ||\n            !paginaOrigen.isValid\n        ) {\n            alert(\n                \"No se pudo determinar la página activa del documento origen.\"\n            );\n            return;\n        }\n\n        var capaOrigen =\n            obtenerCapaTrabajo(\n                documentoOrigen\n            );\n\n        if (\n            capaOrigen === null ||\n            !capaOrigen.isValid\n        ) {\n            alert(\n                \"No se encontró una capa editable para copiar.\\\\r\\\\r\" +\n                \"OasisPressTools busca primero Capa 1 y evita capas de avisos.\"\n            );\n            return;\n        }\n\n        var objetosOrigen =\n            obtenerObjetosDentroPagina(\n                paginaOrigen,\n                capaOrigen\n            );\n\n        var posicionRelativaOrigen =\n            obtenerPosicionRelativaContenido(\n                objetosOrigen,\n                paginaOrigen\n            );",
-            "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-8415.txt",
+            "label": "Consulta",
+            "path": "cep/client/js/tools.js",
+            "start": 102,
+            "end": 128,
+            "code": "            \"\\n\" + (r.destinationAvailable ? \"Disponible\" : \"No disponible\") + (r.destinationError ? \"\\n\" + r.destinationError : \"\");\n    }\n    function queryView(kind) {\n        var snapshot = global.OasisState.get(), key = contextKey(snapshot), token;\n        show(kind === \"routes\" ? \"Rutas actuales\" : \"Diagnóstico\", \"Consultando\", kind === \"diagnostic\" ?\n            \"Contexto · Consultando\\nEdición · Consultando\\nFotografía · Consultando\\nPhotoshop · Consultando\\nHelper · Consultando\\nQuitar fondo · Consultando\\nPDF · Consultando\\nMotor · Consultando\" : \"Resolviendo contexto actual…\", kind);\n        token = generation;\n        global.OasisBridge.toolsQuery(kind, snapshot, function (r) {\n            if (!isView(kind, token)) return;\n            if (contextKey(global.OasisState.get()) !== key) { queryView(kind); return; }\n            if (!r || r.medium !== snapshot.medium || r.date !== snapshot.workingDate || r.level === \"error\") {\n                text(el(\"result-detail-summary\"), \"Error de consulta\");\n                text(el(\"result-detail-body\"), r && (r.detail || r.message) || \"No se pudo verificar el contexto vigente.\");\n                return;\n            }\n            text(el(\"result-detail-summary\"), kind === \"routes\" ? \"Solo lectura · contexto vigente\" : \"Comprobaciones individuales; no equivalen a salud global\");\n            if (kind === \"routes\") text(el(\"result-detail-body\"), routesDetail(r));\n            else {\n                var lines = [], checks = r.checks || [], i;\n                for (i = 0; i < checks.length; i += 1) lines.push(checks[i].name + \" · \" + (states[checks[i].state] || \"No verificado\") + \"\\n\" + checks[i].detail);\n                text(el(\"result-detail-body\"), lines.length ? lines.join(\"\\n\\n\") : \"No verificado · El motor no devolvió comprobaciones.\");\n            }\n        });\n    }\n    function applyRecovery(r) {\n        if (recoveryPending) return;\n        recovery = r && typeof r.motor === \"boolean\" && typeof r.ticket === \"boolean\" ? r : null;",
+            "link": "excerpts/press/expanded/tools-js-102.txt",
+            "removed": 0
+          },
+          {
+            "label": "Puente",
+            "path": "cep/client/js/bridge.js",
+            "start": 284,
+            "end": 304,
+            "code": "    }\n\n    function toolsQuery(kind, snapshot, callback, ticket) {\n        snapshot = snapshot || {};\n        var args = [kind, snapshot.workingDate || \"\", snapshot.medium || \"\", snapshot.selectedDestination || \"Edición\", ticket || \"\"];\n        var i, quoted = [];\n        for (i = 0; i < args.length; i += 1) quoted.push(\"'\" + quoteScriptString(args[i]) + \"'\");\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.toolsQuery ? $.global.OasisPressToolsAPI.toolsQuery(\" + quoted.join(\",\") + \") : '{}'\", function (raw) {\n            // Este contrato devuelve JSON literal; no decodificar '%' en rutas/nombres.\n            var result = null;\n            if (/^OASIS_/.test(raw)) { callback({ok: false, error: raw}); return; }\n            try { result = JSON.parse(raw); } catch (errorToolsJSON) {}\n            callback(result);\n        });\n    }\n\n    function ping(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.ping ? $.global.OasisPressToolsAPI.ping() : 'OASIS_API_MISSING'\", callback);\n    }\n    function getStatus(callback) {\n        evalScript(\"$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getStatus ? $.global.OasisPressToolsAPI.getStatus() : 'OASIS_API_MISSING'\", callback);",
+            "link": "excerpts/press/expanded/bridge-js-284.txt",
             "removed": 0
           }
         ]
       },
       {
-        "key": "traerPagina",
-        "title": "Traer página",
-        "flow": "Motor de recuperación entre ediciones.",
+        "key": "preferenciasCEP",
+        "title": "Preferencias",
+        "group": "Herramientas",
+        "flow": "Interfaz de preferencias y guardado del perfil de operador.",
         "steps": [
           {
-            "label": "Motor",
-            "path": "OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx",
-            "start": 16211,
-            "end": 16282,
-            "code": "    }\n\n    function jvTraerPaginaAvanzado(configOpcional, feedback) {\n        if (app.documents.length === 0) {\n            jvTransferNotificar(feedback, \"No hay documento destino abierto.\", \"No hay documento abierto\", \"error\");\n            return;\n        }\n\n        var destinoDoc = app.activeDocument;\n        if (!destinoDoc.saved) {\n            jvTransferNotificar(feedback, \"Primero guarda el documento destino.\", \"Guarda el documento destino\", \"warning\");\n            return;\n        }\n\n        var config = configOpcional || obtenerCarpetasConfiguradas();\n        var mediosFuente = [\"ED\",\"CN\",\"LM\"];\n        if (configOpcional) {\n            mediosFuente = [];\n            if (config.ED && config.ED.exists) mediosFuente.push(\"ED\");\n            if (config.CN && config.CN.exists) mediosFuente.push(\"CN\");\n            if (config.LM && config.LM.exists) mediosFuente.push(\"LM\");\n            if (mediosFuente.length === 0) {\n                jvTransferNotificar(feedback, \"No hay carpetas de edición disponibles para la fecha CEP seleccionada.\", \"Origen no disponible\", \"error\");\n                return;\n            }\n        } else if (!carpetasCompletas(config)) {\n            jvTransferNotificar(feedback, \"Configura primero las carpetas ED, CN y LM.\", \"Carpetas no configuradas\", \"warning\");\n            return;\n        }\n\n        var medioFuente = jvElegirMedioUno(\n            mediosFuente,\n            \"Traer desde\"\n        );\n        if (medioFuente === null) {\n            return;\n        }\n\n        var paginaFuenteInfo = jvElegirPaginaMedio(\n            medioFuente,\n            config[medioFuente],\n            \"Página que deseas traer\",\n            feedback\n        );\n        if (paginaFuenteInfo === null) {\n            return;\n        }\n\n        var fuenteDoc = buscarDocumentoAbierto(\n            paginaFuenteInfo.archivo\n        );\n        var abiertoFuente = false;\n\n        if (fuenteDoc === null) {\n            fuenteDoc = app.open(\n                paginaFuenteInfo.archivo\n            );\n            abiertoFuente = true;\n        }\n\n        var paginaFuente = obtenerPaginaPorNumero(\n            fuenteDoc,\n            paginaFuenteInfo.pagina\n        );\n\n        if (!paginaFuente) {\n            if (abiertoFuente) {\n                fuenteDoc.close(SaveOptions.NO);\n            }\n            jvTransferNotificar(feedback, \"No se encontró la página dentro del archivo origen.\", \"Página no encontrada\", \"error\");\n            return;\n        }",
-            "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-16211.txt",
+            "label": "Pantalla de preferencias",
+            "path": "cep/client/js/tools.js",
+            "start": 56,
+            "end": 104,
+            "code": "        if (result.detail) show(\"Exportar PDF por páginas\", result.message, result.detail, \"pdf-result\");\n    }\n    function preferences() {\n        profile = readProfile();\n        show(\"Preferencias\", \"Nombre del usuario / operador\", \"\", \"preferences\");\n        var body = el(\"result-detail-body\"), label = document.createElement(\"label\"), input = document.createElement(\"input\");\n        var save = document.createElement(\"button\"), status = document.createElement(\"p\");\n        label.className = \"tools-modal-field\";\n        text(label, \"Nombre\");\n        input.id = \"tools-user-name\";\n        input.type = \"text\";\n        input.maxLength = 100;\n        input.value = profile.name || \"\";\n        label.setAttribute(\"for\", input.id);\n        label.appendChild(input);\n        body.appendChild(label);\n        save.type = \"button\";\n        save.className = \"button tools-modal-action\";\n        text(save, \"Guardar\");\n        status.setAttribute(\"role\", \"status\");\n        status.setAttribute(\"aria-live\", \"polite\");\n        body.appendChild(save);\n        body.appendChild(status);\n        save.onclick = function () {\n            var next = readProfile(), name = normalizeName(input.value), serialized;\n            next.name = name;\n            try {\n                serialized = JSON.stringify(next);\n                global.localStorage.setItem(KEY, serialized);\n                if (global.localStorage.getItem(KEY) !== serialized) throw new Error(\"Persistencia no confirmada\");\n                profile = next;\n                input.value = name;\n                renderOperator();\n                text(status, \"Preferencias guardadas\");\n            } catch (errorSave) { text(status, \"No se pudo guardar el nombre en este equipo.\"); }\n        };\n        if (input.focus) input.focus();\n    }\n    function routesDetail(r) {\n        return \"Medio: \" + r.medium + \"\\nFecha: \" + r.date +\n            \"\\n\\nEdición\\n\" + (r.editionPath || \"Ruta no resuelta\") + \"\\n\" + (r.editionAvailable ? \"Disponible\" : \"No disponible\") +\n            \"\\n\\nFotografía\\n\" + (r.photosPath || \"Ruta no resuelta\") + \"\\nResolución: \" + (r.resolution || \"No verificada\") +\n            \"\\n\" + (r.photosAvailable ? \"Disponible\" : \"No disponible\") +\n            (r.medium === \"LM\" ? \"\\nTRATADAS: \" + (r.treated ? \"Resuelta\" : \"No resuelta\") : \"\") +\n            (r.candidates && r.candidates.length ? \"\\nCandidatas: \" + r.candidates.join(\"\\n\") : \"\") +\n            \"\\n\\nDestino: \" + (r.destination || \"Edición\") + \"\\n\" + (r.destinationPath || \"No resuelto\") +\n            \"\\n\" + (r.destinationAvailable ? \"Disponible\" : \"No disponible\") + (r.destinationError ? \"\\n\" + r.destinationError : \"\");\n    }\n    function queryView(kind) {",
+            "link": "excerpts/press/expanded/tools-js-56.txt",
             "removed": 0
           }
         ]
       },
       {
-        "key": "eliminarAsignaciones",
-        "title": "Eliminar asignaciones",
-        "flow": "Validación y retirada de asignaciones del documento.",
+        "key": "diagnosticoSistema",
+        "title": "Diagnóstico",
+        "group": "Herramientas",
+        "flow": "Consulta del entorno de ejecución y presentación del diagnóstico.",
         "steps": [
           {
-            "label": "Motor",
+            "label": "Consulta CEP",
+            "path": "cep/client/js/tools.js",
+            "start": 102,
+            "end": 138,
+            "code": "            \"\\n\" + (r.destinationAvailable ? \"Disponible\" : \"No disponible\") + (r.destinationError ? \"\\n\" + r.destinationError : \"\");\n    }\n    function queryView(kind) {\n        var snapshot = global.OasisState.get(), key = contextKey(snapshot), token;\n        show(kind === \"routes\" ? \"Rutas actuales\" : \"Diagnóstico\", \"Consultando\", kind === \"diagnostic\" ?\n            \"Contexto · Consultando\\nEdición · Consultando\\nFotografía · Consultando\\nPhotoshop · Consultando\\nHelper · Consultando\\nQuitar fondo · Consultando\\nPDF · Consultando\\nMotor · Consultando\" : \"Resolviendo contexto actual…\", kind);\n        token = generation;\n        global.OasisBridge.toolsQuery(kind, snapshot, function (r) {\n            if (!isView(kind, token)) return;\n            if (contextKey(global.OasisState.get()) !== key) { queryView(kind); return; }\n            if (!r || r.medium !== snapshot.medium || r.date !== snapshot.workingDate || r.level === \"error\") {\n                text(el(\"result-detail-summary\"), \"Error de consulta\");\n                text(el(\"result-detail-body\"), r && (r.detail || r.message) || \"No se pudo verificar el contexto vigente.\");\n                return;\n            }\n            text(el(\"result-detail-summary\"), kind === \"routes\" ? \"Solo lectura · contexto vigente\" : \"Comprobaciones individuales; no equivalen a salud global\");\n            if (kind === \"routes\") text(el(\"result-detail-body\"), routesDetail(r));\n            else {\n                var lines = [], checks = r.checks || [], i;\n                for (i = 0; i < checks.length; i += 1) lines.push(checks[i].name + \" · \" + (states[checks[i].state] || \"No verificado\") + \"\\n\" + checks[i].detail);\n                text(el(\"result-detail-body\"), lines.length ? lines.join(\"\\n\\n\") : \"No verificado · El motor no devolvió comprobaciones.\");\n            }\n        });\n    }\n    function applyRecovery(r) {\n        if (recoveryPending) return;\n        recovery = r && typeof r.motor === \"boolean\" && typeof r.ticket === \"boolean\" ? r : null;\n        if (el(\"tools-recovery\")) el(\"tools-recovery\").hidden = !(recovery && (recovery.motor || recovery.ticket));\n    }\n\n    function refreshRecovery(callback) {\n        if (callback) recoveryWaiter = callback;\n        if (recoveryPending) return;\n        recoveryPending = true;\n        global.OasisBridge.toolsQuery(\"recovery\", {}, function (r) {\n            recoveryPending = false;\n            applyRecovery(r);",
+            "link": "excerpts/press/expanded/tools-js-102.txt",
+            "removed": 0
+          },
+          {
+            "label": "Diagnóstico contextual",
             "path": "OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx",
-            "start": 13667,
-            "end": 13733,
-            "code": "    }\n\n    function jvEliminarAsignacionesDocumento(feedback) {\n\n        if (app.documents.length === 0) {\n            jvAssignmentsNotificar(feedback, \"error\", \"No hay documento abierto\", \"No hay ningún documento abierto.\");\n            return;\n        }\n\n        var doc = app.activeDocument;\n\n        var confirmar = confirm(\n            \"Se eliminarán las asignaciones y todos los vínculos \" +\n            \"de InCopy del documento activo.\\r\\r\" +\n            \"Los archivos ICMA de la carpeta se eliminarán.\\r\" +\n            \"Los archivos ICML se conservarán físicamente como respaldo, \" +\n            \"pero quedarán desvinculados de InDesign.\\r\\r\" +\n            \"El contenido visual del diseño se conservará.\\r\\r\" +\n            \"¿Continuar?\"\n        );\n\n        if (!confirmar) {\n            if (feedback) jvAssignmentsNotificar(feedback, \"cancelled\", \"Operación cancelada\");\n            return;\n        }\n\n        var archivosICMA = [];\n        var archivosICML = [];\n        var i;\n        var s;\n\n        /*\n            PASO 1\n            Registrar las rutas ANTES de modificar el documento.\n\n            - ICMA: se eliminarán físicamente después de que el\n              documento haya quedado limpio y se haya guardado.\n            - ICML: se conservarán físicamente como respaldo.\n        */\n\n        for (\n            i = 0;\n            i < doc.assignments.length;\n            i++\n        ) {\n\n            try {\n                var asignacion =\n                    doc.assignments[i];\n\n                try {\n                    if (\n                        asignacion.filePath\n                    ) {\n                        var archivoAsignacion = new File(\n                            asignacion.filePath\n                        );\n\n                        if (/\\.icma$/i.test(String(archivoAsignacion.name))) {\n                            archivosICMA.push(\n                                archivoAsignacion\n                            );\n                        }\n                    }\n                } catch (errorRutaAsignacion) {\n                }\n",
-            "link": "excerpts/press/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-13667.txt",
+            "start": 6597,
+            "end": 6633,
+            "code": "    }\n\n    function jvToolsDiagnostic(date, medium, destination) {\n        var r, routeFailure = \"\", checks = [], spec = \"\", helper = null, helperAvailable = false, helperFailure = \"\", preset = false, i;\n        function add(name, state, detail) { checks.push({name: name, state: state, detail: String(detail || \"\")}); }\n        try { r = jvToolsRoutes(date, medium, destination); }\n        catch (routeError) {\n            routeFailure = obtenerMensajeError(routeError);\n            r = {medium: medium, date: date, resolution: \"error\", destinationError: routeFailure};\n        }\n        add(\"Contexto\", jvCEPDate(date) && /^(ED|CN|LM)$/.test(medium) ? \"correct\" : \"error\", medium + \" · \" + date);\n        add(\"Edición\", routeFailure ? \"error\" : r.editionAvailable ? \"correct\" : \"attention\", routeFailure || r.editionPath || \"Ruta no resuelta\");\n        add(\"Fotografía\", routeFailure ? \"error\" : r.destinationAvailable ? \"correct\" : \"attention\",\n            (r.destinationPath || r.photosPath || \"Ruta no resuelta\") + \" · \" + r.resolution + (r.destinationError ? \" · \" + r.destinationError : \"\") +\n            (typeof JV_COLOCAR_FOTO !== \"undefined\" ? \" · Módulo accesible; actividad del watcher no comprobada.\" : \" · Módulo no comprobado.\"));\n        try { spec = BridgeTalk.getSpecifier(\"photoshop\") || \"\"; } catch (psError) {}\n        add(\"Photoshop\", \"unverified\", spec ? \"Instalación detectada: \" + spec + \". Respuesta BridgeTalk no comprobada.\" : \"Disponibilidad no comprobada.\");\n        try { helper = JV_COLOCAR_FOTO.getHelperFile(); helperAvailable = !!(helper && helper.exists); }\n        catch (helperError) { helperFailure = obtenerMensajeError(helperError); }\n        add(\"Helper\", helperFailure ? \"error\" : helperAvailable ? \"correct\" : \"attention\", helperFailure || (helper ? helper.fsName : \"Helper no localizado\"));\n        add(\"Quitar fondo\", \"unverified\", \"Servicio no sondeado; la existencia de una cola no demuestra respuesta.\");\n        try { for (i = 0; i < app.pdfExportPresets.length; i++) if (String(app.pdfExportPresets[i].name).toLowerCase() === \"ctp2\") preset = true; }\n        catch (presetError) { add(\"PDF\", \"error\", obtenerMensajeError(presetError)); }\n        if (!checks.length || checks[checks.length - 1].name !== \"PDF\") add(\"PDF\", preset ? \"correct\" : \"attention\", preset ? \"Preset ctp2 disponible\" : \"Preset ctp2 no encontrado\");\n        add(\"Motor\", $.global.OasisPressToolsAPI ? \"correct\" : \"error\", \"API cargada · \" + JVPRESS_VERSION + \" · \" + OASIS_UI_BUILD);\n        return {medium: r.medium, date: r.date, checks: checks};\n    }\n\n    function jvToolsRecover(kind, expectedTicket) {\n        var state = jvToolsRecoveryState();\n        if (kind === \"motor\" && state.motor) {\n// [línea omitida: revisión de seguridad]\n            if (!jvToolsRecoveryState().motor) return {level: \"rejected\", message: \"El bloqueo ya no requiere recuperación\"};\n            jvForzarDesbloqueo(false);\n            return {level: \"success\", message: \"Motor desbloqueado\"};\n        }\n        if (kind === \"ticket\" && state.ticket && state.ticketId === String(expectedTicket || \"\")) {",
+            "link": "excerpts/press/expanded/OasisPressTools_v9-0_FINAL_C24_FUENTE-jsx-6597.txt",
+            "removed": 1
+          }
+        ]
+      },
+      {
+        "key": "acercaDe",
+        "title": "Acerca de",
+        "group": "Herramientas",
+        "flow": "Presentación de la versión del producto e información de ejecución.",
+        "steps": [
+          {
+            "label": "Pantalla de información",
+            "path": "cep/client/js/tools.js",
+            "start": 231,
+            "end": 272,
+            "code": "        body.appendChild(guide);\n    }\n    function aboutView() {\n        var token, version = \"\", runtime = null, versionReady = false, runtimeReady = false;\n        show(\"OasisPressTools\", \"Herramientas de automatización editorial para Adobe InDesign.\", \"Consultando…\", \"about\");\n        appendGuideButton(el(\"result-detail-body\"));\n        token = generation;\n        function render() {\n            var body, metadata, match, build;\n            if (!versionReady || !runtimeReady || !isView(\"about\", token)) return;\n            body = el(\"result-detail-body\");\n            text(body, \"\");\n            function append(tag, value, className, parent) {\n                var node = document.createElement(tag);\n                if (className) node.className = className;\n                text(node, value);\n                (parent || body).appendChild(node);\n                return node;\n            }\n            match = runtime && runtime.ok !== false && runtime.level !== \"error\" &&\n                /^Build cargado:[ \\t]*([^\\r\\n]+)/m.exec(String(runtime.detail || \"\"));\n            build = match ? match[1].replace(/^\\s+|\\s+$/g, \"\") : \"\";\n            metadata = append(\"dl\", \"\", \"tools-about-metadata\");\n            append(\"dt\", \"Versión: \", \"\", metadata);\n            append(\"dd\", version || \"No verificada\", \"\", metadata);\n            append(\"dt\", \"Motor/build interno: \", \"\", metadata);\n            append(\"dd\", build || \"No verificado\", \"\", metadata);\n            append(\"p\", \"OasisPressTools optimiza y automatiza tareas del flujo de producción editorial, integrando herramientas para preparación de ediciones, gestión de páginas, imágenes y procesos de diseño.\", \"tools-about-copy\");\n            append(\"p\", \"Desarrollado para el flujo de producción de Medios Ediasa.\", \"tools-about-copy\");\n            metadata = append(\"div\", \"\", \"tools-about-credits\");\n            append(\"strong\", \"Concepto, diseño y flujo de trabajo: \", \"\", metadata);\n            append(\"span\", \"Josias Villa\", \"\", metadata);\n            append(\"br\", \"\", \"\", metadata);\n            append(\"strong\", \"Desarrollo y asistencia técnica: \", \"\", metadata);\n            append(\"span\", \"OpenAI / ChatGPT\", \"\", metadata);\n            append(\"p\", \"Uso interno de Medios Ediasa.\", \"tools-about-internal\");\n            if (!version || !build) append(\"p\", (!version ? \"No se pudo verificar la versión instalada. \" : \"\") +\n                (!build ? \"No se pudo consultar el build del motor.\" : \"\"), \"tools-about-copy\");\n            appendGuideButton(body);\n        }\n        readProductVersion(function (value) { version = value; versionReady = true; render(); });\n        global.OasisBridge.toolsQuery(\"about\", {}, function (result) { runtime = result; runtimeReady = true; render(); });",
+            "link": "excerpts/press/expanded/tools-js-231.txt",
+            "removed": 0
+          },
+          {
+            "label": "Lectura de versión",
+            "path": "cep/client/js/tools.js",
+            "start": 176,
+            "end": 207,
+            "code": "        });\n    }\n    function readProductVersion(callback) {\n        var request;\n        if (manifestState === \"done\") { callback(manifestVersion); return; }\n        manifestWaiters.push(callback);\n        if (manifestState === \"loading\") return;\n        manifestState = \"loading\";\n        function finish(version) {\n            var waiters, i;\n            if (manifestState !== \"loading\") return;\n            manifestVersion = version || \"\";\n            manifestState = \"done\";\n            waiters = manifestWaiters;\n            manifestWaiters = [];\n            for (i = 0; i < waiters.length; i += 1) waiters[i](manifestVersion);\n        }\n        try {\n            request = new global.XMLHttpRequest();\n            request.open(\"GET\", \"../CSXS/manifest.xml\", true);\n            request.timeout = 5000;\n            request.onerror = request.ontimeout = function () { finish(\"\"); };\n            request.onreadystatechange = function () {\n                var xml, root, version, lists, panels, i;\n                if (request.readyState !== 4) return;\n                try {\n                    // Local file XHR uses status 0; HTTP errors must not become metadata.\n                    if (request.status !== 0 && request.status !== 200) { finish(\"\"); return; }\n                    xml = new global.DOMParser().parseFromString(request.responseText || \"\", \"application/xml\");\n                    root = xml.documentElement;\n                    if (!root || root.nodeName !== \"ExtensionManifest\" || xml.getElementsByTagName(\"parsererror\").length) { finish(\"\"); return; }\n                    version = root.getAttribute(\"ExtensionBundleVersion\") || \"\";",
+            "link": "excerpts/press/expanded/tools-js-176.txt",
+            "removed": 0
+          }
+        ]
+      },
+      {
+        "key": "recuperarHerramientas",
+        "title": "Recuperar estado de herramientas",
+        "group": "Herramientas",
+        "flow": "Consulta de recuperación y presentación de las acciones disponibles.",
+        "steps": [
+          {
+            "label": "Panel de recuperación",
+            "path": "cep/client/js/tools.js",
+            "start": 142,
+            "end": 191,
+            "code": "        });\n    }\n    function recoveryView() {\n        show(\"Recuperación\", \"Consultando estado recuperable\", \"\", \"recovery\");\n        var token = generation;\n        // Reutilizar la consulta en vuelo; ofrecer acciones solo con su respuesta.\n        refreshRecovery(function (r) {\n            if (!isView(\"recovery\", token)) return;\n            text(el(\"result-detail-summary\"), r && (r.motor || r.ticket) ? \"Acciones separadas; cada una conserva sus comprobaciones.\" : \"No hay anomalías recuperables verificadas.\");\n            var body = el(\"result-detail-body\");\n            function add(kind, label, explanation) {\n                var p = document.createElement(\"p\"), button = document.createElement(\"button\");\n                text(p, explanation);\n                body.appendChild(p);\n                button.type = \"button\";\n                button.className = \"button tools-modal-action\";\n                button.setAttribute(\"data-action\", kind === \"motor\" ? \"desbloquearProceso\" : \"releaseOperationState\");\n                text(button, label);\n                body.appendChild(button);\n                button.onclick = function () {\n                    var buttons = body.querySelectorAll(\"button\"), i;\n                    for (i = 0; i < buttons.length; i += 1) buttons[i].disabled = true;\n                    global.OasisBridge.toolsQuery(kind, {}, function (result) {\n                        feedback(result);\n                        if (isView(\"recovery\", token)) {\n                            text(el(\"result-detail-summary\"), result && result.message || \"No se pudo confirmar la recuperación\");\n                            text(body, \"Cierra esta vista y vuelve a consultar el estado antes de otra acción.\");\n                        }\n                        refreshRecovery();\n                    }, r.ticketId);\n                };\n            }\n            if (r && r.motor) add(\"motor\", \"Desbloquear motor\", \"Bloqueo clásico sospechoso por más de 120 s. No libera el ticket CEP.\");\n            if (r && r.ticket) add(\"ticket\", \"Liberar estado\", \"Ticket CEP inactivo sin heartbeat por más de 30 s. No desbloquea el motor.\");\n        });\n    }\n    function readProductVersion(callback) {\n        var request;\n        if (manifestState === \"done\") { callback(manifestVersion); return; }\n        manifestWaiters.push(callback);\n        if (manifestState === \"loading\") return;\n        manifestState = \"loading\";\n        function finish(version) {\n            var waiters, i;\n            if (manifestState !== \"loading\") return;\n            manifestVersion = version || \"\";\n            manifestState = \"done\";\n            waiters = manifestWaiters;\n            manifestWaiters = [];\n            for (i = 0; i < waiters.length; i += 1) waiters[i](manifestVersion);",
+            "link": "excerpts/press/expanded/tools-js-142.txt",
+            "removed": 0
+          },
+          {
+            "label": "Consulta de estado",
+            "path": "cep/client/js/tools.js",
+            "start": 130,
+            "end": 148,
+            "code": "    }\n\n    function refreshRecovery(callback) {\n        if (callback) recoveryWaiter = callback;\n        if (recoveryPending) return;\n        recoveryPending = true;\n        global.OasisBridge.toolsQuery(\"recovery\", {}, function (r) {\n            recoveryPending = false;\n            applyRecovery(r);\n            var done = recoveryWaiter;\n            recoveryWaiter = null;\n            if (done) done(recovery);\n        });\n    }\n    function recoveryView() {\n        show(\"Recuperación\", \"Consultando estado recuperable\", \"\", \"recovery\");\n        var token = generation;\n        // Reutilizar la consulta en vuelo; ofrecer acciones solo con su respuesta.\n        refreshRecovery(function (r) {",
+            "link": "excerpts/press/expanded/tools-js-130.txt",
             "removed": 0
           }
         ]
@@ -974,7 +1453,8 @@ export const projects = [
             "link": "excerpts/illustrator/tables-js-242.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Cuadros editoriales"
       },
       {
         "key": "cmyk",
@@ -999,7 +1479,8 @@ export const projects = [
             "link": "excerpts/illustrator/cmyk-jsx-2.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Herramientas"
       },
       {
         "key": "canva",
@@ -1024,7 +1505,8 @@ export const projects = [
             "link": "excerpts/illustrator/canva-jsx-1.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Herramientas"
       },
       {
         "key": "inf-screen",
@@ -1049,7 +1531,8 @@ export const projects = [
             "link": "excerpts/illustrator/infografias-jsx-1.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Herramientas"
       },
       {
         "key": "open",
@@ -1074,7 +1557,8 @@ export const projects = [
             "link": "excerpts/illustrator/import-js-29.txt",
             "removed": 1
           }
-        ]
+        ],
+        "group": "Cuadros editoriales"
       },
       {
         "key": "show-preview",
@@ -1090,7 +1574,8 @@ export const projects = [
             "link": "excerpts/illustrator/tables-js-212.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Cuadros editoriales"
       },
       {
         "key": "generate",
@@ -1106,7 +1591,8 @@ export const projects = [
             "link": "excerpts/illustrator/tables-js-242.txt",
             "removed": 0
           }
-        ]
+        ],
+        "group": "Cuadros editoriales"
       }
     ]
   }

@@ -1,0 +1,22 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/app.js · líneas 456–474
+// Extracto de lectura (no módulo autónomo).
+        }
+
+        if (action === "releaseOperationState") {
+            global.OasisBridge.releaseOperationState(function (result) {
+                global.OasisState.set({statusMain: result && result.ok ? "Listo" : "Error", queue: "-", lastAction: result && result.ok ? "Estado liberado" : (result && result.reason ? result.reason : "No se pudo liberar")});
+                refreshContext();
+            });
+            return;
+        }
+
+        if (action === "colocarFoto") {
+            colocarFoto();
+            return;
+        }
+
+        if (action === "recuperarFoto") {
+            global.OasisState.set({statusMain: "Recuperación", lastAction: "Selecciona una foto fallida"});
+            global.OasisBridge.recoverPhoto(function (result) {
+                global.OasisState.set({

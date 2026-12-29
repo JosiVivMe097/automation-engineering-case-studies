@@ -1,0 +1,45 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/tools.js · líneas 231–272
+// Extracto de lectura (no módulo autónomo).
+        body.appendChild(guide);
+    }
+    function aboutView() {
+        var token, version = "", runtime = null, versionReady = false, runtimeReady = false;
+        show("OasisPressTools", "Herramientas de automatización editorial para Adobe InDesign.", "Consultando…", "about");
+        appendGuideButton(el("result-detail-body"));
+        token = generation;
+        function render() {
+            var body, metadata, match, build;
+            if (!versionReady || !runtimeReady || !isView("about", token)) return;
+            body = el("result-detail-body");
+            text(body, "");
+            function append(tag, value, className, parent) {
+                var node = document.createElement(tag);
+                if (className) node.className = className;
+                text(node, value);
+                (parent || body).appendChild(node);
+                return node;
+            }
+            match = runtime && runtime.ok !== false && runtime.level !== "error" &&
+                /^Build cargado:[ \t]*([^\r\n]+)/m.exec(String(runtime.detail || ""));
+            build = match ? match[1].replace(/^\s+|\s+$/g, "") : "";
+            metadata = append("dl", "", "tools-about-metadata");
+            append("dt", "Versión: ", "", metadata);
+            append("dd", version || "No verificada", "", metadata);
+            append("dt", "Motor/build interno: ", "", metadata);
+            append("dd", build || "No verificado", "", metadata);
+            append("p", "OasisPressTools optimiza y automatiza tareas del flujo de producción editorial, integrando herramientas para preparación de ediciones, gestión de páginas, imágenes y procesos de diseño.", "tools-about-copy");
+            append("p", "Desarrollado para el flujo de producción de Medios Ediasa.", "tools-about-copy");
+            metadata = append("div", "", "tools-about-credits");
+            append("strong", "Concepto, diseño y flujo de trabajo: ", "", metadata);
+            append("span", "Josias Villa", "", metadata);
+            append("br", "", "", metadata);
+            append("strong", "Desarrollo y asistencia técnica: ", "", metadata);
+            append("span", "OpenAI / ChatGPT", "", metadata);
+            append("p", "Uso interno de Medios Ediasa.", "tools-about-internal");
+            if (!version || !build) append("p", (!version ? "No se pudo verificar la versión instalada. " : "") +
+                (!build ? "No se pudo consultar el build del motor." : ""), "tools-about-copy");
+            appendGuideButton(body);
+        }
+        readProductVersion(function (value) { version = value; versionReady = true; render(); });
+        global.OasisBridge.toolsQuery("about", {}, function (result) { runtime = result; runtimeReady = true; render(); });

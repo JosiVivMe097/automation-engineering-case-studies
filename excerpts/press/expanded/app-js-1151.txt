@@ -1,0 +1,25 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/app.js · líneas 1151–1172
+// Extracto de lectura (no módulo autónomo).
+    }
+
+    function refreshImageCancellationState(callback) {
+        global.OasisBridge.getImageJobsState(function (result) {
+            applyImageCancellationState(result);
+            if (callback) callback(result);
+        });
+    }
+
+    function getImageCancellationFeedback(outcome) {
+        if (outcome === "cancelRequested") return {statusMain: "Cancelando…", lastAction: "Cancelando operación…"};
+        if (outcome === "photoCancelled") return {statusMain: "Cancelado", lastAction: "Operación cancelada."};
+        if (outcome === "qfCancelled") return {statusMain: "Cancelado", lastAction: "Quitar fondo cancelado"};
+        if (outcome === "blockedBusy") return {statusMain: "Rechazado", lastAction: "OasisPressTools está ocupado"};
+        if (outcome === "nothingToCancel") return {statusMain: "Listo", lastAction: "No hay una operación de fotografía activa."};
+        return {statusMain: "Listo", lastAction: "Cancelación omitida"};
+    }
+
+    function cancelImageJobs() {
+        var current = global.OasisState.get();
+        if (current.imageCancellationInFlight === true) return;
+        global.OasisState.set({imageCancellationInFlight: true, statusMain: "Cancelando…", lastAction: "Cancelando operación…"});

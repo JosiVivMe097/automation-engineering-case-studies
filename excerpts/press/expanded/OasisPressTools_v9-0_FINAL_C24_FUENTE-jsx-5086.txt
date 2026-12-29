@@ -1,0 +1,29 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx · líneas 5086–5111
+// Extracto de lectura (no módulo autónomo).
+    }
+
+    function jvCEPAjustarEdicion(job) {
+        var dateText = jvCEPCurrentDate();
+        var medium = jvCEPCurrentMedium();
+        var context = jvCEPFolderContext(dateText, medium);
+        if (context.editionSeries && context.editionSeriesMatchesContext === false) {
+            var mismatchMessage = "No se puede ajustar la edición.\r\rLa serie encontrada " +
+                context.editionSeries +
+                " no corresponde a la fecha seleccionada.\r\rSe esperaba una serie " +
+                context.editionExpectedSeriesPrefix + "*.";
+            return '{"ok":false,"editionCreated":true,"reason":"' +
+                jvCEPJsonString(mismatchMessage) + '"}';
+        }
+        jvCEPCheckpoint(job, "Preparando edición...");
+        if (!context.editionCreated) return '{"ok":false,"editionCreated":false,"reason":"La edición aún no está creada"}';
+        jvCEPCheckpoint(job, "Ajustando páginas...", 0, context.editionPageCount);
+        return jvCEPEjecutarAjusteContextual(job, context, medium, $.global.JVPressToolsSession.cepEditionPreselection || null);
+    }
+
+    function jvCEPCrearEdicion(job) {
+        var dateText = jvCEPCurrentDate();
+        var medium = jvCEPCurrentMedium();
+        var context = jvCEPFolderContext(dateText, medium);
+        var editionCreatedBefore = context.editionCreated === true;
+        var resolved;

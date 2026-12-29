@@ -1,0 +1,22 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/tools.js · líneas 130–148
+// Extracto de lectura (no módulo autónomo).
+    }
+
+    function refreshRecovery(callback) {
+        if (callback) recoveryWaiter = callback;
+        if (recoveryPending) return;
+        recoveryPending = true;
+        global.OasisBridge.toolsQuery("recovery", {}, function (r) {
+            recoveryPending = false;
+            applyRecovery(r);
+            var done = recoveryWaiter;
+            recoveryWaiter = null;
+            if (done) done(recovery);
+        });
+    }
+    function recoveryView() {
+        show("Recuperación", "Consultando estado recuperable", "", "recovery");
+        var token = generation;
+        // Reutilizar la consulta en vuelo; ofrecer acciones solo con su respuesta.
+        refreshRecovery(function (r) {

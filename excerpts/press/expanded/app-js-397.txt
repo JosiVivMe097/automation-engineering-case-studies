@@ -1,0 +1,37 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/app.js · líneas 397–430
+// Extracto de lectura (no módulo autónomo).
+        }
+
+        if (action === "blancoNegro" || action === "configuracion" || action === "masHerramientas") {
+            global.OasisBridge.startCommand(action, function (result) {
+                global.OasisState.set({
+                    statusMain: commandResultStatus(result),
+                    queue: "-",
+                    lastAction: result
+                });
+                if (action === "blancoNegro") {
+                    refreshImageCancellationState(function (jobsResult) {
+                        if (jobsResult && jobsResult.imageCancellation && jobsResult.imageCancellation.bnActive === true) {
+                            global.OasisState.set({statusMain: "Procesando", lastAction: "B/N en curso"});
+                            startImageJobsWatch();
+                        } else if (commandResultCanRefresh(result)) {
+                            refreshStatus();
+                        }
+                    });
+                    return;
+                }
+                if (commandResultCanRefresh(result)) refreshStatus();
+            });
+            return;
+        }
+
+        if (action === "crearEdicion") {
+            prepararCrearEdicion();
+            return;
+        }
+
+        if (action === "ajustarEdicion") {
+            prepararAjustarEdicion();
+            return;
+        }

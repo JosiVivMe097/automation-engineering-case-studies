@@ -1,0 +1,40 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx · líneas 6597–6633
+// Extracto de lectura (no módulo autónomo).
+    }
+
+    function jvToolsDiagnostic(date, medium, destination) {
+        var r, routeFailure = "", checks = [], spec = "", helper = null, helperAvailable = false, helperFailure = "", preset = false, i;
+        function add(name, state, detail) { checks.push({name: name, state: state, detail: String(detail || "")}); }
+        try { r = jvToolsRoutes(date, medium, destination); }
+        catch (routeError) {
+            routeFailure = obtenerMensajeError(routeError);
+            r = {medium: medium, date: date, resolution: "error", destinationError: routeFailure};
+        }
+        add("Contexto", jvCEPDate(date) && /^(ED|CN|LM)$/.test(medium) ? "correct" : "error", medium + " · " + date);
+        add("Edición", routeFailure ? "error" : r.editionAvailable ? "correct" : "attention", routeFailure || r.editionPath || "Ruta no resuelta");
+        add("Fotografía", routeFailure ? "error" : r.destinationAvailable ? "correct" : "attention",
+            (r.destinationPath || r.photosPath || "Ruta no resuelta") + " · " + r.resolution + (r.destinationError ? " · " + r.destinationError : "") +
+            (typeof JV_COLOCAR_FOTO !== "undefined" ? " · Módulo accesible; actividad del watcher no comprobada." : " · Módulo no comprobado."));
+        try { spec = BridgeTalk.getSpecifier("photoshop") || ""; } catch (psError) {}
+        add("Photoshop", "unverified", spec ? "Instalación detectada: " + spec + ". Respuesta BridgeTalk no comprobada." : "Disponibilidad no comprobada.");
+        try { helper = JV_COLOCAR_FOTO.getHelperFile(); helperAvailable = !!(helper && helper.exists); }
+        catch (helperError) { helperFailure = obtenerMensajeError(helperError); }
+        add("Helper", helperFailure ? "error" : helperAvailable ? "correct" : "attention", helperFailure || (helper ? helper.fsName : "Helper no localizado"));
+        add("Quitar fondo", "unverified", "Servicio no sondeado; la existencia de una cola no demuestra respuesta.");
+        try { for (i = 0; i < app.pdfExportPresets.length; i++) if (String(app.pdfExportPresets[i].name).toLowerCase() === "ctp2") preset = true; }
+        catch (presetError) { add("PDF", "error", obtenerMensajeError(presetError)); }
+        if (!checks.length || checks[checks.length - 1].name !== "PDF") add("PDF", preset ? "correct" : "attention", preset ? "Preset ctp2 disponible" : "Preset ctp2 no encontrado");
+        add("Motor", $.global.OasisPressToolsAPI ? "correct" : "error", "API cargada · " + JVPRESS_VERSION + " · " + OASIS_UI_BUILD);
+        return {medium: r.medium, date: r.date, checks: checks};
+    }
+
+    function jvToolsRecover(kind, expectedTicket) {
+        var state = jvToolsRecoveryState();
+        if (kind === "motor" && state.motor) {
+// [línea omitida: revisión de seguridad]
+            if (!jvToolsRecoveryState().motor) return {level: "rejected", message: "El bloqueo ya no requiere recuperación"};
+            jvForzarDesbloqueo(false);
+            return {level: "success", message: "Motor desbloqueado"};
+        }
+        if (kind === "ticket" && state.ticket && state.ticketId === String(expectedTicket || "")) {

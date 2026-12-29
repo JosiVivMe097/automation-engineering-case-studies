@@ -1,0 +1,47 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/app.js · líneas 1056–1099
+// Extracto de lectura (no módulo autónomo).
+    }
+
+    function nuevaCategoria() {
+        var current;
+        var name;
+        var expectedDate;
+        var expectedMedium;
+        var requestGeneration;
+        current = global.OasisState.get();
+        expectedDate = current.workingDate;
+        expectedMedium = current.medium;
+        requestGeneration = contextGeneration;
+        name = current.medium === "LM" ? "TRATADAS" : global.prompt("Nombre de la nueva carpeta:", "");
+        if (name === null) return;
+        global.OasisBridge.createPhotoCategory(name, current.selectedDestination, function (result) {
+            var response = result;
+            if (!response || response.ok !== true) {
+                global.OasisState.set({statusMain: "No creada", lastAction: response && response.error ? response.error : result});
+                return;
+            }
+            global.OasisBridge.getPhotoDestinations(function (context) {
+                if (!context || !context.date) context = response.context;
+                if (context && context.date) {
+                    if (!applyDestinationContext(context, response.relativePath, expectedDate, expectedMedium, requestGeneration)) return;
+                    global.OasisState.set({lastAction: current.medium === "LM" ? (response.alreadyExists ? "TRATADAS ya existe" : "TRATADAS creada") : "Categoría creada"});
+                } else {
+                    global.OasisState.set({statusMain: "Error de contexto", lastAction: current.medium === "LM" ? "TRATADAS resuelta, contexto no actualizado" : "Categoría creada, destinos no actualizados"});
+                }
+            });
+        });
+    }
+
+    function onDestinationChange(value) {
+        global.OasisState.set({selectedDestination: value, lastAction: "Destino " + value});
+    }
+
+    function relativePathIsValid(relativePath) {
+        var segments;
+        var i;
+        var segment;
+
+        if (relativePath === "Edición") return true;
+        if (typeof relativePath !== "string" || !relativePath) return false;
+        if (/^[\\\/]/.test(relativePath) || /^[A-Za-z]:/.test(relativePath) || /[\\]/.test(relativePath)) return false;

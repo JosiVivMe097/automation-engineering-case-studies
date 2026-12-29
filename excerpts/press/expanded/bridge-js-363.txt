@@ -1,0 +1,25 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// cep/client/js/bridge.js · líneas 363–384
+// Extracto de lectura (no módulo autónomo).
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getImageJobsState ? $.global.OasisPressToolsAPI.getImageJobsState() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function recoverPhoto(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.recoverPhoto ? $.global.OasisPressToolsAPI.recoverPhoto() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function quoteScriptString(value) {
+        return String(value).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+    function getContext(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getContext ? $.global.OasisPressToolsAPI.getContext() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function getActiveEditionPage(series, medium, callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getActiveEditionPage ? $.global.OasisPressToolsAPI.getActiveEditionPage('" + quoteScriptString(series || "") + "','" + quoteScriptString(medium || "ED") + "') : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function setContext(date, medium, callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.setContext ? $.global.OasisPressToolsAPI.setContext('" + quoteScriptString(date) + "','" + quoteScriptString(medium || "ED") + "') : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function getPhotoDestinations(callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.getPhotoDestinations ? $.global.OasisPressToolsAPI.getPhotoDestinations() : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));
+    }
+    function createPhotoCategory(name, parentRelativePath, callback) {
+        evalScript("$.global.OasisPressToolsAPI && $.global.OasisPressToolsAPI.createPhotoCategory ? $.global.OasisPressToolsAPI.createPhotoCategory('" + quoteScriptString(name) + "','" + quoteScriptString(parentRelativePath || "Edición") + "') : '{\\\"error\\\":\\\"OASIS_API_MISSING\\\"}'", jsonCallback(callback));

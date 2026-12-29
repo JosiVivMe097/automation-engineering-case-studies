@@ -1,0 +1,39 @@
+// OasisPressTools CEP beta 9.2.4.3 — fuente original
+// OasisPressTools_v9.0_FINAL_C24_FUENTE.jsx · líneas 13628–13663
+// Extracto de lectura (no módulo autónomo).
+    }
+
+    function jvActualizarTodosLosVinculos(feedback) {
+        if (app.documents.length === 0) {
+            jvAssignmentsNotificar(feedback, "error", "No hay documento abierto", "No hay ningún documento abierto.");
+            return;
+        }
+        var doc = app.activeDocument;
+        var actualizados = 0;
+        var faltantes = 0;
+        var errores = 0;
+        var i;
+        for (i = 0; i < doc.links.length; i++) {
+            var link = doc.links[i];
+            try {
+                if (link.status === LinkStatus.LINK_MISSING) {
+                    faltantes++;
+                } else if (
+                    link.status === LinkStatus.LINK_OUT_OF_DATE ||
+                    link.status === LinkStatus.LINK_EMBEDDED
+                ) {
+                    if (link.status === LinkStatus.LINK_OUT_OF_DATE) {
+                        link.update();
+                        actualizados++;
+                    }
+                }
+            } catch (errorLink) {
+                errores++;
+            }
+        }
+        /*
+            Actualizar vínculos NO debe guardar el documento.
+        */
+        jvAssignmentsNotificar(feedback, errores > 0 ? "error" : (faltantes > 0 ? "warning" : "success"),
+            errores > 0 ? "Links con errores" : (faltantes > 0 ? "Links con faltantes" : "Links actualizados"),
+            "Vínculos actualizados: " + actualizados + "\r" +
